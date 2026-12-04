@@ -59,7 +59,7 @@ Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Limitations
 
-- Testing used Claude Opus 5.5 and Claude Fable 5.1. Results may differ with other models and environments.
+- Testing used the latest versions of Claude Opus and Claude Fable. Results may differ with other models and environments.
 - Testing did not cover every edge case.
 - The model uses the example songs bundled in each skill as a reference for edge cases and mixing, so results may come out close to those examples or the demos.
 - For results that do not resemble them, add an instruction such as `Do not make it similar to the examples or demos in the skill.` to your request.
@@ -134,7 +134,7 @@ skills/synth-ventriloquist/
 
 ## 한계
 
-- 테스트는 Claude Opus 5.5와 Claude Fable 5.1에서 진행했습니다. 다른 모델과 실행 환경에서는 결과가 달라질 수 있습니다.
+- 테스트는 Claude Opus와 Claude Fable의 최신 버전에서 진행했습니다. 다른 모델과 실행 환경에서는 결과가 달라질 수 있습니다.
 - 모든 예외 상황을 테스트하지는 못했습니다.
 - 모델은 예외 상황과 믹싱을 처리할 때 스킬에 들어 있는 예제 곡을 기준 자료로 참고합니다. 그래서 결과물이 예제나 데모와 비슷해질 수 있습니다.
 - 예제와 다른 결과물이 필요하면 요청 시 `스킬에 들어 있는 예제나 데모와 비슷하게 만들지 마세요` 같은 제외 지시를 함께 포함하기를 권장합니다.
