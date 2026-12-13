@@ -31,13 +31,17 @@ Changelog rules
 
 ### spectro-maestro
 - Added a rule that uses the packages and tools `doctor` reports as present and installs only the missing ones (an unfit existing install kept and the required version installed in an isolated environment on a machine that persists) (#92)
+- Removed the pyworld version from the install note on the `pkg_resources` import error (#93)
 
 * `doctor`가 보고한 기존 패키지와 도구의 우선 사용 규칙 추가 (누락 항목 한정 설치, 세션 뒤에도 유지되는 환경의 요구 조건 미충족 설치 유지와 격리 환경 설치) (#92)
+* `pkg_resources` 불러오기 오류 설치 안내의 pyworld 버전 표기 삭제 (#93)
 
 ### synth-ventriloquist
 - Added a rule that uses the packages and tools `doctor` reports as present and installs only the missing ones (an unfit existing install kept and the required version installed in an isolated environment on a machine that persists) (#92)
+- Removed the pyworld version from the troubleshooting entry on the `pkg_resources` import error in references/setup.md (#93)
 
 * `doctor`가 보고한 기존 패키지와 도구의 우선 사용 규칙 추가 (누락 항목 한정 설치, 세션 뒤에도 유지되는 환경의 요구 조건 미충족 설치 유지와 격리 환경 설치) (#92)
+* references/setup.md `pkg_resources` 불러오기 오류 항목의 pyworld 버전 표기 삭제 (#93)
 
 ## 2026-10-25
 
