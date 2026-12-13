@@ -77,7 +77,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + On a personal computer install into an isolated environment (venv, conda, uv or whatever the user already uses)
     + Do not force packages into a Python that the operating system manages (`--break-system-packages`, `sudo pip`); disposable environments are the only exception
     + Do not run anything that needs administrator rights yourself; give the user the command instead
-    + If pyworld fails to import with `No module named 'pkg_resources'` (doctor shows the error), install `setuptools<82` into the same environment (with pyworld 0.3.5 this happens where setuptools is missing or is version 82 or later); where an environment that persists after the session already had setuptools 82 or later, create an isolated environment and install the vocal packages and `setuptools<82` there
+    + If pyworld fails to import with `No module named 'pkg_resources'` (doctor shows the error), install `setuptools<82` into the same environment (this happens where setuptools is missing or is version 82 or later); where an environment that persists after the session already had setuptools 82 or later, create an isolated environment and install the vocal packages and `setuptools<82` there
     + Do not move on to composing until installation is finished
 - Settings are given from outside, without editing the scripts
     + Priority : command option, environment variable `SPECTRO_MAESTRO_<NAME>`, JSON config file, default for the operating system
