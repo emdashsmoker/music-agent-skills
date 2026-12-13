@@ -108,7 +108,7 @@ LMMS_BIN=/path/to/lmms-1.2.2-linux-x86_64.AppImage python scripts/lmms_tool.py k
 
 ## Python packages
 
-`doctor` lists each package under the name to install. Use the installer that belongs to the environment (pip, uv, conda, poetry). Use a package that is already installed in its installed version and install only the missing ones. On a person's computer, leave an existing package whose version does not fit as it is, create an isolated environment (venv, a conda environment and so on), and install the required version there. In a disposable container, replace the existing package directly.
+`doctor` lists each package under the name to install. Use the installer that belongs to the environment (pip, uv, conda, poetry). Use a package that is already installed in its installed version and install only the missing ones. On a person's computer, leave an existing package whose version does not fit as it is, create an isolated environment (venv, a conda environment and so on), and install the required version there.
 
 | Group | Packages | Needed for |
 |---|---|---|

@@ -72,7 +72,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + When in doubt, treat it as the user's own computer
 - Rules for installing packages
     + Use the packages and external tools that `doctor` reports as present as they are, and install only the missing ones
-    + On a personal computer, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment (replacing the existing version can break other work that depends on it); in a disposable environment, replace the existing package directly
+    + On a personal computer, leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment (replacing the existing version can break other work that depends on it)
     + Instrumental songs need only `requirements.txt`; install `requirements-vocal.txt` only for songs with a voice
     + On a personal computer install into an isolated environment (venv, conda, uv or whatever the user already uses)
     + Do not force packages into a Python that the operating system manages (`--break-system-packages`, `sudo pip`); disposable environments are the only exception

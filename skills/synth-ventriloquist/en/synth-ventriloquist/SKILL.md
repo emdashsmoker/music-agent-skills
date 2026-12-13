@@ -33,7 +33,7 @@ Run `python scripts/lmms_tool.py doctor`. It changes nothing and reports what th
 
 - In a disposable container, install what is missing and report it afterwards.
 - On a person's computer, propose what to install and how, prefer ways that need no administrator rights, and wait for the answer. Use an LMMS that is already there. Never run commands with administrator rights yourself, and never change or remove what the user installed.
-- On any machine, use the LMMS, ffmpeg and Python packages that `doctor` reports as present as they are. On a person's computer, leave an existing install that does not meet the requirements as it is and install the required version separately in an isolated environment or a per-user path. Replacing the existing version can break other work that depends on it. In a disposable container, replace the existing install directly.
+- On any machine, use the LMMS, ffmpeg and Python packages that `doctor` reports as present as they are. On a person's computer, leave an existing install that does not meet the requirements as it is and install the required version separately in an isolated environment or a per-user path. Replacing the existing version can break other work that depends on it.
 
 `python scripts/lmms_tool.py selftest` proves the installation in under a minute. The first run also makes the drum kit on this machine (a few seconds, needs LMMS). Settings (an LMMS in an unusual place, a cache folder, fewer parallel renders) are environment variables or `lmms_tool.py configure`.
 
