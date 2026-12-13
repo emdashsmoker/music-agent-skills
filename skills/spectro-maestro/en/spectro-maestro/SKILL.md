@@ -71,11 +71,13 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The user's own computer : before installing or downloading, say what will be fetched, where it goes and how large it is, and get consent
     + When in doubt, treat it as the user's own computer
 - Rules for installing packages
+    + Use the packages and external tools that `doctor` reports as present as they are, and install only the missing ones
+    + In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), leave an existing package that does not meet the requirements as it is and install the required version in an isolated environment (replacing the existing version can break other work that depends on it)
     + Instrumental songs need only `requirements.txt`; install `requirements-vocal.txt` only for songs with a voice
     + On a personal computer install into an isolated environment (venv, conda, uv or whatever the user already uses)
     + Do not force packages into a Python that the operating system manages (`--break-system-packages`, `sudo pip`); disposable environments are the only exception
     + Do not run anything that needs administrator rights yourself; give the user the command instead
-    + If pyworld fails to import with `No module named 'pkg_resources'` (doctor shows the error), install `setuptools<82` into the same environment (with pyworld 0.3.5 this happens where setuptools is missing or is version 82 or later)
+    + If pyworld fails to import with `No module named 'pkg_resources'` (doctor shows the error), install `setuptools<82` into the same environment (with pyworld 0.3.5 this happens where setuptools is missing or is version 82 or later); where an environment that persists after the session already had setuptools 82 or later, create an isolated environment and install the vocal packages and `setuptools<82` there
     + Do not move on to composing until installation is finished
 - Settings are given from outside, without editing the scripts
     + Priority : command option, environment variable `SPECTRO_MAESTRO_<NAME>`, JSON config file, default for the operating system

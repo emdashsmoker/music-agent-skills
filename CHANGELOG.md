@@ -27,6 +27,18 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-13
+
+### spectro-maestro
+- Added a rule that uses the packages and tools `doctor` reports as present and installs only the missing ones (an unfit existing install kept and the required version installed in an isolated environment on a machine that persists) (#92)
+
+* `doctor`가 보고한 기존 패키지와 도구의 우선 사용 규칙 추가 (누락 항목 한정 설치, 세션 뒤에도 유지되는 환경의 요구 조건 미충족 설치 유지와 격리 환경 설치) (#92)
+
+### synth-ventriloquist
+- Added a rule that uses the packages and tools `doctor` reports as present and installs only the missing ones (an unfit existing install kept and the required version installed in an isolated environment on a machine that persists) (#92)
+
+* `doctor`가 보고한 기존 패키지와 도구의 우선 사용 규칙 추가 (누락 항목 한정 설치, 세션 뒤에도 유지되는 환경의 요구 조건 미충족 설치 유지와 격리 환경 설치) (#92)
+
 ## 2026-10-25
 
 ### Common

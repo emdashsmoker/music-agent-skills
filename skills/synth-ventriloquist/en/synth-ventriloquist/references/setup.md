@@ -108,7 +108,7 @@ LMMS_BIN=/path/to/lmms-1.2.2-linux-x86_64.AppImage python scripts/lmms_tool.py k
 
 ## Python packages
 
-`doctor` lists each package under the name to install. Use the installer that belongs to the environment (pip, uv, conda, poetry).
+`doctor` lists each package under the name to install. Use the installer that belongs to the environment (pip, uv, conda, poetry). Use a package that is already installed in its installed version and install only the missing ones. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), leave an existing package whose version does not fit as it is, create an isolated environment (venv, a conda environment and so on), and install the required version there.
 
 | Group | Packages | Needed for |
 |---|---|---|
@@ -187,7 +187,7 @@ Tell the user before the first vocal render that these downloads will happen. If
 - A render takes very long: check the song length and part count, and try `render --bars 1:16` first. LMMS renders about five times faster than real time per pass, and `produce` needs one short pass per part plus three or four full passes.
 - The machine becomes sluggish while rendering: set `stem_workers` to 1 or 2.
 - Figures show boxes instead of text: none of the `figure_fonts` is installed. Add a font family that exists on the machine to the setting.
-- `pyworld` fails to import with `No module named 'pkg_resources'`: the environment has no setuptools or setuptools 82 or later, which no longer ships that module (pyworld 0.3.5 reads its version through it; a Python 3.12+ venv has no setuptools by default). Install `setuptools<82` into that environment. A `setuptools` install without a version brings a release without the module, so the import keeps failing.
+- `pyworld` fails to import with `No module named 'pkg_resources'`: the environment has no setuptools or setuptools 82 or later, which no longer ships that module (pyworld 0.3.5 reads its version through it; a Python 3.12+ venv has no setuptools by default). Install `setuptools<82` into that environment. Where an environment that persists after the session already had setuptools 82 or later, create an isolated environment and install the vocal packages and `setuptools<82` there. A `setuptools` install without a version brings a release without the module, so the import keeps failing.
 
 ## Self-test
 
