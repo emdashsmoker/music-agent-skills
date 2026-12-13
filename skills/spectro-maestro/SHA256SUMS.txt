@@ -1,2 +1,2 @@
-992d0b2cd3531899f3e9e5d7091738778bf01b9c248efabc07dace0fabefceb7  spectro-maestro-en.skill
-b37916e90a046124e807c55bb8c0d233ff4ff3b3eebd688e1c44796e02ad84ae  spectro-maestro-ko.skill
+49a2e7596a142c68a544f5f5086da69a9d4a6619a898d784fa82610e1e7231bf  spectro-maestro-en.skill
+ffbfbf44daca97b703239a4dfd2f38b83436133d4c43a4df07bd680d947300d6  spectro-maestro-ko.skill

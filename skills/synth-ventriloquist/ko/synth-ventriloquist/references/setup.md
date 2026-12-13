@@ -108,7 +108,7 @@ LMMS_BIN=/path/to/lmms-1.2.2-linux-x86_64.AppImage python scripts/lmms_tool.py k
 
 ## Python 패키지
 
-`doctor`는 패키지마다 설치할 이름으로 보여 준다. 그 환경에 속한 설치 도구(pip, uv, conda, poetry)를 쓴다. 이미 설치된 패키지는 설치된 버전을 그대로 사용하고 누락된 패키지만 설치한다. 사람이 쓰는 컴퓨터에서는 버전이 맞지 않는 기존 패키지를 그대로 유지하고 격리된 환경(venv, conda 환경 등)을 만들어 필요한 버전을 그 안에 설치한다.
+`doctor`는 패키지마다 설치할 이름으로 보여 준다. 그 환경에 속한 설치 도구(pip, uv, conda, poetry)를 쓴다. 이미 설치된 패키지는 설치된 버전을 그대로 사용하고 누락된 패키지만 설치한다. 세션 뒤에도 유지되는 환경(개인 데스크톱, 서비스를 유지보수하며 계속 사용하는 컨테이너 환경 등)에서는 버전이 맞지 않는 기존 패키지를 그대로 유지하고 격리된 환경(venv, conda 환경 등)을 만들어 필요한 버전을 그 안에 설치한다.
 
 | 묶음 | 패키지 | 용도 |
 |---|---|---|
@@ -187,7 +187,7 @@ TTS 모델과 인식 모델은 처음 쓸 때 `cache_dir`와 Hugging Face 캐시
 - 렌더가 매우 오래 걸린다: 곡 길이와 파트 수를 확인하고 먼저 `render --bars 1:16`을 시도한다. LMMS는 한 번에 실시간의 약 5배 속도로 렌더하고, `produce`는 파트마다 짧은 렌더 1회와 전체 렌더 3-4회가 필요하다.
 - 렌더 중 컴퓨터가 느려진다: `stem_workers`를 1이나 2로 둔다.
 - 그림의 글자가 네모로 나온다: `figure_fonts`의 글꼴이 하나도 설치되어 있지 않다. 컴퓨터에 있는 글꼴 이름을 설정에 추가한다.
-- `pyworld`가 `No module named 'pkg_resources'` 오류로 import에 실패한다: 환경에 setuptools가 없거나 이 모듈이 빠진 82 이상이 설치되어 있다(pyworld 0.3.5는 버전을 읽을 때 이 모듈을 쓰고, Python 3.12 이상의 venv에는 setuptools가 기본으로 없다). 그 환경에 `setuptools<82`를 설치한다. 사람이 쓰는 컴퓨터에서 82 이상의 setuptools가 원래 있던 환경이면 격리된 환경을 만들어 보컬 패키지와 `setuptools<82`를 그 안에 설치한다. 버전을 정하지 않고 `setuptools`를 설치하면 이 모듈이 없는 판이 설치되어 계속 실패한다.
+- `pyworld`가 `No module named 'pkg_resources'` 오류로 import에 실패한다: 환경에 setuptools가 없거나 이 모듈이 빠진 82 이상이 설치되어 있다(pyworld 0.3.5는 버전을 읽을 때 이 모듈을 쓰고, Python 3.12 이상의 venv에는 setuptools가 기본으로 없다). 그 환경에 `setuptools<82`를 설치한다. 세션 뒤에도 유지되는 환경에 82 이상의 setuptools가 원래 있었으면 격리된 환경을 만들어 보컬 패키지와 `setuptools<82`를 그 안에 설치한다. 버전을 정하지 않고 `setuptools`를 설치하면 이 모듈이 없는 판이 설치되어 계속 실패한다.
 
 ## 자가 시험
 
