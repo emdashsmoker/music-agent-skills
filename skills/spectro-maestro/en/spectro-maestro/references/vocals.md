@@ -239,11 +239,17 @@ vox:
     + Upper picture : check that horizontal stripes (harmonics) run to the end of each vowel; a smear instead of stripes means a whisper
     + Lower picture : check that the pitch curve lies on the note bars
     + Check that the syllable marker lines agree with where the sound really starts
-- Step 3 : compare candidates
+- Step 3 : check key words and risky words in close-ups
+    + Key words : pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their match score or `ROUGH` mark
+    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
+    + Draw and check one close-up for each chosen word (method in 'Word close-ups' below)
+    + Add the line of each word with a suspected fault to the lines compared in step 4 and to the listening list in the report
+- Step 4 : compare candidates
     + Prepare three to five alternatives with the same number of syllables
     + `python scripts/studio.py vocal-try song.yaml --line 13 --text "over hills of snow" --text "over miles of snow"`
     + Each candidate takes a few seconds and is printed with its match score and a solo clip
-- Step 4 : choose
+    + The symbols each candidate was sung with are saved in `build/vocal_<track>_try_line<line>_<number>.json` (number 0 is the current lyric)
+- Step 5 : choose
     + For lyrics the user wrote, present the original and the candidate clips and let the user choose
     + For lyrics you wrote, take the candidate that harms neither the meaning nor the rhyme
 - Handling `ROUGH` syllables
@@ -263,6 +269,26 @@ vox:
     + If the last note of the previous line leaks into the clip, the first word may come out different
     + When the recogniser repeats one letter on a long held note, the repeat counts as one letter in the score
     + Proper nouns and rare words are recognised poorly regardless of the singing
+
+## Word close-ups
+- What each picture is for
+    + Line picture : the harmonics and the pitch of the whole line
+    + Close-up : the level of a word, the length of its consonants and vowels, breaks in the sound and similar details, compared with the neighbouring syllables
+- Choosing the range
+    + Use the solo vocal stem `vocals/<track>_dry.wav` (in the mix the backing can mask the consonants)
+    + Find the time of a word by adding the time of its syllable marker in the line picture to the start time of the line (`start_s` in `build/vocal_<track>.json`)
+    + For a line without a picture, run `vocal-check` with `--plots all` to draw it
+    + Include the syllables before and after the word (they are the reference for level and length)
+    + Start the range before the first consonant of the word (the syllable marker is the position of the beat, and the first consonant starts ahead of it)
+- Drawing
+    + Place the waveform and the spectrogram one above the other on the same time axis
+    + Set the analysis window of the spectrogram shorter than the consonants (a long window blurs where a consonant starts and ends)
+    + In an environment that cannot show pictures, compare the level and length of the same range as numbers
+- Reading
+    + Waveform : check the level against the neighbouring syllables, the duration of the vowel, the regularity of the period, sudden breaks and similar signs
+    + Spectrogram : check the length and strength of the consonants, the closure and burst of plosives, the boundary between consonant and vowel and similar signs
+    + With a short analysis window, dense vertical stripes are the normal form of a voiced sound (horizontal stripes in the line picture)
+    + Use the reading as evidence of a suspected fault and settle the final verdict by ear
 
 ## How a speech voice is turned into singing
 - Order of conversion

@@ -173,6 +173,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Fix the rhythm of the melody, write the lyrics, check syllable counts and stress with `lint`
     + `studio vocal-check song.yaml` : sing the vocal alone before mixing and check the recognition match per line, rough syllables (`ROUGH`) and pitch error
     + For weak lines and lines marked `ROUGH`, look at the picture and the solo clip
+    + For key words (the title phrase, the chorus hook and the like) and risky words (a recognition mismatch, `ROUGH`, a lyric warning and the like), check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
     + `studio vocal-try song.yaml --line N --text "candidate"` : compare candidates with the same number of syllables
 - The match score is a detector that picks lines to listen to
     + Whether a line passes is decided by a person listening
@@ -222,7 +223,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The planning summary and what changed along the way
     + Final numbers (loudness, true peak, the main balance figures) and remaining findings
     + What was seen in the pictures
-    + For a vocal song, a summary of match scores per line, weak lines and what was done about them, and lines left for listening because a function-word warning remains
+    + For a vocal song, a summary of match scores per line, weak lines and what was done about them, lines left for listening because a function-word warning remains, and words with a suspected fault in a close-up
     + What was not checked and known limits
     + If a voice with usage terms was used, the terms such as required credit
 - Take the user's listening comments and go back to step 6
