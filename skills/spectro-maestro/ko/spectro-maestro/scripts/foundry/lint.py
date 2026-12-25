@@ -79,7 +79,7 @@ def check_project(project: dict) -> list:
     for track in project["tracks"]:
         if track.get("kind") != "vocal":
             try:
-                resolved = instruments.resolve(track["inst"], project.get("patches"))
+                resolved = instruments.resolve(track["inst"], project.get("patches"), project.get("sample_base"))
             except KeyError as error:
                 issues.append(_issue("error", "inst.unknown", track["name"], str(error).strip('"')))
                 continue

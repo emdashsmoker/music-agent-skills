@@ -8,12 +8,13 @@ Engines
   fm     pairs of carrier and modulator sines with an index envelope (electric pianos, bells, FM basses)
   pluck  Karplus-Strong string (guitars, picked bass, harp-like plucks)
   organ  additive drawbars
+  sample audio files supplied by the user (sampler.py)
   mono   one continuous voice with glide and per-note filter envelope (TB-303 lines, reese, legato leads)"""
 from __future__ import annotations
 
 import numpy as np
 
-from . import dsp
+from . import dsp, sampler
 from .dsp import SR
 from .theory import midi_to_hz
 
@@ -180,6 +181,8 @@ VOICES = {"sub": _voice_sub, "fm": _voice_fm, "pluck": _voice_pluck, "organ": _v
 
 def render_voice(patch: dict, midi: float, seconds: float, velocity: float, rng) -> np.ndarray:
     """One note of a polyphonic engine, release tail included. Mono or stereo depending on the patch."""
+    if sampler.is_sampled(patch):
+        return sampler.render_voice(patch, midi, seconds)
     a, d, s, r = patch.get("amp", DEFAULT_AMP)
     gate_n = max(1, int(seconds * SR))
     n = gate_n + int(r * SR) + 8
@@ -191,7 +194,7 @@ def render_voice(patch: dict, midi: float, seconds: float, velocity: float, rng)
 
 def render_poly(patch: dict, notes: list, seconds_per_beat: float, total_n: int, rng) -> np.ndarray:
     """Place every note of a polyphonic track. Identical notes are synthesised once and reused."""
-    stereo = float(patch.get("width", 0.0)) > 0 and patch.get("engine", "sub") == "sub"
+    stereo = float(patch.get("width", 0.0)) > 0 and patch.get("engine", "sub") == "sub" or sampler.is_sampled(patch)
     out = np.zeros((total_n, 2) if stereo else total_n, dtype=np.float32)
     cache = {}
     curve = patch.get("vel_curve", 1.5)

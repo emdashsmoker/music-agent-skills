@@ -16,7 +16,7 @@ import copy
 
 import numpy as np
 
-from . import drums, fx, synth
+from . import drums, fx, sampler, synth
 from .dsp import SR
 
 DRUMS = {
@@ -260,8 +260,16 @@ def all_names() -> dict:
     return {"drum": sorted(DRUMS), "sweep": sorted(SWEEPS), "synth": sorted(PATCHES)}
 
 
-def resolve(inst, custom: dict | None = None) -> dict:
-    """Instrument reference -> {'kind', 'engine', 'params'|'patch', 'name'}. Raises KeyError with the valid names."""
+def resolve(inst, custom: dict | None = None, sample_base: str | None = None) -> dict:
+    """Instrument reference -> {'kind', 'engine', 'params'|'patch', 'name'}. Raises KeyError with the valid names.
+    `sample_base` is the folder relative sample paths count from (the project's `sample_base`)."""
+    resolved = _lookup(inst, custom)
+    if sampler.is_sampled(resolved.get("patch")):
+        resolved["patch"] = sampler.prepare(resolved["patch"], sample_base)
+    return resolved
+
+
+def _lookup(inst, custom: dict | None = None) -> dict:
     custom = custom or {}
     override = {}
     if isinstance(inst, dict):
@@ -272,7 +280,7 @@ def resolve(inst, custom: dict | None = None) -> dict:
     if inst in custom:
         inner = custom[inst]
         others = {k: v for k, v in custom.items() if k != inst}
-        resolved = resolve(inner, others) if "base" in inner else {"kind": "synth", "patch": copy.deepcopy(inner)}
+        resolved = _lookup(inner, others) if "base" in inner else {"kind": "synth", "patch": copy.deepcopy(inner)}
         field = "patch" if resolved["kind"] == "synth" else "params"
         resolved[field] = _merge(resolved[field], override)
         resolved["name"] = inst

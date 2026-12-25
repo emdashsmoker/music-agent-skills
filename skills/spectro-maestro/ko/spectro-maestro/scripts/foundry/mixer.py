@@ -53,7 +53,7 @@ def _choke_times(project: dict, track: dict, seconds_per_beat: float):
 
 
 def render_raw_stem(project: dict, track: dict, ctx: fx.FxContext, n: int, cache_dir: str) -> np.ndarray:
-    resolved = instruments.resolve(track["inst"], project.get("patches"))
+    resolved = instruments.resolve(track["inst"], project.get("patches"), project.get("sample_base"))
     seed = project["meta"]["seed"]
     key = _cache_key(ENGINE_VERSION, resolved, track["notes"], ctx.bpm, n, seed, track["name"])
     path = os.path.join(cache_dir, f"{key}.npy")

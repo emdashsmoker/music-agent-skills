@@ -5,6 +5,7 @@
 
 What goes where
   drums            AudioFileProcessor tracks loaded with one-shots rendered by this engine: same sounds, editable hits
+  sample patches   one AudioFileProcessor track per file, holding a 16-bit copy of the user's file
   tonal tracks     TripleOscillator tracks with oscillators, envelope and filter approximated from the patch:
                    editable notes, close but not identical tone
   vocals, sweeps   sample tracks holding rendered stems (written by `render --stems`)
@@ -21,7 +22,7 @@ import xml.etree.ElementTree as ET
 import numpy as np
 import soundfile as sf
 
-from . import export, fx, instruments, mixprofile
+from . import export, fx, instruments, mixprofile, sampler, theory
 from .dsp import SR
 
 TICKS_PER_BEAT = 48
@@ -86,12 +87,13 @@ def _triple_oscillator(track_el, patch: dict) -> None:
     _envelope(eldata, "elres", (0, 0.5, 0.5, 0.1), 0.0)
 
 
-def _sample_player(track_el, sample_path: str) -> None:
+def _sample_player(track_el, sample_path: str, release: float | None = None) -> None:
+    """With `release` the note end fades the sample over that many seconds; without it LMMS stops the sample there."""
     instrument = ET.SubElement(track_el, "instrument", name="audiofileprocessor")
     ET.SubElement(instrument, "audiofileprocessor", src=sample_path, amp="100", reversed="0", looped="0", sframe="0",
                   eframe="1", lframe="0", stutter="0", interp="1")
     eldata = ET.SubElement(track_el, "eldata", fwet="0", ftype="0", fcut="14000", fres="0.5")
-    _envelope(eldata, "elvol", (0, 0.5, 1.0, 0.3), 0.0)
+    _envelope(eldata, "elvol", (0, 0.5, 1.0, 0.3 if release is None else release), 0.0 if release is None else 1.0)
     _envelope(eldata, "elcut", (0, 0.5, 0.5, 0.1), 0.0)
     _envelope(eldata, "elres", (0, 0.5, 0.5, 0.1), 0.0)
 
@@ -151,7 +153,7 @@ def write(project: dict, out_dir: str, name: str, stems_dir: str | None = None) 
         settings = mixprofile.track_settings(track, {})
         volume = float(np.clip(100.0 * 10.0 ** ((settings["level"] + settings["gain_db"] + HEADROOM_DB) / 20.0), 2.0, 200.0))
         stem = os.path.join(stems_dir, f"{track['name']}.flac") if stems_dir else None
-        resolved = None if track.get("kind") == "vocal" else instruments.resolve(track["inst"], project.get("patches"))
+        resolved = None if track.get("kind") == "vocal" else instruments.resolve(track["inst"], project.get("patches"), project.get("sample_base"))
         if resolved is not None and resolved["kind"] == "drum":
             sample, src = sample_file(track["name"])
             pitches = sorted({n[2] for n in track["notes"]})
@@ -165,6 +167,29 @@ def write(project: dict, out_dir: str, name: str, stems_dir: str | None = None) 
             fixed = LMMS_BASE_NOTE if len(pitches) == 1 else None
             _patterns(track_el, track["notes"], project["sections"], meta["meter"], fixed, hold)
             notes_written += len(track["notes"])
+        elif resolved is not None and sampler.is_sampled(resolved.get("patch")):
+            patch = resolved["patch"]
+            whole = patch["play"] == "full"
+            by_file = {}
+            for note in track["notes"]:
+                pitch, source, _ = sampler.nearest(patch, note[2])
+                by_file.setdefault((pitch, source), []).append(note)
+            sounds = {key: sampler.load(key[1]) for key in by_file}
+            peak = max([float(np.max(np.abs(audio))) for audio in sounds.values() if len(audio)] + [1e-9])
+            for (pitch, source), notes in sorted(by_file.items()):
+                label = track["name"] if len(by_file) == 1 else f"{track['name']}_{theory.midi_to_name(pitch)}"
+                sample, src = sample_file(label)
+                audio = sounds[(pitch, source)] / peak    # one gain for the track, as loud as the drum one-shots
+                export.write_audio(sample, audio)
+                track_el, inner = _instrument_track(container, label, volume, float(settings.get("pan", 0.0)))
+                inner.set("basenote", str(pitch + MIDI_TO_LMMS))
+                _sample_player(inner, src, None if whole else float(patch["release"]))
+                _finish_instrument(inner)
+                slowest = 2.0 ** ((pitch - min(note[2] for note in notes)) / 12.0)      # the lowest note lasts longest
+                seconds = len(audio) / SR * max(1.0, slowest)
+                hold = max(1, int(np.ceil(seconds / seconds_per_beat * TICKS_PER_BEAT))) if whole else None
+                _patterns(track_el, notes, project["sections"], meta["meter"], None, hold)
+                notes_written += len(notes)
         elif resolved is not None and resolved["kind"] == "synth":
             track_el, inner = _instrument_track(container, track["name"], volume * 0.6, float(settings.get("pan", 0.0)))
             _triple_oscillator(inner, resolved["patch"])

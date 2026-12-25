@@ -226,6 +226,10 @@ tracks:
   bass: {inst: my_bass, role: bass, parts: {...}}
 ```
 - The instrument list and patch parameters are in `sound.md`
+- The user's samples and recordings play through a patch with `engine: sample`
+    + Example : `user_kick: {engine: sample, samples: {C4: samples/kick.wav}}`
+    + Relative paths count from the folder of the song file
+    + Patch keys and placement are in `user-sounds.md`
 
 ## Partial renders
 - `render --sections chorus1,verse2` : render only the named sections

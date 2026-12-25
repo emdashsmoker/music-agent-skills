@@ -1,7 +1,7 @@
 ---
 name: spectro-maestro
 license: AGPL-3.0-or-later
-description: 완성곡을 코드로 작곡, 편곡, 합성, 믹싱, 마스터링하여 mp3, ogg, wav, MIDI, DAW 프로젝트로 내보내는 음악 제작 스킬 '스펙트로 마에스트로'. 사용자가 곡, 노래, 비트, 트랙, BGM, 데모곡, 루프의 작곡이나 제작을 요청하거나 하우스, 테크노, 트랜스, 드럼앤베이스, 신스웨이브, 인더스트리얼, EBM, 퓨처팝, 싸이트랜스, 개버, IDM, 힙합, 트랩 같은 장르 이름을 언급하며 음악을 만들어 달라고 할 때 반드시 사용. 가사가 있는 보컬곡 제작(TTS 목소리의 가창 변환, 사용자가 제공한 DiffSinger 보이스뱅크), 가사 전달력 점검, 믹스 검수, 기존 곡 파일 수정, MIDI 가져오기, LMMS와 DAWproject 내보내기 요청에도 사용. 작업 중 해당 단계의 참조 문서를 반드시 읽을 것 - references/planning.md(기획 질의), references/song-format.md(곡 파일 문법, 필수), references/composition.md(작곡과 편곡, lint 해설), references/genres.md(장르), references/sound.md(악기와 이펙트), references/mixing-qa.md(렌더 후 검수, 필수), references/vocals.md(보컬 전 과정, 필수), references/export.md(내보내기, LMMS 확인). Use this skill whenever the user asks to compose, produce, arrange, mix or master music, write a song with vocals, or export a track, even if they only say "make me a beat" or "노래 만들어줘".
+description: 완성곡을 코드로 작곡, 편곡, 합성, 믹싱, 마스터링하여 mp3, ogg, wav, MIDI, DAW 프로젝트로 내보내는 음악 제작 스킬 '스펙트로 마에스트로'. 사용자가 곡, 노래, 비트, 트랙, BGM, 데모곡, 루프의 작곡이나 제작을 요청하거나 하우스, 테크노, 트랜스, 드럼앤베이스, 신스웨이브, 인더스트리얼, EBM, 퓨처팝, 싸이트랜스, 개버, IDM, 힙합, 트랩 같은 장르 이름을 언급하며 음악을 만들어 달라고 할 때 반드시 사용. 가사가 있는 보컬곡 제작(TTS 목소리의 가창 변환, 사용자가 제공한 DiffSinger 보이스뱅크), 가사 전달력 점검, 믹스 검수, 기존 곡 파일 수정, MIDI 가져오기, LMMS와 DAWproject 내보내기 요청에도 사용. 작업 중 해당 단계의 참조 문서를 반드시 읽을 것 - references/planning.md(기획 질의), references/song-format.md(곡 파일 문법, 필수), references/composition.md(작곡과 편곡, lint 해설), references/genres.md(장르), references/sound.md(악기와 이펙트), references/mixing-qa.md(렌더 후 검수, 필수), references/vocals.md(보컬 전 과정, 필수), references/export.md(내보내기, LMMS 확인), references/user-sounds.md(사용자의 샘플, SoundFont, 플러그인). Use this skill whenever the user asks to compose, produce, arrange, mix or master music, write a song with vocals, or export a track, even if they only say "make me a beat" or "노래 만들어줘".
 ---
 
 # 스펙트로 마에스트로 (Spectro Maestro)
@@ -15,7 +15,7 @@ description: 완성곡을 코드로 작곡, 편곡, 합성, 믹싱, 마스터링
 - 이 스킬로 만든 산출물에는 이 라이선스가 적용되지 않음
     + 곡 파일, 오디오, MIDI, 스템, 프로젝트 JSON, LMMS 프로젝트, DAWproject, 그림, 보고서는 만든 사람의 것
     + 장르 파일과 스타터 곡에서 산출물로 옮겨진 내용도 AGPL 조건 없이 사용 가능 (AGPL 버전 3의 7조에 따른 추가 허용)
-    + 보컬에 쓴 목소리 모델이나 보이스뱅크의 이용 조건은 산출물에 그대로 적용됨
+    + 보컬에 쓴 목소리 모델이나 보이스뱅크, 사용자가 제공한 샘플과 플러그인의 이용 조건은 산출물에 그대로 적용됨
 - 서드 파티 고지
     + 스킬에 포함된 외부 자료는 DAWproject 스키마 파일 2개(Copyright (c) 2020 Bitwig, MIT)와 OpenUtau에서 옮긴 G2P 표(`scripts/foundry/g2p.py`, Copyright (c) 2014 StAkira, MIT)
     + 실행할 때 쓰는 패키지와 모델은 스킬에 들어 있지 않으며 각자의 라이선스를 따름
@@ -31,8 +31,9 @@ description: 완성곡을 코드로 작곡, 편곡, 합성, 믹싱, 마스터링
 - 결과물은 처음부터 끝까지 완결된 곡
     + 팝과 보컬곡 3-4분, 클럽 장르 5-8분, 업리프팅 트랜스 7-15분
     + 도입, 전개, 절정, 마무리가 있는 구성
-- 음원은 전부 내장 신시사이저와 드럼 머신 모델로 합성
-    + 외부 샘플 없이 909, 808, 303 계열을 포함한 드럼 47종과 신스 49종 제공
+- 음원은 내장 신시사이저와 드럼 머신 모델로 합성
+    + 909, 808, 303 계열을 포함한 드럼 47종과 신스 49종 제공
+    + 사용자가 제공한 샘플과 녹음 파일도 함께 재생
     + 관현악 음색은 보조 수단
 
 ## 도구 위치
@@ -120,6 +121,8 @@ description: 완성곡을 코드로 작곡, 편곡, 합성, 믹싱, 마스터링
     + 문제가 보이면 위치와 대안을 제시하고 선택을 받음
     + 가사는 고른 목소리의 역량 기준으로도 검토 (`references/vocals.md`)
     + 임의로 고쳐서 진행하지 않음
+- 사용자가 샘플, SoundFont, 플러그인의 파일이나 경로를 주면 `references/user-sounds.md`를 읽고 따름
+    + 용도나 사용할 파트가 요청에 없으면 파일을 먼저 살펴보고 추정 용도를 제시하여 확인을 받음
 - 기획이나 가사가 품질을 크게 해칠 내용이면 진행 전에 알림
     + 문제 설명, 대안 제시, 사용자 선택의 순서
     + 사용자가 원안을 고수하면 원안대로 진행하고 예상되는 품질 저하를 명확히 고지
@@ -217,7 +220,7 @@ description: 완성곡을 코드로 작곡, 편곡, 합성, 믹싱, 마스터링
     + 그림에서 확인한 내용
     + 보컬곡이면 줄별 일치율 요약, 약한 줄과 조치, 기능어 경고가 남아 청취로 확인할 줄, 확대 그림의 결함 의심 단어
     + 확인하지 못한 항목과 알려진 한계
-    + 이용 조건이 붙은 목소리를 썼다면 표기 의무 등 조건
+    + 이용 조건이 붙은 목소리, 샘플, 플러그인을 썼다면 표기 의무 등 조건
 - 사용자의 청취 의견을 받아 6단계로 돌아감
     + 최종 판단은 사용자의 귀에 맡김
 
@@ -265,3 +268,4 @@ description: 완성곡을 코드로 작곡, 편곡, 합성, 믹싱, 마스터링
 | `references/mixing-qa.md` | 렌더 후 검수와 믹스 수정 (필수) |
 | `references/vocals.md` | 보컬곡 전 과정 (필수) |
 | `references/export.md` | 내보내기와 가져오기, LMMS로 확인하기 |
+| `references/user-sounds.md` | 사용자가 샘플, SoundFont, 플러그인을 제공했을 때 |

@@ -11,7 +11,7 @@ import subprocess
 import numpy as np
 import soundfile as sf
 
-from . import settings
+from . import sampler, settings
 from .dsp import SR
 
 MIDI_TICKS = 480
@@ -68,9 +68,10 @@ def write_audio(path: str, audio: np.ndarray, sr: int = SR) -> str:
 
 
 def save_project(project: dict, path: str) -> str:
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    folder = os.path.dirname(os.path.abspath(path))
+    os.makedirs(folder, exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
-        json.dump(project, handle, ensure_ascii=False, separators=(",", ":"))
+        json.dump(sampler.portable(project, folder), handle, ensure_ascii=False, separators=(",", ":"))
     return path
 
 
