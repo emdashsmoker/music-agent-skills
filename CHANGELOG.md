@@ -35,19 +35,31 @@ Changelog rules
 - Changed `vocal-try` to save its reports in a separate file for each candidate (#94)
 - Added a checking step that looks at key words, risky words and other suspicious words in a close-up of the waveform and spectrogram (#94)
 - Added lyric and checking guidance on stress that is too strong or too weak (#94)
+- Added playback of the user's samples and recordings through the new `sample` patch engine (#95)
+- Added guidance on using the user's samples, SoundFonts and plug-ins (context, purpose, placement, usage terms) (#95)
+- Added the conversion of sample tracks to AudioFileProcessor tracks in the LMMS export (#95)
+- Fixed drum tracks with more than one pitch playing 9 semitones low in the LMMS export (#95)
 
 * 같은 출력 폴더의 `vocal-try` 실행 후 `vocal-check`가 IndexError로 중단되는 오류 수정 (#94)
 * `vocal-check`가 줄 수가 같은 다른 섹션의 `ROUGH` 표시를 출력하는 오류 수정 (#94)
 * `vocal-try` 보고 파일의 저장 방식을 후보별 별도 파일로 변경 (#94)
 * 핵심 단어, 위험 단어, 그 밖의 의심 단어의 파형과 스펙트로그램 확대 확인 단계 추가 (#94)
 * 과하거나 약한 강세에 대한 가사 작성 요령과 점검 지침 추가 (#94)
+* 신규 `sample` 패치 엔진을 통한 사용자 샘플과 녹음 파일의 재생 기능 추가 (#95)
+* 사용자의 샘플, SoundFont, 플러그인 사용 지침 추가 (맥락 파악, 용도 확인, 배치, 이용 조건) (#95)
+* LMMS 내보내기에 샘플 트랙의 AudioFileProcessor 변환 추가 (#95)
+* 음높이가 여러 개인 드럼 트랙이 LMMS 내보내기에서 9반음 낮게 재생되는 오류 수정 (#95)
 
 ### synth-ventriloquist
 - Added review guidance that looks at key words, risky words and other suspicious words in a close-up of the waveform and spectrogram (#94)
 - Added lyric and checking guidance on stress that is too strong or too weak (#94)
+- Added guidance on using the user's samples, SoundFonts and plug-ins (context, purpose, placement, usage terms) (#95)
+- Fixed `pack` including its own output file and earlier zip files in the archive (#95)
 
 * 핵심 단어, 위험 단어, 그 밖의 의심 단어의 파형과 스펙트로그램 확대 확인 지침 추가 (#94)
 * 과하거나 약한 강세에 대한 가사 작성 요령과 점검 지침 추가 (#94)
+* 사용자의 샘플, SoundFont, 플러그인 사용 지침 추가 (맥락 파악, 용도 확인, 배치, 이용 조건) (#95)
+* `pack`의 압축 파일에 결과 파일 자신과 이전 zip 파일이 포함되는 오류 수정 (#95)
 
 ## 2026-12-13
 
