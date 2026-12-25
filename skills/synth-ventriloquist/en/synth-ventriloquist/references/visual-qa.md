@@ -106,11 +106,12 @@ The line figure shows the harmonics and the pitch of a whole line. Check the lev
 
 - Key words: pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their recognition score or `ROUGH` mark.
 - Risky words: pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint` and similar signs.
+- Words with a stress fault: pick stressed syllables that are far too loud, stressed syllables quieter than their neighbours (mostly ee vowels), function words louder than the stressed syllable and similar cases. Compare the level of the syllables within a line and start from the largest differences. The `quiet` of `ROUGH` marks only syllables that are barely audible, and no mark shows a syllable that is too loud.
 - Other suspicious words: pick any word that seems wrong in the line figure, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it.
 - Audio: use the dry vocal stem in `samples/<project>/`. In the mix the backing can mask the consonants.
 - Times: read `start_s` and `end_s` under `syllables` for each line in `out/vocals.json`. Before `produce`, `<name>.vocals.json` next to the project holds the same values.
 - Range: include the syllables before and after the word as the reference for level and length. `start_s` is where the vowel starts, so start the range before the first consonant of the word.
-- Reading the waveform: check the level against the neighbouring syllables, the duration of the vowel, sudden breaks and similar signs. The amplitude axis has a fixed range, so compare small level differences by the RMS of each syllable. Use the same numbers in an environment that cannot show pictures.
+- Reading the waveform: check the level against the neighbouring syllables, the order of level between stressed and weak syllables, the duration of the vowel, sudden breaks and similar signs. The amplitude axis has a fixed range, so compare small level differences by the RMS of each syllable. Use the same numbers in an environment that cannot show pictures.
 - Reading the spectrogram: check the length and strength of the consonants, the closure and burst of plosives, the boundary between consonant and vowel and similar signs.
 - Follow-up: compare each word with a suspected fault against candidates through the word-choice procedure in `vocals.md`, and record it in the delivery note as a line to check by ear. The user's ear gives the final verdict.
 

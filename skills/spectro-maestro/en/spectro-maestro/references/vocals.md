@@ -136,6 +136,10 @@ vox:
 - Stress
     + Put the stressed syllable of a multi-syllable word on the stronger beat (`lyrics.stress`)
     + Order of beat strength : first beat, third beat, second and fourth beat, the off-beat eighth, sixteenth positions
+- Strength of the stress
+    + Place the words so that a stressed syllable sounds a little louder than its neighbours, and function words and weak syllables sound quieter than the stressed one
+    + A strong beat, a long note, a high note and a plosive on one syllable can sound overemphasised, so spread some of them over other syllables
+    + The ee vowel of a speech voice can come out quieter than its neighbours even on a stressed syllable, so include it in the close-ups of the 'Checking procedure'
 - Spoken stress and note length
     + After writing a line, mark each syllable strong or weak as it is spoken and set the marks beside the note lengths ("Rise and fall" runs strong, weak, strong)
     + The longest note of a line goes to a content word
@@ -242,6 +246,9 @@ vox:
 - Step 3 : check key words and suspicious words in close-ups
     + Key words : pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their match score or `ROUGH` mark
     + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
+    + Words with a stress fault : pick stressed syllables that are far too loud, stressed syllables quieter than their neighbours (mostly ee vowels), function words louder than the stressed syllable and similar cases
+    + To find a stress fault, compare the level of the syllables within a line and start from the largest differences (the `quiet` of `ROUGH` marks only syllables that are barely audible)
+    + Measure the syllables over `vowel_spans` in `build/vocal_<track>.json` (seconds from the start of the line), and over the notes for a voicebank line, which has no such entry
     + Other suspicious words : pick any word that seems wrong in the line picture, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it
     + Draw and check one close-up for each chosen word (method in 'Word close-ups' below)
     + Add the line of each word with a suspected fault to the lines compared in step 4 and to the listening list in the report
@@ -260,6 +267,12 @@ vox:
 - When consonants sting or are buried
     + If the listening comment is that the t or s of a certain word stings, lower it with `style: {consonant_ceiling: -6}` and confirm with `vocal-check` that the match holds
     + If consonants are buried and the words cannot be heard, raise it to `consonant_ceiling: 0`
+- When a stress is too strong or too weak
+    + Too strong : adjust one of the note length, the pitch and the plosive, and keep the stressed syllable on its strong beat
+    + Too weak : lengthen the note or use a word with an open vowel, and fill a held ee vowel with `vowel_body`
+    + Reduce the difference that remains by raising `level` in `style` (speech voices only; it applies to the whole track, so the dynamics of speech shrink with it)
+    + The correction of `level` has a limit, so solve a large difference through the notes and the words
+    + After the change compare the level of the same syllables again and settle the final verdict by ear
 - Faults that neither recognition nor the marks catch
     + A trembling or crackling line end and an over-strong syllable do not show in the match score or in `ROUGH`
     + A blurred short function word is also hard to catch with the match score or `ROUGH` (see 'Known limits' below)
@@ -286,7 +299,7 @@ vox:
     + Set the analysis window of the spectrogram shorter than the consonants (a long window blurs where a consonant starts and ends)
     + In an environment that cannot show pictures, compare the level and length of the same range as numbers
 - Reading
-    + Waveform : check the level against the neighbouring syllables, the duration of the vowel, the regularity of the period, sudden breaks and similar signs
+    + Waveform : check the level against the neighbouring syllables, the order of level between stressed and weak syllables, the duration of the vowel, the regularity of the period, sudden breaks and similar signs
     + Spectrogram : check the length and strength of the consonants, the closure and burst of plosives, the boundary between consonant and vowel and similar signs
     + With a short analysis window, dense vertical stripes are the normal form of a voiced sound (horizontal stripes in the line picture)
     + Use the reading as evidence of a suspected fault and settle the final verdict by ear
