@@ -23,7 +23,7 @@ After `produce`, in this order:
 3. Open `fig_balance.png`. Which bands sit outside their bars?
 4. Open `fig_arrangement.png`. Does every part enter and leave where the script intended?
 5. Open `fig_stems.png` when a band is off or two parts fight: who owns each region?
-6. For each remaining suspicion, make a close-up (below) of the exact bars or the exact vocal line. For a vocal song, also make close-ups of the key words and the risky words (Vocal word close-ups, below).
+6. For each remaining suspicion, make a close-up (below) of the exact bars or the exact vocal line. For a vocal song, also make close-ups of the key words, the risky words and any other suspicious word (Vocal word close-ups, below).
 7. Decide: fix and run again, or accept and explain. Write down what was seen and what was changed.
 
 State in the report to the user which figures were examined and what they showed. "The overview shows the kick stripe disappearing in both breakdowns as planned and the full spectrum returning at bar 177" is a review. "Looks good" is not.
@@ -106,6 +106,7 @@ The line figure shows the harmonics and the pitch of a whole line. Check the lev
 
 - Key words: pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their recognition score or `ROUGH` mark.
 - Risky words: pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint` and similar signs.
+- Other suspicious words: pick any word that seems wrong in the line figure, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it.
 - Audio: use the dry vocal stem in `samples/<project>/`. In the mix the backing can mask the consonants.
 - Times: read `start_s` and `end_s` under `syllables` for each line in `out/vocals.json`. Before `produce`, `<name>.vocals.json` next to the project holds the same values.
 - Range: include the syllables before and after the word as the reference for level and length. `start_s` is where the vowel starts, so start the range before the first consonant of the word.

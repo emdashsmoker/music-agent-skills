@@ -239,9 +239,10 @@ vox:
     + Upper picture : check that horizontal stripes (harmonics) run to the end of each vowel; a smear instead of stripes means a whisper
     + Lower picture : check that the pitch curve lies on the note bars
     + Check that the syllable marker lines agree with where the sound really starts
-- Step 3 : check key words and risky words in close-ups
+- Step 3 : check key words and suspicious words in close-ups
     + Key words : pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their match score or `ROUGH` mark
     + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
+    + Other suspicious words : pick any word that seems wrong in the line picture, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it
     + Draw and check one close-up for each chosen word (method in 'Word close-ups' below)
     + Add the line of each word with a suspected fault to the lines compared in step 4 and to the listening list in the report
 - Step 4 : compare candidates
