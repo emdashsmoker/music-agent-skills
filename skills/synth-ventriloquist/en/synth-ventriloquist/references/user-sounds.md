@@ -4,6 +4,14 @@ Place the user's samples, SoundFonts and plug-ins in a song by the procedure bel
 
 ## Confirm the purpose
 
+Always work out the surrounding context before interpreting a user's sound or plug-in, then decide its purpose, position and edits.
+
+- Conversation: check the wording of the request, earlier messages, the user's intent and so on.
+- Song: check the genre and plan, the passages before and after the target section, the parts playing alongside and so on.
+- Files: check the other files and the folder they came in, file names, accompanying documents and so on.
+
+The same sound serves different purposes in different contexts. For example, a short low hit can be a kick, a tom, a transition effect and so on. When features of the file such as key, tempo or mood conflict with the context, include the difference in the question.
+
 When the request names the purpose and the part, proceed at once. When it does not, look at the file first and ask about the assumed purpose in one go.
 
 - Samples: check length, number of hits, pitch, tempo, channels, key and BPM written in the file name, and so on.
