@@ -27,6 +27,28 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-25
+
+### spectro-maestro
+- Fixed `vocal-check` stopping with an IndexError after `vocal-try` in the same output folder (#94)
+- Fixed `vocal-check` showing the `ROUGH` marks of another section with the same number of lines (#94)
+- Changed `vocal-try` to save its reports in a separate file for each candidate (#94)
+- Added a checking step that looks at key words, risky words and other suspicious words in a close-up of the waveform and spectrogram (#94)
+- Added lyric and checking guidance on stress that is too strong or too weak (#94)
+
+* 같은 출력 폴더의 `vocal-try` 실행 후 `vocal-check`가 IndexError로 중단되는 오류 수정 (#94)
+* `vocal-check`가 줄 수가 같은 다른 섹션의 `ROUGH` 표시를 출력하는 오류 수정 (#94)
+* `vocal-try` 보고 파일의 저장 방식을 후보별 별도 파일로 변경 (#94)
+* 핵심 단어, 위험 단어, 그 밖의 의심 단어의 파형과 스펙트로그램 확대 확인 단계 추가 (#94)
+* 과하거나 약한 강세에 대한 가사 작성 요령과 점검 지침 추가 (#94)
+
+### synth-ventriloquist
+- Added review guidance that looks at key words, risky words and other suspicious words in a close-up of the waveform and spectrogram (#94)
+- Added lyric and checking guidance on stress that is too strong or too weak (#94)
+
+* 핵심 단어, 위험 단어, 그 밖의 의심 단어의 파형과 스펙트로그램 확대 확인 지침 추가 (#94)
+* 과하거나 약한 강세에 대한 가사 작성 요령과 점검 지침 추가 (#94)
+
 ## 2026-12-13
 
 ### spectro-maestro
