@@ -97,7 +97,8 @@ Audition a new patch before using it. A patch that reads plausibly can still be 
 
 - `Project.add_preset_track(name, preset_path)` loads any LMMS preset file (`.xpf`). The LMMS data folder (`lmms_tool.py doctor` prints it) ships presets for its instruments.
 - `sounds.sample("drums/kick01.ogg")` plays a file from the LMMS factory samples folder or from `samples/` beside the project. The user's own samples go into `samples/` beside the project so that the project stays portable.
-- SoundFont (`sf2player`) and VST instruments in an existing project keep working as long as the files they point to exist on the machine that renders. This toolkit does not create or bundle them.
+- In a new song, a SoundFont plays through an `sf2player` patch, and the sound of a plug-in is placed as a recorded audio file. When the user provides files, read `user-sounds.md` and follow it for the purpose, the original pitch, placement and usage terms.
+- SoundFont (`sf2player`) and VST instruments in an existing project keep working as long as the files they point to exist on the machine that renders. The toolkit contains no SoundFont or plug-in files.
 
 ## Effects
 

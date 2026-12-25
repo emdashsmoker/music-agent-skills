@@ -1,6 +1,6 @@
 ---
 name: synth-ventriloquist
-description: Compose, arrange, sing, mix, master and export finished tracks by driving LMMS without its window, and analyse, edit and export existing LMMS projects (.mmp, .mmpz). Use whenever the user asks to make or produce a song, track, beat, instrumental, demo or loop, names a style (house, techno, trance, drum and bass, EBM, industrial, futurepop, synthpop, synthwave, doomer, gabber, hip hop, ambient), asks for synthesized or sung vocals, wants audio, MIDI, DAWproject or LMMS project files, or mentions LMMS, even when they do not name this skill. Read the reference page of each stage before acting on it - references/setup.md (environment and installing), composing.md (song script API, arrangement, lint), genres.md (style idioms), sounds-effects.md (patches, effects, repeatability), vocals.md (voices, lyrics, intelligibility), mixing.md (produce, report, fixes), visual-qa.md (figures), lmms-projects.md (existing projects, export formats). English edition of the Korean skill synth-ventriloquist.
+description: Compose, arrange, sing, mix, master and export finished tracks by driving LMMS without its window, and analyse, edit and export existing LMMS projects (.mmp, .mmpz). Use whenever the user asks to make a song, track, beat, instrumental, demo or loop, names a style (house, techno, trance, drum and bass, EBM, industrial, futurepop, synthpop, synthwave, doomer, gabber, hip hop, ambient), asks for synthesized or sung vocals, wants audio, MIDI, DAWproject or LMMS files, or mentions LMMS, even without naming this skill. Read the reference page of each stage before acting on it - references/setup.md (installing), composing.md (song script API, arrangement, lint), genres.md (style idioms), sounds-effects.md (patches, effects, repeatability), vocals.md (voices, lyrics, intelligibility), mixing.md (produce, report, fixes), visual-qa.md (figures), lmms-projects.md (existing projects, export formats), user-sounds.md (the user's samples, SoundFonts, plug-ins). English edition of the Korean skill synth-ventriloquist.
 license: AGPL-3.0-or-later
 ---
 
@@ -92,6 +92,8 @@ Collect the plan in one round of questions. Skip what the user already stated, a
 - Deliverables [ogg, mp3, MIDI, the LMMS project, a DAWproject file, lyrics]
 - Title [suggest one]
 
+When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it. When the purpose or the part is missing from the request, look at the file first, state the assumed purpose and have it confirmed.
+
 `python scripts/lmms_tool.py genres <name>` prints the profile for a style, and `references/genres.md` describes the idiom. For a style without a profile, plan from your own knowledge of the genre and state your assumptions.
 
 Then write the plan back in a few lines: title, genre, tempo, key, sections with bar counts and total length, parts per section, the contrast-section devices and their reasons, the chord progression, the vocal approach, the mix style and its adherence, and what will be delivered. Choose the contrast-section device from the list in `references/composing.md`, and next to it name one device from a means other than the chosen device's as the comparison. Wait for the user's confirmation or changes. If nobody is there to answer, proceed with the defaults and put the assumptions at the top of the delivery notes.
@@ -161,7 +163,7 @@ The note states:
 - What was checked and what the figures showed
 - Remaining warnings and why they were kept
 - Assumptions made
-- Credits and terms that apply (voices, voicebanks)
+- Credits and terms that apply (voices, voicebanks, samples, plug-ins)
 - Which parts are synthesized speech or a voicebank
 
 Keep it to what the user needs to decide whether they are happy.
@@ -194,6 +196,7 @@ Each page holds what its stage needs and this file does not repeat. Read the pag
 | `references/mixing.md` | Running `produce`, reading the report, fixing each finding |
 | `references/visual-qa.md` | Reviewing a render through its figures |
 | `references/lmms-projects.md` | Opening, analysing, editing or exporting a project that did not come from a song script, and all export formats |
+| `references/user-sounds.md` | The user provides samples, SoundFonts or plug-ins. Confirming the purpose, placement, recording, usage terms |
 
 ## Example songs
 

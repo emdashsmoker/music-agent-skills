@@ -97,7 +97,8 @@ hoover = {"plugin": "tripleoscillator", "role": "lead",
 
 - `Project.add_preset_track(name, preset_path)`는 LMMS 프리셋 파일(`.xpf`)을 불러온다. LMMS 데이터 폴더(`lmms_tool.py doctor`가 출력)에 악기별 프리셋이 들어 있다.
 - `sounds.sample("drums/kick01.ogg")`는 LMMS 기본 샘플 폴더나 프로젝트 옆 `samples/`의 파일을 재생한다. 사용자의 샘플은 프로젝트 옆 `samples/`에 넣어 프로젝트를 옮길 수 있게 유지한다.
-- 기존 프로젝트의 SoundFont(`sf2player`)와 VST 악기는 가리키는 파일이 렌더하는 컴퓨터에 있는 한 계속 동작한다. 이 툴킷은 그것들을 만들거나 내장하지 않는다.
+- 새 곡의 SoundFont는 `sf2player` 패치로 재생하고, 플러그인의 소리는 녹음한 오디오 파일로 배치한다. 사용자가 파일을 주면 `user-sounds.md`를 읽고 용도 확인, 원음 높이 지정, 배치, 이용 조건 절차를 따른다.
+- 기존 프로젝트의 SoundFont(`sf2player`)와 VST 악기는 가리키는 파일이 렌더하는 컴퓨터에 있는 한 계속 동작한다. 이 툴킷에는 SoundFont와 플러그인 파일이 들어 있지 않다.
 
 ## 이펙트
 
