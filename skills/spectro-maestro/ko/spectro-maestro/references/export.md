@@ -25,7 +25,7 @@
 - `python scripts/studio.py export song.yaml --to lmms`
     + 결과 : `lmms/<곡>.mmp`, `lmms/samples/<곡>/`, `lmms/HOW_TO_OPEN.txt`
 - 변환 방식
-    + 드럼 트랙 : 같은 드럼 소리를 원샷 샘플로 담은 샘플러 트랙, 타점 편집 가능
+    + 드럼 트랙 : 같은 드럼 소리를 원샷 샘플로 담은 샘플러 트랙, 음높이마다 트랙 하나, 타점 편집 가능
     + 음정 트랙 : 패치를 근사한 Triple Oscillator 트랙, 음 편집 가능
     + `sample` 엔진 트랙 : 사용자 파일의 사본을 담은 AudioFileProcessor 트랙, 파일마다 트랙 하나, 음 편집 가능
     + 보컬과 전환 효과 : 렌더된 스템을 담은 샘플 트랙

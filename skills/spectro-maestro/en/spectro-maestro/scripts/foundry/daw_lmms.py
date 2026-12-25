@@ -4,7 +4,8 @@
 """Export a project as an LMMS song (.mmp, LMMS 1.2 format).
 
 What goes where
-  drums            AudioFileProcessor tracks loaded with one-shots rendered by this engine: same sounds, editable hits
+  drums            AudioFileProcessor tracks loaded with one-shots rendered by this engine: same sounds, editable hits,
+                   one track per pitch (many drum instruments only retune a part of the hit, so each pitch gets its own one-shot)
   sample patches   one AudioFileProcessor track per file, holding a 16-bit copy of the user's file
   tonal tracks     TripleOscillator tracks with oscillators, envelope and filter approximated from the patch:
                    editable notes, close but not identical tone
@@ -28,6 +29,7 @@ from .dsp import SR
 TICKS_PER_BEAT = 48
 LMMS_BASE_NOTE = 57             # LMMS 1.2 counts keys from C0, so A4 is 57 where MIDI says 69
 MIDI_TO_LMMS = -12
+DRUM_PITCH = 60                 # MIDI note at which a drum instrument sounds as designed
 ENVELOPE_SECONDS = 5.0          # LMMS envelope knobs map x -> x^2 * 5 seconds
 HEADROOM_DB = -6.0              # LMMS sums tracks without a limiter; this keeps the exported song below clipping
 STEM_VOLUME = 100.0 * 10.0 ** (HEADROOM_DB / 20.0)     # stems already carry their mix level
@@ -98,6 +100,11 @@ def _sample_player(track_el, sample_path: str, release: float | None = None) -> 
     _envelope(eldata, "elres", (0, 0.5, 0.5, 0.1), 0.0)
 
 
+def _part_label(name: str, pitch: int, parts: int) -> str:
+    """Name of one LMMS track when a song track is split into `parts`: by pitch, or by sample file."""
+    return name if parts == 1 else f"{name}_{theory.midi_to_name(pitch)}"
+
+
 def _instrument_track(container, name: str, volume: float, pan: float):
     track = ET.SubElement(container, "track", type="0", name=name, muted="0", solo="0")
     inner = ET.SubElement(track, "instrumenttrack", vol=f"{volume:.1f}", pan=f"{pan * 100:.0f}", pitch="0", pitchrange="1",
@@ -155,18 +162,20 @@ def write(project: dict, out_dir: str, name: str, stems_dir: str | None = None) 
         stem = os.path.join(stems_dir, f"{track['name']}.flac") if stems_dir else None
         resolved = None if track.get("kind") == "vocal" else instruments.resolve(track["inst"], project.get("patches"), project.get("sample_base"))
         if resolved is not None and resolved["kind"] == "drum":
-            sample, src = sample_file(track["name"])
-            pitches = sorted({n[2] for n in track["notes"]})
-            hit = instruments.render_track(resolved, [[0.0, 1.0, pitches[0] if len(pitches) == 1 else 60, 1.0]], ctx, 3 * SR, 1)
-            length = max(1, int(np.nonzero(np.abs(hit) > 1e-4)[0][-1]) + 1) if np.any(hit) else SR // 10
-            export.write_audio(sample, hit[:length])
-            track_el, inner = _instrument_track(container, track["name"], volume, float(settings.get("pan", 0.0)))
-            _sample_player(inner, src)
-            _finish_instrument(inner)
-            hold = max(1, int(np.ceil(length / SR / seconds_per_beat * TICKS_PER_BEAT)))
-            fixed = LMMS_BASE_NOTE if len(pitches) == 1 else None
-            _patterns(track_el, track["notes"], project["sections"], meta["meter"], fixed, hold)
-            notes_written += len(track["notes"])
+            pitches = sorted({n[2] for n in track["notes"]}) or [DRUM_PITCH]
+            for pitch in pitches:
+                label = _part_label(track["name"], pitch, len(pitches))
+                sample, src = sample_file(label)
+                hit = instruments.render_track(resolved, [[0.0, 1.0, pitch, 1.0]], ctx, 3 * SR, 1)
+                length = max(1, int(np.nonzero(np.abs(hit) > 1e-4)[0][-1]) + 1) if np.any(hit) else SR // 10
+                export.write_audio(sample, hit[:length])
+                track_el, inner = _instrument_track(container, label, volume, float(settings.get("pan", 0.0)))
+                _sample_player(inner, src)
+                _finish_instrument(inner)
+                hold = max(1, int(np.ceil(length / SR / seconds_per_beat * TICKS_PER_BEAT)))
+                notes = [note for note in track["notes"] if note[2] == pitch]
+                _patterns(track_el, notes, project["sections"], meta["meter"], LMMS_BASE_NOTE, hold)
+                notes_written += len(notes)
         elif resolved is not None and sampler.is_sampled(resolved.get("patch")):
             patch = resolved["patch"]
             whole = patch["play"] == "full"
@@ -177,7 +186,7 @@ def write(project: dict, out_dir: str, name: str, stems_dir: str | None = None) 
             sounds = {key: sampler.load(key[1]) for key in by_file}
             peak = max([float(np.max(np.abs(audio))) for audio in sounds.values() if len(audio)] + [1e-9])
             for (pitch, source), notes in sorted(by_file.items()):
-                label = track["name"] if len(by_file) == 1 else f"{track['name']}_{theory.midi_to_name(pitch)}"
+                label = _part_label(track["name"], pitch, len(by_file))
                 sample, src = sample_file(label)
                 audio = sounds[(pitch, source)] / peak    # one gain for the track, as loud as the drum one-shots
                 export.write_audio(sample, audio)

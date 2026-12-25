@@ -25,7 +25,7 @@
 - `python scripts/studio.py export song.yaml --to lmms`
     + Result : `lmms/<song>.mmp`, `lmms/samples/<song>/` and `lmms/HOW_TO_OPEN.txt`
 - How things are converted
-    + Drum tracks : sampler tracks holding the same drum sounds as one-shot samples; hits can be edited
+    + Drum tracks : sampler tracks holding the same drum sounds as one-shot samples, one track per pitch; hits can be edited
     + Pitched tracks : Triple Oscillator tracks that approximate the patch; notes can be edited
     + `sample` engine tracks : AudioFileProcessor tracks holding copies of the user's files, one track per file; notes can be edited
     + Vocals and transition effects : sample tracks holding rendered stems
