@@ -15,7 +15,7 @@
 ## 프로젝트 JSON
 - `render`와 `export --to json`이 `<곡>.project.json`을 저장
     + 모든 음, 코드, 섹션, 믹스 설정이 풀어 적힌 평탄한 형식
-    + 곡 파일 없이 이 JSON만으로 다시 렌더 가능
+    + 곡 파일 없이 이 JSON만으로 다시 렌더 가능 (`sample` 엔진 트랙은 샘플 파일도 필요, 경로 규칙은 `user-sounds.md` 참조)
 - 가져오기 : `python scripts/studio.py render song.project.json`
     + `lint`, `export`, `plot`, `vocal-check`도 JSON을 그대로 받음
 - JSON을 직접 고쳐 음 하나 단위로 수정 가능
@@ -25,8 +25,9 @@
 - `python scripts/studio.py export song.yaml --to lmms`
     + 결과 : `lmms/<곡>.mmp`, `lmms/samples/<곡>/`, `lmms/HOW_TO_OPEN.txt`
 - 변환 방식
-    + 드럼 트랙 : 같은 드럼 소리를 원샷 샘플로 담은 샘플러 트랙, 타점 편집 가능
+    + 드럼 트랙 : 같은 드럼 소리를 원샷 샘플로 담은 샘플러 트랙, 음높이마다 트랙 하나, 타점 편집 가능
     + 음정 트랙 : 패치를 근사한 Triple Oscillator 트랙, 음 편집 가능
+    + `sample` 엔진 트랙 : 사용자 파일의 사본을 담은 AudioFileProcessor 트랙, 파일마다 트랙 하나, 음 편집 가능
     + 보컬과 전환 효과 : 렌더된 스템을 담은 샘플 트랙
 - 보컬과 전환 효과를 포함하려면 먼저 `render --stems` 실행
 - LMMS에서 다시 렌더한 소리는 원본과 다름
@@ -87,6 +88,7 @@
 - 변환 방식
     + 음이 있는 트랙 : 노트 트랙, 섹션마다 클립 하나
     + 보컬과 전환 효과 : 스템이 있으면 오디오 클립으로 포함 (`render --stems` 선행)
+    + `sample` 엔진 트랙 : 재생용 음의 노트 트랙, 드럼 역할의 패치 이름에 드럼 종류가 없으면 스템을 오디오 클립으로 포함
     + 템포, 박자, 섹션 마커, 트랙 음량과 팬 포함
 - 악기 음색은 포함되지 않음
     + 받는 DAW에서 트랙마다 악기를 지정

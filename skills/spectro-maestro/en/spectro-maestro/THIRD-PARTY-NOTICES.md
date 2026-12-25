@@ -25,7 +25,7 @@ No other third-party source code, sample, model or voice data is contained in th
 - Songs and other files you create with this skill are not covered by its licence and are yours: song files you write, audio, MIDI, stems, project JSON, LMMS projects, DAWproject files, pictures and reports
 - Additional permission under section 7 of the GNU Affero General Public License version 3: material taken from the bundled genre files, starter songs and instrument definitions that becomes part of such output may be used, copied, modified and distributed without the conditions of the AGPL
 - This exception does not change the licence of the skill itself: a modified or redistributed copy of the scripts, documents, genre files or example songs stays under AGPL-3.0-or-later
-- Output can still be subject to terms that come from elsewhere, namely the voice model or voicebank that sang it (section 5)
+- Output can still be subject to terms that come from elsewhere, namely those of the voice model or voicebank that sang it (section 5) and of the samples and plug-ins you brought into the song
 
 ## 4. Software used at run time and not contained here
 These packages are installed separately by the user (`requirements.txt`, `requirements-vocal.txt`) and are used under their own licences. Licences are given as declared by each project at the time of writing; check the project for the authoritative text.
@@ -69,7 +69,7 @@ Models are downloaded on first use or supplied by the user. None is contained in
 - `examples/` holds the song files, MIDI and lyrics of four songs made with this skill: First Light, Signal Fires, Last Tram and Silver Box; no audio is included
 - Music, lyrics and song files: Copyright (C) 2026 Em Dash Smoker, provided under AGPL-3.0-or-later as part of this skill
 - The vocal parts of Signal Fires and Last Tram are written for Kokoro-82M voices (`af_heart`, `am_michael`), Apache-2.0, and are synthesised when the songs are rendered
-- All instrument sounds are synthesised by this skill; no samples are used
+- All instrument sounds in these songs are synthesised by this skill
 
 ## 7. No warranty
 This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.

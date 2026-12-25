@@ -1,7 +1,7 @@
 ---
 name: spectro-maestro
 license: AGPL-3.0-or-later
-description: Spectro Maestro (English edition) composes, arranges, synthesises, mixes and masters complete songs in code and exports mp3, ogg, wav, MIDI and DAW projects. Use it whenever the user asks to compose or produce a song, track, beat, loop or BGM, or names a genre (house, techno, trance, drum and bass, synthwave, industrial, EBM, futurepop, psytrance, gabber, IDM, hip hop, trap), even for just "make me a beat". Also for sung lyrics (speech voices turned into singing, or a user-supplied DiffSinger voicebank), lyric intelligibility checks, mix review, editing a song file, MIDI import, LMMS and DAWproject export. Read the reference for the step you are on - references/planning.md (planning), song-format.md (song file syntax, required), composition.md (writing, arranging, lint), genres.md, sound.md (instruments, effects), mixing-qa.md (review after rendering, required), vocals.md (all vocal work, required), export.md (export, LMMS check).
+description: Spectro Maestro (English edition) composes, arranges, synthesises, mixes and masters complete songs in code and exports mp3, ogg, wav, MIDI and DAW projects. Use it whenever the user asks to compose or produce a song, track, beat, loop or BGM, or names a genre (house, techno, trance, drum and bass, synthwave, industrial, EBM, futurepop, psytrance, gabber, IDM, hip hop, trap), even for just "make me a beat". Also for sung lyrics (speech voices turned into singing, or a user-supplied DiffSinger voicebank), lyric intelligibility checks, mix review, editing a song file, MIDI import, LMMS and DAWproject export. Read the reference for the step you are on - references/planning.md (planning), song-format.md (song file syntax, required), composition.md (writing, arranging, lint), genres.md, sound.md (instruments, effects), mixing-qa.md (review after rendering, required), vocals.md (all vocal work, required), export.md (export, LMMS check), user-sounds.md (the user's samples, SoundFonts, plug-ins).
 ---
 
 # Spectro Maestro (English edition)
@@ -15,7 +15,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - The licence does not apply to what is made with this skill
     + Song files, audio, MIDI, stems, project JSON, LMMS projects, DAWproject files, pictures and reports belong to whoever made them
     + Material from the genre files and starter songs that ends up in such output may also be used without the conditions of the AGPL (additional permission under section 7 of AGPL version 3)
-    + The usage terms of the voice model or voicebank that sang a vocal still apply to that output
+    + The usage terms of the voice model or voicebank that sang a vocal, and of samples and plug-ins the user provided, still apply to that output
 - Third-party notices
     + The outside material contained in the skill is two DAWproject schema files (Copyright (c) 2020 Bitwig, MIT) and the G2P tables ported from OpenUtau in `scripts/foundry/g2p.py` (Copyright (c) 2014 StAkira, MIT)
     + The packages and models used at run time are not contained in the skill and follow their own licences
@@ -39,8 +39,9 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - The result is a song that is complete from start to finish
     + Pop and vocal songs 3-4 minutes, club genres 5-8 minutes, uplifting trance 7-15 minutes
     + A structure with an introduction, development, a peak and an ending
-- All sound is synthesised by built-in synthesiser and drum machine models
-    + No outside samples: 47 drums and 49 synths, including the 909, 808 and 303 families
+- Sound is synthesised by built-in synthesiser and drum machine models
+    + 47 drums and 49 synths, including the 909, 808 and 303 families
+    + Samples and recordings the user provides play alongside them
     + Orchestral timbres are a secondary resource
 
 ## Where the tool is
@@ -128,6 +129,8 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + When something looks wrong, show where and offer alternatives, and let the user choose
     + Review lyrics against what the chosen voice can sing too (`references/vocals.md`)
     + Do not proceed with changes made on your own
+- When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it
+    + When the purpose or the part is missing from the request, look at the file first, state the assumed purpose and have it confirmed
 - If the plan or the lyrics would badly hurt quality, say so before proceeding
     + In this order: explain the problem, offer alternatives, take the user's choice
     + If the user keeps the original, follow it and state clearly what loss of quality to expect
@@ -225,7 +228,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + What was seen in the pictures
     + For a vocal song, a summary of match scores per line, weak lines and what was done about them, lines left for listening because a function-word warning remains, and words with a suspected fault in a close-up
     + What was not checked and known limits
-    + If a voice with usage terms was used, the terms such as required credit
+    + If a voice, sample or plug-in with usage terms was used, the terms such as required credit
 - Take the user's listening comments and go back to step 6
     + The final judgement belongs to the user's ears
 
@@ -273,3 +276,4 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 | `references/mixing-qa.md` | Review after rendering and fixing the mix (required) |
 | `references/vocals.md` | The whole vocal process (required) |
 | `references/export.md` | Export and import, checking in LMMS |
+| `references/user-sounds.md` | When the user provides samples, SoundFonts or plug-ins |

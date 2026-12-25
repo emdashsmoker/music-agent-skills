@@ -1,6 +1,6 @@
 ---
 name: synth-ventriloquist
-description: LMMS를 창 없이 조종해 완성곡을 작곡, 편곡, 가창, 믹싱, 마스터링하고 ogg, mp3, wav, MIDI, DAWproject, LMMS 프로젝트로 내보내는 음악 제작 스킬 '신스-복화술사'. 기존 LMMS 프로젝트(.mmp, .mmpz)의 분석, 조언, 수정, 내보내기도 지원한다. 사용자가 곡, 노래, 트랙, 비트, 연주곡, 데모, 루프의 제작을 요청하거나 하우스, 테크노, 트랜스, 업리프팅 트랜스, 싸이트랜스, 드럼앤베이스, EBM, 인더스트리얼, 퓨처팝, 신스팝, 신스웨이브, 두머, 개버, 힙합, 앰비언트 같은 장르를 언급하거나, 합성 보컬이나 가창을 원하거나, LMMS를 언급하면 스킬 이름을 말하지 않아도 반드시 사용할 것. 각 단계에 들어가기 전에 해당 참조 문서를 반드시 읽을 것 - references/setup.md(환경 점검과 설치), references/composing.md(곡 스크립트 문법, 편곡, lint), references/genres.md(장르별 어법), references/sounds-effects.md(음색, 이펙트, 재현성), references/vocals.md(목소리, 가사, 전달력), references/mixing.md(produce, 리포트, 조치), references/visual-qa.md(그림 검수), references/lmms-projects.md(기존 프로젝트, 내보내기 형식).
+description: LMMS를 창 없이 조종해 완성곡을 작곡, 편곡, 가창, 믹싱, 마스터링하고 ogg, mp3, wav, MIDI, DAWproject, LMMS 프로젝트로 내보내는 음악 제작 스킬 '신스-복화술사'. 기존 LMMS 프로젝트(.mmp, .mmpz)의 분석, 조언, 수정, 내보내기도 지원한다. 사용자가 곡, 노래, 트랙, 비트, 연주곡, 데모, 루프의 제작을 요청하거나 하우스, 테크노, 트랜스, 업리프팅 트랜스, 싸이트랜스, 드럼앤베이스, EBM, 인더스트리얼, 퓨처팝, 신스팝, 신스웨이브, 두머, 개버, 힙합, 앰비언트 같은 장르를 언급하거나, 합성 보컬이나 가창을 원하거나, LMMS를 언급하면 스킬 이름을 말하지 않아도 반드시 사용할 것. 각 단계에 들어가기 전에 해당 참조 문서를 반드시 읽을 것 - references/setup.md(환경 점검과 설치), references/composing.md(곡 스크립트 문법, 편곡, lint), references/genres.md(장르별 어법), references/sounds-effects.md(음색, 이펙트, 재현성), references/vocals.md(목소리, 가사, 전달력), references/mixing.md(produce, 리포트, 조치), references/visual-qa.md(그림 검수), references/lmms-projects.md(기존 프로젝트, 내보내기 형식), references/user-sounds.md(사용자의 샘플, SoundFont, 플러그인).
 license: AGPL-3.0-or-later
 ---
 
@@ -90,6 +90,8 @@ license: AGPL-3.0-or-later
 - 전달물 [ogg, mp3, MIDI, LMMS 프로젝트, DAWproject 파일, 가사]
 - 제목 [하나 제안]
 
+사용자가 샘플, SoundFont, 플러그인의 파일이나 경로를 주면 `references/user-sounds.md`를 읽고 따른다. 용도나 사용할 파트가 요청에 없으면 파일을 먼저 살펴보고, 추정한 용도를 제시하여 확인을 받는다.
+
 `python scripts/lmms_tool.py genres <이름>`은 스타일의 프로파일을 출력하고, `references/genres.md`는 장르 어법을 설명한다. 프로파일이 없는 스타일은 장르 지식으로 기획하고 가정을 밝힌다.
 
 그다음 기획을 몇 줄로 되돌려 쓴다. 제목, 장르, 템포, 조성, 마디 수가 붙은 섹션과 전체 길이, 섹션별 파트, 대비 구간 장치와 근거, 코드 진행, 보컬 방식, 믹스 스타일과 준수, 전달물을 담는다. 대비 구간의 장치는 `references/composing.md`의 목록에서 고르고, 고른 장치와 다른 수단의 장치 1개를 비교 대상으로 함께 적는다. 사용자의 확인이나 수정을 기다린다. 답할 사람이 없으면 기본값으로 진행하고 가정을 전달 노트 맨 위에 적는다.
@@ -159,7 +161,7 @@ python scripts/lmms_tool.py produce song.mmp -o out
 - 무엇을 점검했고 그림이 무엇을 보여 주었는지
 - 남은 경고와 남긴 이유
 - 세운 가정
-- 적용되는 크레딧과 이용 조건(목소리, 보이스뱅크)
+- 적용되는 크레딧과 이용 조건(목소리, 보이스뱅크, 샘플, 플러그인)
 - 합성 음성이나 보이스뱅크로 부른 파트
 
 사용자가 만족 여부를 판단하는 데 필요한 내용만 담는다.
@@ -192,6 +194,7 @@ python scripts/lmms_tool.py produce song.mmp -o out
 | `references/mixing.md` | `produce` 실행, 리포트 읽기, 점검 결과별 조치 |
 | `references/visual-qa.md` | 그림으로 렌더 결과를 검수할 때 |
 | `references/lmms-projects.md` | 곡 스크립트에서 나오지 않은 프로젝트를 열고, 분석하고, 고치고, 내보낼 때. 모든 내보내기 형식 |
+| `references/user-sounds.md` | 사용자가 샘플, SoundFont, 플러그인을 제공했을 때. 용도 확인, 배치, 녹음, 이용 조건 |
 
 ## 예제 곡
 

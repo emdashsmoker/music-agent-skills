@@ -97,7 +97,8 @@ Audition a new patch before using it. A patch that reads plausibly can still be 
 
 - `Project.add_preset_track(name, preset_path)` loads any LMMS preset file (`.xpf`). The LMMS data folder (`lmms_tool.py doctor` prints it) ships presets for its instruments.
 - `sounds.sample("drums/kick01.ogg")` plays a file from the LMMS factory samples folder or from `samples/` beside the project. The user's own samples go into `samples/` beside the project so that the project stays portable.
-- SoundFont (`sf2player`) and VST instruments in an existing project keep working as long as the files they point to exist on the machine that renders. This toolkit does not create or bundle them.
+- In a new song, a SoundFont plays through an `sf2player` patch, and the sound of a plug-in is placed as a recorded audio file. When the user provides files, read `user-sounds.md` and follow it for the purpose, the original pitch, placement and usage terms.
+- SoundFont (`sf2player`) and VST instruments in an existing project keep working as long as the files they point to exist on the machine that renders. The toolkit contains no SoundFont or plug-in files.
 
 ## Effects
 
@@ -139,6 +140,7 @@ The same script must render the same audio every time. What was found by renderi
 - Timing-dependent: the Kicker noise knob when several Kicker tracks play.
 - Some LADSPA plugins start up differently from run to run. Calf Saturator and TAP TubeWarmth did so on a busy machine, and the Chebyshev distortion did on every run. The builders in `fx` use only plugins that passed repeated-render tests under load. A plugin added through `fx.ladspa` is untested: let the repeat check of `produce` judge it.
 - LB302, the 303-style synth, sometimes starts a render with slightly different internal state. Two renders of a song that uses it then differ by a low-frequency residue 65 to 72 dB under the mix. That cannot be heard, and `produce` reports it as `nearly_repeatable`.
+- The SoundFont player (`sf2player`) sometimes rendered silent on a loaded machine. How to check and what to do instead is in `user-sounds.md`.
 - Anything random in a script needs a fixed seed.
 
 `produce` renders the finished project a second time and reports whether the two files are identical (`repeatable` or `not_repeatable`). `lint` names the causes it can see in a project (`unrepeatable_*` findings).

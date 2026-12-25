@@ -226,6 +226,10 @@ tracks:
   bass: {inst: my_bass, role: bass, parts: {...}}
 ```
 - 악기 목록과 패치 파라미터는 `sound.md` 참조
+- 사용자의 샘플과 녹음 파일은 `engine: sample` 패치로 재생
+    + 예시 : `user_kick: {engine: sample, samples: {C4: samples/kick.wav}}`
+    + 상대 경로의 기준은 곡 파일의 폴더
+    + 패치의 키와 배치 방법은 `user-sounds.md` 참조
 
 ## 부분 렌더
 - `render --sections chorus1,verse2` : 지정 섹션만 렌더

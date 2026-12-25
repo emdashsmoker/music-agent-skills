@@ -15,7 +15,7 @@
 ## Project JSON
 - `render` and `export --to json` save `<song>.project.json`
     + A flat format in which every note, chord, section and mix setting is written out
-    + The song can be rendered again from this JSON alone, without the song file
+    + The song can be rendered again from this JSON alone, without the song file (tracks of the `sample` engine also need the sample files; path rules in `user-sounds.md`)
 - Import : `python scripts/studio.py render song.project.json`
     + `lint`, `export`, `plot` and `vocal-check` accept the JSON as it is
 - The JSON can be edited by hand to change single notes
@@ -25,8 +25,9 @@
 - `python scripts/studio.py export song.yaml --to lmms`
     + Result : `lmms/<song>.mmp`, `lmms/samples/<song>/` and `lmms/HOW_TO_OPEN.txt`
 - How things are converted
-    + Drum tracks : sampler tracks holding the same drum sounds as one-shot samples; hits can be edited
+    + Drum tracks : sampler tracks holding the same drum sounds as one-shot samples, one track per pitch; hits can be edited
     + Pitched tracks : Triple Oscillator tracks that approximate the patch; notes can be edited
+    + `sample` engine tracks : AudioFileProcessor tracks holding copies of the user's files, one track per file; notes can be edited
     + Vocals and transition effects : sample tracks holding rendered stems
 - To include vocals and transition effects, run `render --stems` first
 - The sound re-rendered in LMMS differs from the original
@@ -87,6 +88,7 @@
 - How things are converted
     + Tracks with notes : note tracks, one clip per section
     + Vocals and transition effects : included as audio clips when stems exist (run `render --stems` first)
+    + `sample` engine tracks : note tracks holding the notes that trigger the files; in a drum role, a patch whose name lacks a drum type is included as an audio clip of its stem
     + Tempo, meter, section markers, track volume and pan are included
 - Instrument timbres are not included
     + Assign an instrument to each track in the receiving DAW

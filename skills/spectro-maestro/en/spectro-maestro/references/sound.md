@@ -52,12 +52,13 @@
     + Do not expect the realism of real instruments
 
 ## Patch structure
-- Five engines
+- Six engines
     + `sub` : several oscillators and a filter (most timbres)
     + `mono` : monophonic, with slide and accent (303 family, reese bass)
     + `fm` : frequency modulation (bells, piano, metallic bass)
     + `pluck` : plucked string model
     + `organ` : summed harmonics
+    + `sample` : plays the user's audio files (its own keys and placement are in `user-sounds.md`)
 - Common keys
     + `amp: [attack, decay, sustain, release]` : amplitude envelope (seconds; sustain from 0 to 1)
     + `drive` : amount of distortion

@@ -159,7 +159,8 @@ def pack(project_path: str, zip_path: str) -> str:
     sources = {element.get("src", "") for element in project.root.iter() if element.get("src")}
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
         for name in sorted(os.listdir(folder)):
-            if name.startswith(base + ".") and os.path.isfile(os.path.join(folder, name)):
+            # Skip archives: the one being written and any earlier pack already sit in this folder.
+            if name.startswith(base + ".") and not name.lower().endswith(".zip") and os.path.isfile(os.path.join(folder, name)):
                 archive.write(os.path.join(folder, name), name)
         for source in sorted(sources):
             path = os.path.join(folder, render.SAMPLES_SUBDIR, source)
