@@ -224,6 +224,7 @@ def cmd_vocal_try(args) -> int:
         trial_track["lines"][0].pop("phonemes", None)
         trial_track["layers"] = []
         trial_track["calibration_lines"] = track["lines"]
+        trial_track["report_suffix"] = f"_try_line{args.line}_{number}"    # the song's own report stays as the last check left it
         n = mixer.total_samples(trial, 1.0)
         try:
             _name, audio, _ = vocal.render_vocal_track(trial, trial_track, n, build)[0]

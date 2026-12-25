@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 
 import numpy as np
 from scipy import signal
@@ -359,8 +360,10 @@ def render_vocal_track(project: dict, track: dict, n: int, build_dir: str, profi
         model = speech.model_tag(engine)                 # another Kokoro revision sings another stem
         key = hashlib.sha1(json.dumps(parts + [model] if model else parts, sort_keys=True, default=str).encode()).hexdigest()[:20]
         path = os.path.join(cache_dir, f"stem_{key}.npy")
-        report_path = os.path.join(build_dir, f"vocal_{name}.json")
-        if os.path.exists(path) and os.path.exists(report_path):
+        stem_report = os.path.join(cache_dir, f"stem_{key}.json")    # kept with its stem: another singing's report has other lines
+        report_path = os.path.join(build_dir, f"vocal_{name}{track.get('report_suffix', '')}.json")
+        if os.path.exists(path) and os.path.exists(stem_report):
+            shutil.copyfile(stem_report, report_path)
             cached = np.load(path)                       # the same singing serves a vocal check and the full render
             return cached[:n] if len(cached) >= n else np.concatenate([cached, np.zeros(n - len(cached), dtype=cached.dtype)])
         if engine == "diffsinger":
@@ -369,8 +372,9 @@ def render_vocal_track(project: dict, track: dict, n: int, build_dir: str, profi
         else:
             audio, report = render_speech_lines(project, track, chosen, n, build_dir, variant)
         np.save(path, audio)
-        with open(report_path, "w", encoding="utf-8") as handle:
+        with open(stem_report, "w", encoding="utf-8") as handle:
             json.dump(report, handle, ensure_ascii=False, indent=1)
+        shutil.copyfile(stem_report, report_path)
         print(f"[vocal] {name}: {len(chosen)} lines sung with {engine}:{config['voice']}", flush=True)
         for index, info in enumerate(report):
             if info.get("cut_s"):

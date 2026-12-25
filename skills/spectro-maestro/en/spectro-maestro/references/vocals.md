@@ -136,6 +136,11 @@ vox:
 - Stress
     + Put the stressed syllable of a multi-syllable word on the stronger beat (`lyrics.stress`)
     + Order of beat strength : first beat, third beat, second and fourth beat, the off-beat eighth, sixteenth positions
+- Strength of the stress
+    + Place the words so that a stressed syllable sounds a little louder than its neighbours, and function words and weak syllables sound quieter than the stressed one
+    + Use an intended emphasis sparingly (the climax of the chorus and the like), and keep it where it is used
+    + An emphasised syllable can jump out more than intended when a strong beat, a long note, a high note, a plosive and the like fall on it together, so cut out the waveform of the word and check it in a close-up
+    + The ee vowel and similar vowels of a speech voice can come out quieter than their neighbours even on a stressed syllable, so include them in the close-ups of the 'Checking procedure'
 - Spoken stress and note length
     + After writing a line, mark each syllable strong or weak as it is spoken and set the marks beside the note lengths ("Rise and fall" runs strong, weak, strong)
     + The longest note of a line goes to a content word
@@ -239,11 +244,21 @@ vox:
     + Upper picture : check that horizontal stripes (harmonics) run to the end of each vowel; a smear instead of stripes means a whisper
     + Lower picture : check that the pitch curve lies on the note bars
     + Check that the syllable marker lines agree with where the sound really starts
-- Step 3 : compare candidates
+- Step 3 : check key words and suspicious words in close-ups
+    + Key words : pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their match score or `ROUGH` mark
+    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
+    + Words to check for stress : pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (ee vowels and the like), function words louder than the stressed syllable and similar cases
+    + To find a stress fault, compare the level of the syllables within a line and start from the largest differences (the `quiet` of `ROUGH` marks only syllables that are barely audible)
+    + Measure the syllables over `vowel_spans` in `build/vocal_<track>.json` (seconds from the start of the line), and over the notes for a voicebank line, which has no such entry
+    + Other suspicious words : pick any word that seems wrong in the line picture, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it
+    + Draw and check one close-up for each chosen word (method in 'Word close-ups' below)
+    + Add the line of each word with a suspected fault to the lines compared in step 4 and to the listening list in the report
+- Step 4 : compare candidates
     + Prepare three to five alternatives with the same number of syllables
     + `python scripts/studio.py vocal-try song.yaml --line 13 --text "over hills of snow" --text "over miles of snow"`
     + Each candidate takes a few seconds and is printed with its match score and a solo clip
-- Step 4 : choose
+    + The symbols each candidate was sung with are saved in `build/vocal_<track>_try_line<line>_<number>.json` (number 0 is the current lyric)
+- Step 5 : choose
     + For lyrics the user wrote, present the original and the candidate clips and let the user choose
     + For lyrics you wrote, take the candidate that harms neither the meaning nor the rhyme
 - Handling `ROUGH` syllables
@@ -253,6 +268,12 @@ vox:
 - When consonants sting or are buried
     + If the listening comment is that the t or s of a certain word stings, lower it with `style: {consonant_ceiling: -6}` and confirm with `vocal-check` that the match holds
     + If consonants are buried and the words cannot be heard, raise it to `consonant_ceiling: 0`
+- When a stress is too strong or too weak
+    + Too strong : adjust one of the note length, the pitch and the plosive, and keep the stressed syllable on its strong beat and the intended emphasis in place
+    + Too weak : lengthen the note or use a word with an open vowel, and fill a held ee vowel with `vowel_body`
+    + Reduce the difference that remains by raising `level` in `style` (speech voices only; it applies to the whole track, so the dynamics of speech shrink with it)
+    + The correction of `level` has a limit, so solve a large difference through the notes and the words
+    + After the change compare the level of the same syllables again and settle the final verdict by ear
 - Faults that neither recognition nor the marks catch
     + A trembling or crackling line end and an over-strong syllable do not show in the match score or in `ROUGH`
     + A blurred short function word is also hard to catch with the match score or `ROUGH` (see 'Known limits' below)
@@ -263,6 +284,26 @@ vox:
     + If the last note of the previous line leaks into the clip, the first word may come out different
     + When the recogniser repeats one letter on a long held note, the repeat counts as one letter in the score
     + Proper nouns and rare words are recognised poorly regardless of the singing
+
+## Word close-ups
+- What each picture is for
+    + Line picture : the harmonics and the pitch of the whole line
+    + Close-up : the level of a word, the length of its consonants and vowels, breaks in the sound and similar details, compared with the neighbouring syllables
+- Choosing the range
+    + Use the solo vocal stem `vocals/<track>_dry.wav` (in the mix the backing can mask the consonants)
+    + Find the time of a word by adding the time of its syllable marker in the line picture to the start time of the line (`start_s` in `build/vocal_<track>.json`)
+    + For a line without a picture, run `vocal-check` with `--plots all` to draw it
+    + Include the syllables before and after the word (they are the reference for level and length)
+    + Start the range before the first consonant of the word (the syllable marker is the position of the beat, and the first consonant starts ahead of it)
+- Drawing
+    + Place the waveform and the spectrogram one above the other on the same time axis
+    + Set the analysis window of the spectrogram shorter than the consonants (a long window blurs where a consonant starts and ends)
+    + In an environment that cannot show pictures, compare the level and length of the same range as numbers
+- Reading
+    + Waveform : check the level against the neighbouring syllables, the order of level between stressed and weak syllables, the duration of the vowel, the regularity of the period, sudden breaks and similar signs
+    + Spectrogram : check the length and strength of the consonants, the closure and burst of plosives, the boundary between consonant and vowel and similar signs
+    + With a short analysis window, dense vertical stripes are the normal form of a voiced sound (horizontal stripes in the line picture)
+    + Use the reading as evidence of a suspected fault and settle the final verdict by ear
 
 ## How a speech voice is turned into singing
 - Order of conversion
