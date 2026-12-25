@@ -138,9 +138,9 @@ vox:
     + Order of beat strength : first beat, third beat, second and fourth beat, the off-beat eighth, sixteenth positions
 - Strength of the stress
     + Place the words so that a stressed syllable sounds a little louder than its neighbours, and function words and weak syllables sound quieter than the stressed one
-    + Keep an intended emphasis (the climax of the chorus and the like)
+    + Use an intended emphasis sparingly (the climax of the chorus and the like), and keep it where it is used
     + An emphasised syllable can jump out more than intended when a strong beat, a long note, a high note, a plosive and the like fall on it together, so cut out the waveform of the word and check it in a close-up
-    + The ee vowel of a speech voice can come out quieter than its neighbours even on a stressed syllable, so include it in the close-ups of the 'Checking procedure'
+    + The ee vowel and similar vowels of a speech voice can come out quieter than their neighbours even on a stressed syllable, so include them in the close-ups of the 'Checking procedure'
 - Spoken stress and note length
     + After writing a line, mark each syllable strong or weak as it is spoken and set the marks beside the note lengths ("Rise and fall" runs strong, weak, strong)
     + The longest note of a line goes to a content word
@@ -247,7 +247,7 @@ vox:
 - Step 3 : check key words and suspicious words in close-ups
     + Key words : pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their match score or `ROUGH` mark
     + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
-    + Words to check for stress : pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (mostly ee vowels), function words louder than the stressed syllable and similar cases
+    + Words to check for stress : pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (ee vowels and the like), function words louder than the stressed syllable and similar cases
     + To find a stress fault, compare the level of the syllables within a line and start from the largest differences (the `quiet` of `ROUGH` marks only syllables that are barely audible)
     + Measure the syllables over `vowel_spans` in `build/vocal_<track>.json` (seconds from the start of the line), and over the notes for a voicebank line, which has no such entry
     + Other suspicious words : pick any word that seems wrong in the line picture, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it
