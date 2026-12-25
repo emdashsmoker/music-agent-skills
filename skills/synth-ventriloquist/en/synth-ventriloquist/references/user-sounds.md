@@ -61,7 +61,7 @@ LMMS stops a sample when its note ends. Give a sound that must be heard to its e
 - Pitched instruments: settle the original pitch by measuring the frequency (C4 is 261.6 Hz, A4 is 440 Hz). Octave numbers in file names differ between makers. Give `basenote` the value converted by `lmms_key()`. A MIDI number put there as it is plays an octave low, and `lint` does not check for this difference. Split samples of several pitches into one part per register.
 - Loops: repeat `place_audio` once per loop length. The `perc` role removes low end, so give a loop that contains a kick `highpass=28`. When the loop and the song differ in tempo, suggest options such as changing the song tempo, time-stretching the copy or rearranging it beat by beat, and take the user's choice.
 - Recordings: make one file and one part per section. `add_audio` defaults to the `vocal` role, so set `role` as well. Align the start of the file with the first beat of the section and remove recording latency in the copy.
-- SoundFonts: `bank` and `patch` are the bank and preset numbers counted from 0. Take the numbers from the file's preset list.
+- SoundFonts: `bank` and `patch` are the bank and preset numbers counted from 0. Take the numbers from the file's preset list. Under heavy load on the computer, a SoundFont part can render silent. After every render, check this part in the stem and in the finished mix, and when it is silent, lower the load and render again. When steady repeatability is needed, record the part with an outside player (FluidSynth or similar) and place it as a recording.
 
 Convert a format that does not play in LMMS to WAV or FLAC.
 

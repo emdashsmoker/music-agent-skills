@@ -140,6 +140,7 @@ The same script must render the same audio every time. What was found by renderi
 - Timing-dependent: the Kicker noise knob when several Kicker tracks play.
 - Some LADSPA plugins start up differently from run to run. Calf Saturator and TAP TubeWarmth did so on a busy machine, and the Chebyshev distortion did on every run. The builders in `fx` use only plugins that passed repeated-render tests under load. A plugin added through `fx.ladspa` is untested: let the repeat check of `produce` judge it.
 - LB302, the 303-style synth, sometimes starts a render with slightly different internal state. Two renders of a song that uses it then differ by a low-frequency residue 65 to 72 dB under the mix. That cannot be heard, and `produce` reports it as `nearly_repeatable`.
+- The SoundFont player (`sf2player`) sometimes rendered silent on a loaded machine. How to check and what to do instead is in `user-sounds.md`.
 - Anything random in a script needs a fixed seed.
 
 `produce` renders the finished project a second time and reports whether the two files are identical (`repeatable` or `not_repeatable`). `lint` names the causes it can see in a project (`unrepeatable_*` findings).

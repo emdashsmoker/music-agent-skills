@@ -140,6 +140,7 @@ hoover = {"plugin": "tripleoscillator", "role": "lead",
 - 타이밍 의존: Kicker 트랙 여러 개가 연주될 때의 Kicker 노이즈 노브.
 - 일부 LADSPA 플러그인은 실행마다 다르게 시작한다. Calf Saturator와 TAP TubeWarmth는 부하가 걸린 컴퓨터에서 그랬고, Chebyshev 디스토션은 매번 그랬다. `fx`의 빌더는 부하 상태의 반복 렌더 시험을 통과한 플러그인만 쓴다. `fx.ladspa`로 더한 플러그인은 이 시험을 거치지 않았으므로 `produce`의 반복 점검으로 판정한다.
 - 303 계열 신스 LB302는 가끔 조금 다른 내부 상태로 렌더를 시작한다. 그 신스를 쓰는 곡의 두 렌더는 믹스보다 65-72 dB 낮은 저역 잔차만큼 차이가 난다. 들리지 않는 수준이며 `produce`는 `nearly_repeatable`로 보고한다.
+- SoundFont 플레이어(`sf2player`)는 부하가 걸린 컴퓨터에서 가끔 무음으로 렌더되었다. 확인 방법과 대안은 `user-sounds.md`에 있다.
 - 스크립트 안의 무작위 요소에는 모두 고정 시드가 필요하다.
 
 `produce`는 완성된 프로젝트를 한 번 더 렌더해 두 파일이 동일한지 보고한다(`repeatable` 또는 `not_repeatable`). `lint`는 프로젝트에서 볼 수 있는 원인을 짚는다(`unrepeatable_*` 결과).
