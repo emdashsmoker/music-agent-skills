@@ -378,7 +378,9 @@ class Compiler:
             here = f"{where}.lyrics[{index}]"
             if not isinstance(entry, dict) or "text" not in entry or "notes" not in entry:
                 raise SpecError(f"{here}: each lyric line needs 'text' and 'notes'")
-            _check_keys(entry, {"bar", "beat", "text", "notes", "phonemes"}, here)
+            _check_keys(entry, {"bar", "beat", "text", "notes", "phonemes", "say", "speed"}, here)
+            if "speed" in entry and not (isinstance(entry["speed"], (int, float)) and entry["speed"] > 0):
+                raise SpecError(f"{here}: speed must be a positive number (1 is the voice's own pace)")
             events, _ = parse_line(str(entry["notes"]), self.key, octave, self.bar_beats, here)
             if not events:
                 raise SpecError(f"{here}: no notes")
@@ -393,6 +395,9 @@ class Compiler:
                 "notes": [[round(e["start"] - events[0]["start"], 5), round(e["dur"], 5), e["pitches"][0] + shift,
                            1 if e["tie"] else 0] for e in events],
                 **({"phonemes": entry["phonemes"]} if "phonemes" in entry else {}),
+                # read by the voice in place of the text, and its reading speed: only on the lines that set them
+                **({"say": unicodedata.normalize("NFC", str(entry["say"]))} if entry.get("say") else {}),
+                **({"speed": float(entry["speed"])} if "speed" in entry else {}),
             })
         return lines
 

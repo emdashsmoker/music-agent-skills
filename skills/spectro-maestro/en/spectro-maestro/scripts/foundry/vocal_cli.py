@@ -14,6 +14,13 @@ LINE_TAIL_S = 0.35
 ROUGH_PERIODICITY = 0.6         # a sung vowel less periodic than this is mostly breath or hiss
 QUIET_DB = 8.0                  # a sung vowel this far under the line's typical vowel is swallowed
 MIN_VOWEL_S = 0.06              # shorter vowels cannot be judged
+MARK_ADVICE = {
+    "ROUGH": "the vowel came out as noise or nearly silent: look at the line's picture and clip; if the vowel shows a smudge "
+             "instead of stripes, lengthen its note, choose a word with fewer consonants around it, or try another voice",
+    "CRAMPED": "the consonants around the vowel need more than their share of the note even at their shortest, so the vowel "
+               "is cut short: give the syllable a longer note, put a short rest before the next word, or choose a word with "
+               "fewer consonants there",
+}
 PITCH_SEARCH = 0.08             # the vowel's pitch is looked for this far around the written note
 SPEECH_VOICES = [
     ("kokoro", "af_heart", "female, clear diction; the default"),
@@ -76,46 +83,95 @@ def _vowel_periodicity(piece, midi: float) -> float:
     return float(np.median(values)) if values else 1.0
 
 
-def rough_syllables(audio, line_start_s: float, notes: list, spans: list, labels: list) -> list:
+def rough_syllables(audio, line_start_s: float, notes: list, spans: list, labels: list) -> tuple:
     """Sung vowels that came out as noise or nearly silent: the faults a listener hears at once and a recogniser
-    forgives. Returns [{'syllable', 'problem', 'periodicity', 'level_db'}]."""
+    forgives. Returns (found, unmeasured): found is [{'index', 'syllable', 'problem', 'periodicity', 'level_db'}] and
+    unmeasured lists the syllables (by index) whose vowel is too short to judge."""
     import numpy as np
     from .dsp import SR
-    measured = []
-    for span, label in zip(spans, labels):
+    measured, unmeasured = [], []
+    for index, (span, label) in enumerate(zip(spans, labels)):
         if not span or span[1] - span[0] < MIN_VOWEL_S:
-            measured.append(None)
+            unmeasured.append(index)
             continue
         a, b = int((line_start_s + span[0] + 0.01) * SR), int((line_start_s + span[1] - 0.01) * SR)
         piece = audio[max(a, 0):b].astype(np.float64)
         middle = 0.5 * (span[0] + span[1])
         midi = next((m for s, d, m, _ in notes if s <= middle < s + d), notes[-1][2])
         level = 10 * np.log10(float(np.mean(piece ** 2)) + 1e-12) if len(piece) else -120.0
-        measured.append((label, _vowel_periodicity(piece, midi), level))
-    levels = [m[2] for m in measured if m]
-    typical = float(np.median(levels)) if levels else 0.0
+        measured.append((index, label, _vowel_periodicity(piece, midi), level))
+    typical = float(np.median([m[3] for m in measured])) if measured else 0.0
     found = []
-    for item in measured:
-        if not item:
-            continue
-        label, periodic, level = item
+    for index, label, periodic, level in measured:
         problem = "noise" if periodic < ROUGH_PERIODICITY else "quiet" if level < typical - QUIET_DB else None
         if problem:
-            found.append({"syllable": label, "problem": problem, "periodicity": round(periodic, 2),
+            found.append({"index": index, "syllable": label, "problem": problem, "periodicity": round(periodic, 2),
                           "level_db": round(level - typical, 1)})
-    return found
+    return found, unmeasured
 
 
-def check_track(project: dict, track: dict, build: str, out_dir: str, plots_for: str, model: str) -> list:
+def syllable_marks(audio, line_start_s: float, notes: list, info: dict) -> dict:
+    """What the check says about every syllable of one sung line, from its report entry: the rough ones, the cramped
+    ones (singing.layout), the ones it could not measure, and a tally in which every syllable counts once.
+    A line of an engine that reports no syllable times is unmeasured as a whole."""
+    labels = info.get("syllables", [])
+    marks = {"syllables": len(labels)}
+    if info.get("vowel_spans"):
+        marks["rough"], skipped = rough_syllables(audio, line_start_s, notes, info["vowel_spans"], labels)
+        marks["cramped"] = [{"index": k, "syllable": labels[k]} for k in info.get("cramped", [])]
+        suspect = {item["index"] for item in marks["rough"] + marks["cramped"]}
+        marks["unmeasured"] = [{"index": k, "syllable": labels[k]} for k in skipped if k not in suspect]
+    else:
+        suspect, marks["unmeasured"] = set(), [{"index": k, "syllable": label} for k, label in enumerate(labels)]
+    marks["tally"] = {"ok": len(labels) - len(suspect) - len(marks["unmeasured"]), "suspect": len(suspect),
+                      "unmeasured": len(marks["unmeasured"])}
+    return marks
+
+
+def _mark_text(row: dict) -> str:
+    """The marks of one line as they follow its score: ROUGH and CRAMPED syllables."""
+    rough = "  ROUGH: " + ", ".join(f"/{x['syllable']}/ {x['problem']}" for x in row["rough"]) if row.get("rough") else ""
+    cramped = "  CRAMPED: " + ", ".join(f"/{x['syllable']}/" for x in row["cramped"]) if row.get("cramped") else ""
+    return rough + cramped
+
+
+def _print_syllable_summary(rows: list) -> None:
+    """One tally and one table for a track: every syllable is ok, suspect or not measured; suspect syllables that carry
+    more than one mark come first, and each mark's advice is printed once."""
+    tally = {key: sum(r["tally"][key] for r in rows) for key in ("ok", "suspect", "unmeasured")}
+    print(f"  syllables: {sum(r['syllables'] for r in rows)} = {tally['ok']} ok + {tally['suspect']} suspect + "
+          f"{tally['unmeasured']} not measured")
+    table = {}
+    for r in rows:
+        for x in r.get("cramped", []):
+            table.setdefault((r["line"], x["index"], x["syllable"]), []).append("CRAMPED")
+        for x in r.get("rough", []):
+            table.setdefault((r["line"], x["index"], x["syllable"]), []).append(
+                f"ROUGH {x['problem']} (periodicity {x['periodicity']}, {x['level_db']:+g} dB)")
+    if table:
+        print("  suspect syllables, those with more than one mark first:")
+        for (line, _index, syllable), found in sorted(table.items(), key=lambda item: (-len(item[1]), item[0])):
+            print(f"    line {line:2d} /{syllable}/  {', '.join(found)}")
+        for mark, advice in MARK_ADVICE.items():
+            if any(text.startswith(mark) for found in table.values() for text in found):
+                print(f"  {mark}: {advice}")
+    skipped = [f"line {r['line']} /{x['syllable']}/" for r in rows for x in r.get("unmeasured", [])]
+    if skipped:
+        print("  not measured (a vowel too short to judge, or an engine without syllable times): " + ", ".join(skipped))
+
+
+def check_track(project: dict, track: dict, build: str, out_dir: str, plots_for: str, model: str, tag: str = "") -> list:
+    """`tag` (songfile.section_tag) names the files of a check limited to some sections, so the whole song's stay."""
     from . import asr, export, mixer, plots, singing, vocal
     from .dsp import SR
     n = mixer.total_samples(project, 2.0)
     spb = 60.0 / project["meta"]["bpm"]
-    lead_only = {**track, "layers": []}              # doubles and harmonies are sung at render time; the check needs the lead
+    # doubles and harmonies are sung at render time; the check needs the lead
+    lead_only = {**track, "layers": [], "report_suffix": tag}
     name, audio, _settings = vocal.render_vocal_track(project, lead_only, n, build)[0]
     vocal_dir = os.path.join(out_dir, "vocals")
-    export.write_audio(os.path.join(vocal_dir, f"{name}_dry.wav"), audio)
-    with open(os.path.join(build, f"vocal_{name}.json"), encoding="utf-8") as handle:
+    export.write_audio(os.path.join(vocal_dir, f"{name}_dry{tag}.wav"), audio)
+    with open(os.path.join(build, f"vocal_{name}{tag}.json"), encoding="utf-8") as handle:
         report = json.load(handle)
     language = (track.get("vocal") or {}).get("lang")
     model = asr.model_for(model, language)
@@ -139,15 +195,14 @@ def check_track(project: dict, track: dict, build: str, out_dir: str, plots_for:
                "source_median_midi": info.get("source_median_midi"), "range": f"{info.get('lowest')}..{info.get('highest')}"}
         if info.get("cut_s"):
             row["cut_s"] = info["cut_s"]
-        if info.get("vowel_spans"):
-            row["rough"] = rough_syllables(audio, start, notes, info["vowel_spans"], info.get("syllables", []))
+        row.update(syllable_marks(audio, start, notes, info))
         rows.append(row)
-        if plots_for == "all" or (plots_for == "weak" and (row["score"] < WEAK_SCORE or row.get("rough"))) \
+        if plots_for == "all" or (plots_for == "weak" and (row["score"] < WEAK_SCORE or row.get("rough") or row.get("cramped"))) \
                 or plots_for == str(index + 1):
             labels = [(group[0], text) for group, text in zip(singing.note_groups(notes), info.get("syllables", []))]
-            row["picture"] = plots.vocal_line(piece, SR, os.path.join(vocal_dir, f"{name}_line{index + 1:02d}.png"),
+            row["picture"] = plots.vocal_line(piece, SR, os.path.join(vocal_dir, f"{name}{tag}_line{index + 1:02d}.png"),
                                               a / SR - start, notes, labels)
-            export.write_audio(os.path.join(vocal_dir, f"{name}_line{index + 1:02d}.wav"), piece)
+            export.write_audio(os.path.join(vocal_dir, f"{name}{tag}_line{index + 1:02d}.wav"), piece)
     return rows
 
 
@@ -166,25 +221,28 @@ def cmd_voices(args) -> int:
 def cmd_vocal_check(args) -> int:
     from . import songfile, vocal
     project = songfile.load(args.song, args.sections)
+    tag = songfile.section_tag(args.sections)
     out_dir = args.output or os.path.splitext(args.song)[0].removesuffix(".project") + "_out"
     build = os.path.join(out_dir, "build")
     os.makedirs(build, exist_ok=True)
     everything = {}
     try:
         for track in _vocal_tracks(project, args.track):
-            rows = check_track(project, track, build, out_dir, args.plots, args.asr_model)
+            rows = check_track(project, track, build, out_dir, args.plots, args.asr_model, tag)
             everything[track["name"]] = rows
             scores = [r["score"] for r in rows]
-            print(f"== {track['name']}: {len(rows)} lines, mean match {sum(scores) / len(scores):.2f}, "
+            role = "" if track.get("role", "vocal") == "vocal" else f" ({track['role']} part)"
+            print(f"== {track['name']}{role}: {len(rows)} lines, mean match {sum(scores) / len(scores):.2f}, "
                   f"{sum(s < WEAK_SCORE for s in scores)} below {WEAK_SCORE}, "
-                  f"{sum(bool(r.get('rough')) for r in rows)} with rough syllables ==")
+                  f"{sum(bool(r.get('rough')) for r in rows)} with rough syllables, "
+                  f"{sum(bool(r.get('cramped')) for r in rows)} with cramped syllables ==")
             for r in rows:
                 ending = r.get("ending") or {}
                 mark = "weak" if r["score"] < WEAK_SCORE else "ok  "
                 fixed = "ending resung" if ending.get("fixed") else ("ending dies" if ending.get("dies") else "")
-                rough = "  ROUGH: " + ", ".join(f"/{x['syllable']}/ {x['problem']}" for x in r["rough"]) if r.get("rough") else ""
                 cut = "  CUT: " + vocal.CUT_ADVICE.format(cut=r["cut_s"]) if r.get("cut_s") else ""
-                print(f"  {r['line']:2d} {mark} {r['score']:.2f}  pitch±{r['pitch_error_cents']}c  {r['text']!r} -> {r['heard']!r}  {fixed}{rough}{cut}")
+                print(f"  {r['line']:2d} {mark} {r['score']:.2f}  pitch±{r['pitch_error_cents']}c  {r['text']!r} -> {r['heard']!r}  {fixed}{_mark_text(r)}{cut}")
+            _print_syllable_summary(rows)
             voices = [r["source_median_midi"] for r in rows if r["source_median_midi"]]
             if voices:
                 from . import theory
@@ -193,10 +251,12 @@ def cmd_vocal_check(args) -> int:
     except vocal.VocalError as error:
         print(f"ERROR: {error}")
         return 2
-    with open(os.path.join(out_dir, "vocal_check.json"), "w", encoding="utf-8") as handle:
+    with open(os.path.join(out_dir, f"vocal_check{tag}.json"), "w", encoding="utf-8") as handle:
         json.dump(everything, handle, ensure_ascii=False, indent=1)
     print(f"dry vocal stems, line clips and pictures: {os.path.join(out_dir, 'vocals')}")
-    print("scores and ROUGH marks point at lines to look at and listen to; they do not decide on their own")
+    if tag:
+        print(f"this check covers only some sections: its files carry {tag!r} in their names and the whole song's are untouched")
+    print("scores, ROUGH and CRAMPED marks point at lines to look at and listen to; they do not decide on their own")
     return 0
 
 
@@ -213,6 +273,8 @@ def cmd_vocal_try(args) -> int:
     build = os.path.join(out_dir, "build")
     os.makedirs(os.path.join(out_dir, "vocals"), exist_ok=True)
     length = line["notes"][-1][0] + line["notes"][-1][1]
+    spb = 60.0 / project["meta"]["bpm"]
+    trial_start = 2.0
     print(f"line {args.line}: {line['text']!r} on {len(line['notes'])} notes")
     # Typed wordings arrive as the terminal sends them; a decomposed one (NFD) lost its accents (schön sung as schon).
     wordings = [unicodedata.normalize("NFC", text) for text in args.text or []]
@@ -220,8 +282,10 @@ def cmd_vocal_try(args) -> int:
         trial = copy.deepcopy(project)
         trial["meta"]["beats"] = length + 8
         trial_track = copy.deepcopy(track)
-        trial_track["lines"] = [{**line, "text": text, "start": 2.0}]
-        trial_track["lines"][0].pop("phonemes", None)
+        trial_track["lines"] = [{**line, "text": text, "start": trial_start}]
+        if number:                                       # another wording: the line's own phonemes and `say` do not fit it
+            trial_track["lines"][0].pop("phonemes", None)
+            trial_track["lines"][0].pop("say", None)
         trial_track["layers"] = []
         trial_track["calibration_lines"] = track["lines"]
         trial_track["report_suffix"] = f"_try_line{args.line}_{number}"    # the song's own report stays as the last check left it
@@ -233,8 +297,14 @@ def cmd_vocal_try(args) -> int:
             continue
         heard = asr.transcribe(audio, SR, model, asr.language_code(_sung_language(track)) if not model.endswith(".en") else None)
         path = export.write_audio(os.path.join(out_dir, "vocals", f"try_line{args.line}_{number}.wav"), audio)
+        with open(os.path.join(build, f"vocal_{trial_track['name']}{trial_track['report_suffix']}.json"), encoding="utf-8") as handle:
+            info = json.load(handle)[0]
+        notes = [(o * spb, d * spb, m, t) for o, d, m, t in line["notes"]]
+        marks = syllable_marks(audio, trial_start * spb, notes, info)
         label = "current" if number == 0 else f"option {number}"
-        print(f"  {label}: {asr.similarity(text, heard):.2f}  {text!r} -> {heard!r}  [{path}]")
+        print(f"  {label}: {asr.similarity(text, heard):.2f}  {text!r} -> {heard!r}{_mark_text(marks) or '  no marked syllable'}  [{path}]")
+    print("prefer a wording that clears the word in question and leaves the marks of the other syllables as they were; "
+          "between close ones the user chooses by ear")
     print("play the clips to the user before replacing a line they wrote or approved")
     return 0
 

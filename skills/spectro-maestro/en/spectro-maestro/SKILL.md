@@ -137,7 +137,8 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - For a vocal song choose the engine and the voice in this step
     + Pass the list from `studio voices` and its usage terms on to the user
     + Singing voicebanks are used only when the user provides them; do not search for or download one on the user's behalf
-    + Show the full lyrics and get the user's confirmation before any line is sung (new lyrics together with the plan summary)
+    + Sing lyric lines only after the user has approved the full lyrics (ask for approval of new lyrics together with the plan summary)
+    + Before approval, test only the words that need a test, in a test sentence unrelated to the lyrics ('Lyric approval' in `references/vocals.md`)
 
 ## Step 2 Skeleton
 - Create a starter with `studio new <genre> -o song.yaml --title ... --bpm ... --key ...`
@@ -174,13 +175,16 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - Order
     + Check the strengths and weaknesses of the chosen engine and voice, and choose words and sentence structure to suit them
     + Fix the rhythm of the melody, write the lyrics, check syllable counts and stress with `lint`
-    + `studio vocal-check song.yaml` : sing the vocal alone before mixing and check the recognition match per line, rough syllables (`ROUGH`) and pitch error
-    + For weak lines and lines marked `ROUGH`, look at the picture and the solo clip
-    + For key words (the title phrase, the chorus hook and the like), risky words (a recognition mismatch, `ROUGH`, a lyric warning, a stress that is too strong or too weak and the like) and any other word that seems wrong, check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
+    + `studio vocal-check song.yaml` : sing the vocal alone before mixing and check the recognition match per line, rough syllables (`ROUGH`), syllables whose vowel is crowded out (`CRAMPED`) and pitch error
+    + For weak lines and lines with a mark (`ROUGH`, `CRAMPED`), look at the picture and the solo clip
+    + For key words (the title phrase, the chorus hook and the like), risky words (a recognition mismatch, a mark, a lyric warning, a stress that is too strong or too weak and the like) and any other word that seems wrong, check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
     + `studio vocal-try song.yaml --line N --text "candidate"` : compare candidates with the same number of syllables
-- The match score is a detector that picks lines to listen to
-    + Whether a line passes is decided by a person listening
+- The lyric rules, the `lint` warnings and the match score are starting points for choosing lines to check and candidates
+    + Whether a line passes is decided by a person listening to the sung result
     + Lyrics the user wrote or approved are not changed because of a warning alone: present the original and the candidate clips and let the user choose
+- Decide for every marked syllable between a fix, keeping it and asking the user ('Handling marked syllables' in `references/vocals.md`)
+    + When a syllable of a key word is marked, or one syllable carries marks of different kinds, hand over the solo vocal and the list of suspect words before mixing and ask for a listening comment
+    + Record the other marks in the listening list of the report and go on to the next step
 - When given a DiffSinger voicebank, run `studio diffsinger-inspect <folder>` first
     + Read the terms-of-use files and give the user a summary
     + Of the lyric rules in `references/vocals.md`, only the singing craft and the model-voice habits apply to the bank
@@ -216,6 +220,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - Order of adjustment
     + Arrangement (remove a part, move a register), track `gain_db`, section `vel`, sends and filters, insert EQ, master EQ
 - If a finding is an intended effect, leave it and record the reason in the report
+- For a listening comment on a sung word, measure the cause first, then apply the means with the smallest reach first ('Acting on listening comments' in `references/vocals.md`)
 - A cache means only changed tracks are recomputed
 
 ## Step 7 Export and report
@@ -226,7 +231,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The planning summary and what changed along the way
     + Final numbers (loudness, true peak, the main balance figures) and remaining findings
     + What was seen in the pictures
-    + For a vocal song, a summary of match scores per line, weak lines and what was done about them, lines left for listening because a function-word warning remains, and words with a suspected fault in a close-up
+    + For a vocal song, a summary of match scores per line, what was decided for every marked syllable and why, and the listening list with key words first (weak lines, marked syllables, lines that keep a function-word warning, words with a suspected fault in a close-up)
     + What was not checked and known limits
     + If a voice, sample or plug-in with usage terms was used, the terms such as required credit
 - Take the user's listening comments and go back to step 6

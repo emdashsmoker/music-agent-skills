@@ -5,8 +5,16 @@
 from __future__ import annotations
 
 import os
+import re
 
 from . import export, instruments, sampler, spec
+
+
+def section_tag(sections: str | None) -> str:
+    """File-name tag of a run limited to some sections ('' for the whole song). A partial vocal check or render writes
+    its vocal files under this tag, so the whole song's dry stem, check and line reports stay as they are."""
+    names = [re.sub(r"[^\w-]+", "_", name.strip()) for name in (sections or "").split(",") if name.strip()]
+    return "_sections_" + "_".join(names) if names else ""
 
 
 def load(path: str, sections: str | None = None) -> dict:

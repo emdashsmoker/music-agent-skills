@@ -71,6 +71,7 @@ Deliverables : ogg, mp3, MIDI, song file, project JSON, ...
 - Show this summary to the user and start composing after it is confirmed
 - For a song whose lyrics are newly written, have the lyric draft confirmed as well
     + Read the lyric writing rules in `vocals.md` before drafting, because a draft written first tends to keep its faults
+    + With the request for approval, offer alternative wordings for the lines that keep a `lint` warning and for the lines holding a word that failed its test ('Lyric approval' in `vocals.md`)
 
 ## Handling user input
 - Melodies, chords and rhythm ideas from the user go in as given
@@ -80,7 +81,7 @@ Deliverables : ogg, mp3, MIDI, song file, project JSON, ...
     + Check syllable counts, stress, line-final vowels and rhyme
     + Once the engine and voice are chosen, also check what that voice can sing (sentence structure and words a pronunciation dictionary is unlikely to hold, at the top of the lyric writing rules in `vocals.md`)
     + Present a list of problem lines with suggested changes
-    + Where it helps, present solo clips of the original and the change made with `vocal-try`
+    + Make clips comparing the original with the change when the user asks for them, with `vocal-try` after the lyrics are approved
     + Apply only the changes that are approved
     + If the user keeps the original, follow 'Handling unworkable plans' below
 - From a reference song take traits only

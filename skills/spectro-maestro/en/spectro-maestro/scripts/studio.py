@@ -158,7 +158,13 @@ def cmd_render(args) -> int:
     profile = genres.profile_of(project["meta"].get("genre"))
     only = [name.strip() for name in args.only.split(",")] if args.only else None
     stem_dir = os.path.join(out_dir, "stems")
+    tag = songfile.section_tag(args.sections)
+    vocal_tracks = [track for track in project["tracks"] if track.get("kind") == "vocal"] if tag else []
+    for track in vocal_tracks:                           # a partial render keeps the whole song's line reports
+        track["report_suffix"] = tag
     rendered = mixer.render(project, build, profile, only, stem_dir if args.stems else None, style)
+    for track in vocal_tracks:
+        del track["report_suffix"]
     name = os.path.splitext(os.path.basename(args.song))[0].replace(".project", "")
     written = []
     for fmt in [f.strip() for f in args.formats.split(",") if f.strip()]:
