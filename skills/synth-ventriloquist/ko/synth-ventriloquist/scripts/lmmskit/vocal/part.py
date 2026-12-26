@@ -32,6 +32,11 @@ CONSONANT_HEAVY_VOWEL_SHARE = 0.5        # is mostly consonant by design: left o
 VOWEL_EDGE_S = 0.01                      # trimmed from both ends of a vowel span before measuring it
 AUDIBLE_CUT_S = 0.03                     # a line losing more sound than this before the song start loses its opening consonants
 CUT_FLOOR_DB = -50.0                     # quieter than this under the line's peak counts as silence when that loss is measured
+ROUGH_ADVICE = ("Look at each line's figure; if the vowel shows a smudge instead of stripes, lengthen its note, choose a word with "
+                "fewer consonants around it, or try another voice")
+BACKING_ADVICE = "This backing part leaves a hole under the lead there: rest it on that word, lower the part, or try another voice"
+CRAMPED_ADVICE = ("Give the syllable a longer note, put a short rest before the next word, or choose a word with fewer consonants "
+                  "there")
 
 
 @dataclass
@@ -47,10 +52,11 @@ class VocalPart:
     lines: list[line_tools.Line] = field(default_factory=list)
 
     def line(self, start_beat: float, text: str, melody: str, harmony: int = 0, section: str = "", kind: str = "verse",
-             phonemes: str | None = None) -> "VocalPart":
+             phonemes: str | None = None, say: str | None = None, speed: float | None = None) -> "VocalPart":
         """Add a line. start_beat is the song position of the melody's first token; kind 'chorus' adds chorus lint.
-        phonemes, in the voice's own symbols, are sung instead of reading the text (see references/vocals.md)."""
-        self.lines.append(line_tools.Line(text, melody, start_beat, harmony, {"section": section, "kind": kind}, phonemes))
+        phonemes, in the voice's own symbols, are sung instead of reading the text (see references/vocals.md).
+        say is another spelling for the voice to read while `text` stays the lyric; speed is this line's own reading speed."""
+        self.lines.append(line_tools.Line(text, melody, start_beat, harmony, {"section": section, "kind": kind}, phonemes, say, speed))
         return self
 
     def derive(self, name: str, *, harmony: int = 0, seed: int | None = None, only_kind: str | None = None, role: str = "vocal_bg",
@@ -61,7 +67,7 @@ class VocalPart:
         """
         style = Style(**{**vars(self.style), "seed": self.style.seed + 1 if seed is None else seed})
         part = VocalPart(name, voice or self.voice, role, self.method, self.lang, self.speed, style, dict(self.options))
-        part.lines = [line_tools.Line(l.text, l.melody, l.start_beat, harmony, dict(l.meta), l.phonemes) for l in self.lines
+        part.lines = [line_tools.Line(l.text, l.melody, l.start_beat, harmony, dict(l.meta), l.phonemes, l.say, l.speed) for l in self.lines
                       if only_kind is None or l.meta.get("kind") == only_kind]
         return part
 
@@ -69,6 +75,13 @@ class VocalPart:
 def _rms_db(audio: np.ndarray) -> float:
     loud = audio[np.abs(audio) > 1e-4]
     return 20 * np.log10(np.sqrt(np.mean(loud ** 2)) + 1e-12) if len(loud) else -120.0
+
+
+def syllable_rows(layout: list[dict], audio_start_s: float) -> list[dict]:
+    """The syllables of a sung line on the clock of the audio it sits in: vowel span, pitches, and the cramped mark
+    where the singing set one (singing._plan)."""
+    return [{"text": item["text"], "start_s": round(audio_start_s + item["vowel_start"], 3), "end_s": round(audio_start_s + item["vowel_end"], 3),
+             "pitches": item["pitches"], **({"cramped": True} if item.get("cramped") else {})} for item in layout]
 
 
 def _audible_cut(audio: np.ndarray, samples: int) -> float:
@@ -100,9 +113,9 @@ def render_part(part: VocalPart, bpm: float, key: str | None, total_beats: float
         rows.append({"index": index, "text": line.text, "melody": line.melody, "harmony": line.harmony, "start_beat": line.start_beat,
                      "first_note_s": round(first_note, 3), "audio_start_s": round(start / OUTPUT_SR, 3),
                      "audio_end_s": round(end / OUTPUT_SR, 3), "section": line.meta.get("section", ""), "kind": line.meta.get("kind", "verse"),
-                     **({"phonemes": line.phonemes} if line.phonemes is not None else {}), "report": report,
-                     "syllables": [{"text": item["text"], "start_s": round(start / OUTPUT_SR + item["vowel_start"], 3),
-                                    "end_s": round(start / OUTPUT_SR + item["vowel_end"], 3), "pitches": item["pitches"]} for item in sung.layout]})
+                     **({"phonemes": line.phonemes} if line.phonemes is not None else {}),
+                     **({"say": line.say} if line.say is not None else {}), **({"speed": line.speed} if line.speed is not None else {}),
+                     "report": report, "syllables": syllable_rows(sung.layout, start / OUTPUT_SR)})
         if cut > AUDIBLE_CUT_S:
             rows[-1]["cut_s"] = round(cut, 3)
     peak = np.max(np.abs(stem))
@@ -140,31 +153,85 @@ def _note_under(middle: float, notes: list[tuple[float, float, int]]) -> tuple[f
     return next((note for note in notes if note[0] <= middle < note[0] + note[1]), notes[-1])
 
 
-def rough_syllables(stem: np.ndarray, rate: int, syllables: list[dict], notes: list[tuple[float, float, int]]) -> list[dict]:
+def rough_syllables(stem: np.ndarray, rate: int, syllables: list[dict], notes: list[tuple[float, float, int]]) -> tuple[list[dict], list[int]]:
     """Sung vowels that came out as noise or nearly silent: the faults a listener hears at once and a recogniser forgives.
 
     `syllables` are the rendered line's rows ({text, start_s, end_s} of the vowel on the stem's clock) and `notes`
-    its melody on the same clock. A vowel that is too short to judge, or that is mostly consonant by design on a
-    short note, is not reported. Returns [{syllable, problem ('noise' or 'quiet'), periodicity, level_db}].
+    its melody on the same clock. Returns (found, unmeasured): found is [{index, syllable, problem ('noise' or
+    'quiet'), periodicity, level_db}]; unmeasured lists the syllables (by index) that could not be judged, because
+    the vowel is too short or, on a short note, mostly consonant by design.
     """
-    measured = []
-    for item in syllables:
+    measured, unmeasured = [], []
+    for index, item in enumerate(syllables):
         vowel_s = item["end_s"] - item["start_s"]
         middle = 0.5 * (item["start_s"] + item["end_s"])
         _start, duration, midi = _note_under(middle, notes)
         consonant_heavy = duration < CONSONANT_HEAVY_NOTE_S and vowel_s < CONSONANT_HEAVY_VOWEL_SHARE * duration
         if vowel_s < MIN_JUDGED_VOWEL_S or consonant_heavy:
+            unmeasured.append(index)
             continue
         a, b = item["start_s"] + VOWEL_EDGE_S, item["end_s"] - VOWEL_EDGE_S
         piece = stem[int(a * rate):int(b * rate)]
         level = 10 * np.log10(float(np.mean(piece ** 2)) + 1e-12) if len(piece) else -120.0
-        measured.append((item["text"], lyrics.periodicity(stem, rate, _hz_of_midi(midi), a, b), level))
-    typical = float(np.median([level for _, _, level in measured])) if measured else 0.0
+        measured.append((index, item["text"], lyrics.periodicity(stem, rate, _hz_of_midi(midi), a, b), level))
+    typical = float(np.median([level for _, _, _, level in measured])) if measured else 0.0
     found = []
-    for text, periodic, level in measured:
+    for index, text, periodic, level in measured:
         problem = "noise" if periodic < ROUGH_PERIODICITY else "quiet" if level < typical - QUIET_DB else None
         if problem:
-            found.append({"syllable": text, "problem": problem, "periodicity": round(periodic, 2), "level_db": round(float(level - typical), 1)})
+            found.append({"index": index, "syllable": text, "problem": problem, "periodicity": round(periodic, 2),
+                          "level_db": round(float(level - typical), 1)})
+    return found, unmeasured
+
+
+def syllable_marks(stem: np.ndarray, rate: int, syllables: list[dict], notes: list[tuple[float, float, int]],
+                   ending_dies: bool = False) -> dict:
+    """What the check says about every syllable of one sung line: the rough ones, the cramped ones (their consonants
+    need more than their share of the note even at half length), the ones it could not measure, and a tally in which
+    every syllable counts once as ok, suspect or unmeasured. A dying ending makes the last syllable suspect."""
+    rough, skipped = rough_syllables(stem, rate, syllables, notes)
+    cramped = [{"index": index, "syllable": item["text"]} for index, item in enumerate(syllables) if item.get("cramped")]
+    suspect = {item["index"] for item in rough + cramped} | ({len(syllables) - 1} if ending_dies and syllables else set())
+    unmeasured = [{"index": index, "syllable": syllables[index]["text"]} for index in skipped if index not in suspect]
+    return {"rough": rough, "cramped": cramped, "unmeasured": unmeasured,
+            "tally": {"ok": len(syllables) - len(suspect) - len(unmeasured), "suspect": len(suspect), "unmeasured": len(unmeasured)}}
+
+
+def _syllable_findings(name: str, backing: bool, entries: list[dict]) -> list[dict]:
+    """The syllable marks of one part: each warning once with its advice, and one table of the suspect syllables in
+    which those with more than one mark come first, followed by the syllables that were not measured."""
+    part = f"[{name}]" + (" (backing part)" if backing else "")
+    found, table, skipped = [], {}, []
+    tally = {key: sum(entry["row"]["tally"][key] for entry in entries) for key in ("ok", "suspect", "unmeasured")}
+    for entry in entries:
+        row, ending = entry["row"], (entry["row"]["report"].get("ending") or {})
+        number = row["index"] + 1
+        for item in row["cramped"]:
+            table.setdefault((number, item["index"], item["syllable"], row["text"]), []).append("cramped")
+        for item in row["rough"]:
+            table.setdefault((number, item["index"], item["syllable"], row["text"]), []).append(
+                f"rough ({item['problem']}, periodicity {item['periodicity']}, {item['level_db']:+g} dB)")
+        if ending.get("after", ending).get("dying") and row["syllables"]:
+            last = len(row["syllables"]) - 1
+            table.setdefault((number, last, row["syllables"][last]["text"], row["text"]), []).append("ending dies")
+        skipped += [f"line {number} '{item['syllable']}'" for item in row["unmeasured"]]
+    rough = {key: marks for key, marks in table.items() if any(mark.startswith("rough") for mark in marks)}
+    cramped = {key: marks for key, marks in table.items() if "cramped" in marks}
+    if rough:
+        found.append(finding("warn", "rough_syllables", f"{part} {len(rough)} sung vowel(s) in {len({key[0] for key in rough})} line(s) came out as "
+                             f"noise or nearly silent (listed under syllable_check). {BACKING_ADVICE if backing else ROUGH_ADVICE}",
+                             lines=sorted({key[0] - 1 for key in rough}), syllables=[key[2] for key in rough]))
+    if cramped:
+        found.append(finding("warn", "cramped_syllables", f"{part} {len(cramped)} syllable(s) in {len({key[0] for key in cramped})} line(s) keep less "
+                             "than their share of the note although their consonants are sung at half length, so the vowel is cut short (listed "
+                             f"under syllable_check). {CRAMPED_ADVICE}", lines=sorted({key[0] - 1 for key in cramped}), syllables=[key[2] for key in cramped]))
+    rows = [f"line {number:2d} '{syllable}'  {', '.join(marks)}  '{text}'"
+            for (number, _index, syllable, text), marks in sorted(table.items(), key=lambda item: (-len(item[1]), item[0][:2]))]
+    if skipped:
+        rows.append("not measured (vowel too short to judge, or mostly consonant by design on a short note): " + ", ".join(skipped))
+    found.append(finding("info", "syllable_check", f"{part} {sum(tally.values())} syllables in {len(entries)} different lines: {tally['ok']} ok, "
+                         f"{tally['suspect']} suspect, {tally['unmeasured']} not measured" + ("; suspect syllables, those with more than one "
+                         "mark first" if table else ""), tally=tally, table=rows))
     return found
 
 
@@ -173,19 +240,20 @@ def check_part(rendered: dict, bpm: float, asr_model: str | None = None, figure_
     """Recognition score, pitch error, rough syllables and a dying ending for every different line of a rendered lead part,
     with lyric-craft hints for the weak ones.
 
-    Repeats of a line (same words, same notes) are scored once. Backing parts (harmonies, doubles) sing the lead's
+    Repeats of a line (same words, notes and reading settings) are scored once. Backing parts (harmonies, doubles) sing the lead's
     words, so they get no recognition score or pitch error, but their vowels and endings are checked: a harmony's
     syllable that comes out nearly silent leaves a hole under the lead that no lead check can see. Craft hints are
     attached only to lines the recogniser stumbles on: a line that comes through clearly needs no rewriting,
-    whatever the rules say. With figure_dir, every weak or rough line gets a vocal_line
-    figure there (spectrogram with syllable marks over the sung pitch on the written notes).
+    whatever the rules say. Every syllable is counted once as ok, suspect or not measured, and the suspect ones of a
+    part are listed in one table (_syllable_findings). With figure_dir, every weak, rough or cramped line gets a
+    vocal_line figure there (spectrogram with syllable marks over the sung pitch on the written notes).
     """
     name, voice, lang = rendered["part"], rendered["voice"], rendered.get("lang", "en")
     backing = rendered.get("role", "vocal") != "vocal"
     found = []
     stem, rate = sf.read(rendered["stem"])
     speech_voice = engines.engine_of(voice) in TTS_ENGINES
-    seen: dict[tuple[str, str], dict] = {}
+    seen: dict[tuple, dict] = {}
     starts = sorted(row["audio_start_s"] for row in rendered["lines"])
     for row in rendered["lines"]:
         if row.get("cut_s"):
@@ -193,10 +261,10 @@ def check_part(rendered: dict, bpm: float, asr_model: str | None = None, figure_
                                  f"{row['cut_s']:g} s fall before the song starts and are cut (its opening consonants); start the "
                                  "line later or give the song a bar before it", line=row["index"], cut_s=row["cut_s"]))
     for row in rendered["lines"]:
-        key = (row["text"].lower(), row["melody"])
-        if key in seen:                                   # a repeat carries the first take's measurements
+        key = (row["text"].lower(), row["melody"]) + tuple((name, row[name]) for name in ("phonemes", "say", "speed") if name in row)
+        if key in seen:                                   # a repeat (same words, notes and reading) carries the first take's measurements
             seen[key]["count"] += 1
-            for field_name in ("asr", "pitch_error_cents", "rough"):
+            for field_name in ("asr", "pitch_error_cents", "rough", "cramped", "unmeasured", "tally"):
                 row[field_name] = seen[key]["row"][field_name]
             continue
         # A following line can begin (with its opening consonant) before this one has ended: stop at its start,
@@ -206,18 +274,13 @@ def check_part(rendered: dict, bpm: float, asr_model: str | None = None, figure_
         notes = line_tools.melody_in_seconds(row["melody"], bpm, row["first_note_s"])
         row["asr"] = None if backing else asr.score_line(piece, rate, row["text"], asr_model, language=lang)
         row["pitch_error_cents"] = None if backing else pitch_error_cents(piece, rate, notes, row["audio_start_s"])
-        row["rough"] = rough_syllables(stem, rate, row["syllables"], notes)
+        ending = row["report"].get("ending") or {}
+        row.update(syllable_marks(stem, rate, row["syllables"], notes, bool(ending.get("after", ending).get("dying"))))
         seen[key] = {"row": row, "asr": row["asr"], "count": 1, "piece": piece, "notes": notes}
+    found += _syllable_findings(name, backing, list(seen.values()))
     for entry in seen.values():
         row, scored, report = entry["row"], entry["asr"], entry["row"]["report"]
         label = f"[{name}] line {row['index'] + 1} '{row['text']}'" + (f" (sung {entry['count']} times)" if entry["count"] > 1 else "")
-        if row["rough"]:
-            listed = ", ".join(f"'{r['syllable']}' ({r['problem']}, periodicity {r['periodicity']}, {r['level_db']:+g} dB)" for r in row["rough"])
-            advice = ("this backing part leaves a hole under the lead there: rest it on that word, lower the part, or try another voice"
-                      if backing else "Look at the line's figure; if the vowel shows a smudge instead of stripes, lengthen its note, choose a word "
-                      "with fewer consonants around it, or try another voice")
-            found.append(finding("warn", "rough_syllables", f"{label}: sung vowels came out as noise or nearly silent: {listed}. {advice}",
-                                 line=row["index"], rough=row["rough"]))
         ending = report.get("ending") or {}
         state = ending.get("after", ending)                 # the state after the repair when one was made
         if state.get("dying"):
@@ -226,7 +289,7 @@ def check_part(rendered: dict, bpm: float, asr_model: str | None = None, figure_
                                  + f" ({state.get('voiced_share', 0.0) * 100:.0f}% voiced, {state.get('level_vs_line_db', 0.0):+.1f} dB against the line's vowels). "
                                  "Its held note will be heard as breath or hiss: end the line on an open vowel or diphthong, give the last word a "
                                  "shorter note, or try another voice", line=row["index"], ending=state))
-        if figure_dir and ((scored and scored["weak"]) or row["rough"] or state.get("dying")):
+        if figure_dir and ((scored and scored["weak"]) or row["rough"] or row["cramped"] or state.get("dying")):
             from .. import visual
             os.makedirs(figure_dir, exist_ok=True)
             labels = [(item["start_s"], item["text"]) for item in row["syllables"]]
@@ -236,7 +299,8 @@ def check_part(rendered: dict, bpm: float, asr_model: str | None = None, figure_
             natural = theory.note(report["natural_pitch"]) if speech_voice and report.get("natural_pitch") else None
             try:
                 hints = [f["message"].split(": ", 1)[-1] for f in
-                         lyrics.lint_line(voice, line_tools.Line(row["text"], row["melody"], row["start_beat"], phonemes=row.get("phonemes")), bpm, natural_pitch=natural,
+                         lyrics.lint_line(voice, line_tools.Line(row["text"], row["melody"], row["start_beat"], phonemes=row.get("phonemes"), say=row.get("say")),
+                                          bpm, natural_pitch=natural,
                                           role=row["kind"], beats_per_bar=beats_per_bar, lang=lang)]
             except Exception:                                   # a bank the lint cannot read: the score still stands
                 hints = []

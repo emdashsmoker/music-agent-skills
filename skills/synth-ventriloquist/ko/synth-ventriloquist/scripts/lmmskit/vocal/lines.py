@@ -38,12 +38,20 @@ class Line:
     harmony: int = 0                              # diatonic steps above the melody (0 = lead, 2 = a third up)
     meta: dict = field(default_factory=dict)
     phonemes: str | None = None                   # the line in the engine's own symbols, sung instead of reading the text
+    say: str | None = None                        # another spelling for the voice to read; scores, reports and the lyric sheet keep `text`
+    speed: float | None = None                    # this line's own reading speed (speech voices); None: the part's
 
     def __post_init__(self):
         # Text typed or pasted on another system can arrive decomposed (NFD: 한 as ㅎ ㅏ ㄴ, й as и plus a breve). The
         # engines, the voicebank dictionaries and the recogniser read composed text, so a decomposed line was sung
         # with extra syllables or stopped at a word the dictionary holds.
         self.text = unicodedata.normalize("NFC", self.text)
+        self.say = unicodedata.normalize("NFC", self.say) if self.say else None
+
+    @property
+    def spoken(self) -> str:
+        """What the voice reads: `say` when the line has one, else the lyric itself."""
+        return self.say or self.text
 
 
 def parse_melody(melody: str) -> list[list[tuple[int, float]] | float]:
@@ -187,13 +195,14 @@ def sing_line(voice: str, line: Line, bpm: float, *, key: str | None = None, spe
     style = style or Style()
     melody = harmonize(line.melody, key, line.harmony) if line.harmony and key else line.melody
     groups, lead_beats, _ = note_groups(melody, bpm)
-    unit, analysis, ending_info = speak_line(voice, line.text, speed, style.seed, cache, fix_ending, lang, len(groups), line.phonemes)
-    sung = singing.sing(unit, groups, style, analysis, lang)
+    unit, analysis, ending_info = speak_line(voice, line.spoken, speed, style.seed, cache, fix_ending, lang, len(groups), line.phonemes)
+    sung = singing.sing(unit, groups, style, analysis, lang, rebuilt_ending=bool(ending_info.get("repaired")))
     # phonemes: what the voice read, the starting point for a line's own phonemes (Line.phonemes)
-    report = {"text": line.text, "phonemes": line.phonemes or tts.backend(voice, lang).phonemize(line.text),
+    report = {"text": line.text, "phonemes": line.phonemes or tts.backend(voice, lang).phonemize(line.spoken),
               "lag_ms": round(unit.lag * 1000), "snapped": unit.snapped, "ending": ending_info,
               "natural_pitch": theory.name(int(round(singing.natural_pitch(unit, analysis)))), "lead_rest_beats": lead_beats,
-              "squeezed_syllables": [item["text"] for item in sung.layout if item["squeezed"]]}
+              "squeezed_syllables": [item["text"] for item in sung.layout if item["squeezed"]],
+              "cramped_syllables": [item["text"] for item in sung.layout if item.get("cramped")]}
     return sung, report
 
 

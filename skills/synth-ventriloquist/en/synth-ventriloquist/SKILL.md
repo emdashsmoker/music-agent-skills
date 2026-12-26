@@ -98,7 +98,7 @@ When the user gives a file or path of a sample, SoundFont or plug-in, read `refe
 
 Then write the plan back in a few lines: title, genre, tempo, key, sections with bar counts and total length, parts per section, the contrast-section devices and their reasons, the chord progression, the vocal approach, the mix style and its adherence, and what will be delivered. Choose the contrast-section device from the list in `references/composing.md`, and next to it name one device from a means other than the chosen device's as the comparison. Wait for the user's confirmation or changes. If nobody is there to answer, proceed with the defaults and put the assumptions at the top of the delivery notes.
 
-Pause and ask when a request is unclear or surprising for the stated goal, for example lyrics that contradict the mood, a tempo far outside the genre, or a length the form cannot fill. Say what seems off and offer two concrete alternatives. Do not change the plan on your own. If the user keeps the original plan, state once, clearly, what loss of quality to expect, then go ahead with the plan and record the measurements and limits of that part in the delivery notes. For lyrics: show the full text and get approval before any line is sung.
+Pause and ask when a request is unclear or surprising for the stated goal, for example lyrics that contradict the mood, a tempo far outside the genre, or a length the form cannot fill. Say what seems off and offer two concrete alternatives. Do not change the plan on your own. If the user keeps the original plan, state once, clearly, what loss of quality to expect, then go ahead with the plan and record the measurements and limits of that part in the delivery notes. Sing lyric lines only after the user has approved the full lyrics. Before approval, test only the words that need a test, in a test sentence unrelated to the lyrics (lyric approval in `references/vocals.md`).
 
 Check for this stage: the user confirmed the plan, or the assumptions are written down.
 
@@ -122,11 +122,11 @@ Check: every part is audible in the excerpt's measurements, and no patch is sile
 
 ### Stage 4: Vocals (only when the song has them)
 
-Read `references/vocals.md` first. In short: first settle the words and sentence structure the chosen voice sings well, write lines as whole sentences with one melody token per syllable, check each line with `lyric-lint` as you write it, sing the lines alone before the mix, run the word-choice procedure on weak lines, and give the user the dry vocal and the lyrics for approval. Settle a line's `lyric-lint` warnings before it goes into the script: saving the script sings the lines, so a fault caught earlier costs nothing. `lint` repeats the lyric checks on every lead line once the project exists.
+Read `references/vocals.md` first. In short: first settle the words and sentence structure the chosen voice sings well, write lines as whole sentences with one melody token per syllable, check each line with `lyric-lint` as you write it, sing the lines alone before the mix, and run the word-choice procedure on weak lines and marked syllables (`ROUGH`, `cramped`). Decide for every marked syllable between a fix, keeping it and asking the user. When a syllable of a key word is marked, or one syllable carries marks of different kinds, give the user the dry vocal and the list of suspect words before the mix and ask for a listening comment. Put the other marks in the delivery note as lines to check by ear and go on. Settle a line's `lyric-lint` warnings before it goes into the script: saving the script sings the lines, so a fault caught earlier costs nothing. `lint` repeats the lyric checks on every lead line once the project exists.
 
 With a singer voicebank, read its terms with the user before the first render and credit it as required. Of the lyric rules, only the singing craft and the model-voice habits apply to the bank.
 
-Check: the lead vocal's lines are approved by the user, or flagged lines are listed with what the recogniser heard, their pitch error in cents and their `ROUGH` syllables.
+Check: the lead vocal's lines are approved by the user, or flagged lines are listed with what the recogniser heard, their pitch error in cents, their marked syllables and what was decided for each.
 
 ### Stage 5: Mix and master
 
@@ -180,7 +180,7 @@ Read `references/lmms-projects.md`. The short form:
 
 ## Changing a finished song
 
-Edit the song script and run the stages from the change onward. Vocal lines are cached, so only changed lines are sung again. Never patch the rendered audio or hand-edit the generated project when a script exists: the next run would lose the change.
+Edit the song script and run the stages from the change onward. Vocal lines are cached, so only changed lines are sung again. Never patch the rendered audio or hand-edit the generated project when a script exists: the next run would lose the change. Handle a listening comment on a sung word in the order given under acting on listening comments in `references/vocals.md`.
 
 ## Reference pages
 

@@ -83,7 +83,7 @@ Call these from Python when the standard figures raise a question. All are in `l
 | What happens in these bars? | `spectrogram(wav, out, start=seconds, end=seconds, marks=[(seconds, "label")])` |
 | Did my change do what I wanted? | `compare_spectrograms([("before", a.wav), ("after", b.wav)], out, start, end)` |
 | Is this vocal line voiced to the end? | `compare_spectrograms` on the dry vocal lines, `fmax=5000` |
-| Is this vocal line really sung (harmonics in every vowel, pitch on the notes, syllables in place)? | `vocal_line(piece, rate, out, origin=seconds of the first sample, notes=lines.melody_in_seconds(melody, bpm, first_note_s), labels=[(seconds, "syllable")])`. `produce` draws it for weak and `ROUGH` lines as `out/vocals/<part>_lineNN.png` |
+| Is this vocal line really sung (harmonics in every vowel, pitch on the notes, syllables in place)? | `vocal_line(piece, rate, out, origin=seconds of the first sample, notes=lines.melody_in_seconds(melody, bpm, first_note_s), labels=[(seconds, "syllable")])`. `produce` draws it for weak lines and lines with a mark (`ROUGH`, `cramped`, a dying ending) as `out/vocals/<part>_lineNN.png` |
 | Is this word sung clearly (level against the neighbouring syllables, length of consonants and vowels, breaks in the sound and so on)? | `spectrogram(stem, out, start=seconds, end=seconds, marks=[(seconds, "syllable")])` on the dry vocal stem. Vocal word close-ups, below, covers which words to pick and how to read them |
 | Which notes are outside the key? | `piano_roll(project, out, start_bar, bars, tracks=[...], scale_pitch_classes=set(theory.scale_pitch_classes(key)))` |
 | How do these sounds differ? | `lmms_tool.py sounds a b c --out folder` writes `sounds.png`, one small spectrogram per sound |
@@ -104,12 +104,12 @@ Render only the part in question when the mix hides it: the stems from the last 
 
 The line figure shows the harmonics and the pitch of a whole line. Check the level of a word, the length of its consonants and vowels, breaks in the sound and similar details in a close-up of the waveform and spectrogram of that word.
 
-- Key words: pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their recognition score or `ROUGH` mark.
-- Risky words: pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint` and similar signs.
+- Key words: pick the title phrase, the chorus hook, the long note at the climax and the words whose loss changes the meaning of a line (imperative verbs, negations, words of quantity and the like), whatever their recognition score or marks. Set the backing stems of the same range beside the close-up and check whether the first sound of the word coincides with a percussion hit.
+- Risky words: pick words on the evidence of recognised text that differs from the lyric, `ROUGH` and `cramped` marks, lyric warnings from `lint` and similar signs.
 - Words to check for stress: pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (ee vowels and the like), function words louder than the stressed syllable and similar cases. Compare the level of the syllables within a line and start from the largest differences. The `quiet` of `ROUGH` marks only syllables that are barely audible, and no mark shows a syllable that is too loud.
 - Other suspicious words: pick any word that seems wrong in the line figure, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it.
 - Audio: use the dry vocal stem in `samples/<project>/`. In the mix the backing can mask the consonants.
-- Times: read `start_s` and `end_s` under `syllables` for each line in `out/vocals.json`. Before `produce`, `<name>.vocals.json` next to the project holds the same values.
+- Times: read `start_s` and `end_s` under `syllables` for each line in `out/vocals.json`. Before `produce`, `<name>.vocals.json` next to the project holds the same values. After a change to the song run the check again and draw the close-up from the stem and the syllable times of that same run.
 - Range: include the syllables before and after the word as the reference for level and length. `start_s` is where the vowel starts, so start the range before the first consonant of the word.
 - Reading the waveform: check the level against the neighbouring syllables, the order of level between stressed and weak syllables, the duration of the vowel, sudden breaks and similar signs. The amplitude axis has a fixed range, so compare small level differences by the RMS of each syllable. Use the same numbers in an environment that cannot show pictures.
 - Reading the spectrogram: check the length and strength of the consonants, the closure and burst of plosives, the boundary between consonant and vowel and similar signs.

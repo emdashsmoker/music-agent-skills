@@ -34,6 +34,8 @@ def _cache_key(voice: str, line: line_tools.Line, bpm: float, key: str | None, s
                tts.TIMING_VERSION]           # a new timing rule re-sings every cached line
     if line.phonemes is not None:            # lines read from their text keep the keys they always had
         payload.append(line.phonemes)
+    if line.say is not None:
+        payload.append({"say": line.say})
     return hashlib.sha1(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:20]
 
 
@@ -58,7 +60,8 @@ def render_line(voice: str, line: line_tools.Line, bpm: float, *, key: str | Non
     """Sing one line. options go to the engine.
 
     speed is the reading speed of a speech voice; None reads at the melody's pace (lines.matched_speed) for a
-    stretched line and at 1.0 for a held one.
+    stretched line and at 1.0 for a held one. A line's own speed (Line.speed) comes before it.
+    The voice reads line.spoken (Line.say when given); the report keeps the lyric as its text.
     Speech voices: fix_ending=False switches the line-ending repair off.
     DiffSinger: steps, gender, velocity, tension, breathiness, expressiveness, own_pitch.
     """
@@ -68,6 +71,8 @@ def render_line(voice: str, line: line_tools.Line, bpm: float, *, key: str | Non
     melody = line_tools.harmonize(line.melody, key, line.harmony) if line.harmony and key else line.melody
     groups, lead_beats, _ = line_tools.note_groups(melody, bpm)
     engine = engine_of(voice)
+    if line.speed is not None:
+        speed = float(line.speed)
     if speed is None:
         speed = line_tools.matched_speed(groups) if engine in ("kokoro", "piper") and method != "held" else 1.0
     all_options = {"method": method, "lang": lang, **options}
@@ -77,18 +82,22 @@ def render_line(voice: str, line: line_tools.Line, bpm: float, *, key: str | Non
     if engine == "diffsinger":
         from . import diffsinger
         folder, _, colour = voice.split(":", 1)[1].partition("#")
-        sung, report = diffsinger.voicebank(folder).sing(line.text, groups, lang=lang, voice=colour or None, style=style,
+        sung, report = diffsinger.voicebank(folder).sing(line.spoken, groups, lang=lang, voice=colour or None, style=style,
                                                          phonemes=line.phonemes, **options)
     elif engine == "kokoro" and method == "held":
         from . import kokoro_native
-        sung, report = kokoro_native.sing_in_range(voice, line.text, groups, style, speed, lang, line.phonemes)
+        sung, report = kokoro_native.sing_in_range(voice, line.spoken, groups, style, speed, lang, line.phonemes)
     elif engine in ("kokoro", "piper"):
-        sung, report = line_tools.sing_line(voice, line_tools.Line(line.text, melody, phonemes=line.phonemes), bpm, speed=speed, style=style, cache=cache,
-                                            fix_ending=bool(options.get("fix_ending", True)), lang=lang)
+        sung, report = line_tools.sing_line(voice, line_tools.Line(line.text, melody, phonemes=line.phonemes, say=line.say), bpm, speed=speed,
+                                            style=style, cache=cache, fix_ending=bool(options.get("fix_ending", True)), lang=lang)
         report["engine"] = f"{engine}-stretched"
     else:
         raise ValueError(f"unknown voice '{voice}'; use kokoro:<voice>, piper:<voice> or diffsinger:<folder>")
-    report["lead_rest_beats"] = lead_beats
+    report.update({"text": line.text, "lead_rest_beats": lead_beats})
+    if engine in ("kokoro", "piper"):
+        report["speed"] = round(float(speed), 3)             # the reading speed this line was spoken at
+    if line.say is not None:
+        report["say"] = line.say
     if path:
         os.makedirs(cache, exist_ok=True)
         _save(path, sung, report)

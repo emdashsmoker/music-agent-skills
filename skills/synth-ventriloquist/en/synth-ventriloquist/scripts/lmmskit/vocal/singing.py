@@ -30,8 +30,24 @@ LEGATO_GAP_S = 0.09                     # notes closer than this are sung withou
 MIN_VOWEL_S = 0.045
 MIN_VOWEL_SHARE = 0.4                   # of the syllable's time slot
 MIN_CONSONANT_SCALE = 0.5
+# The engines report the last consonant before a pause together with the silence after it, so it took the vowel's time
+# on the note. The consonant counts as sound up to the last frame that is TAIL_MARGIN_DB louder than the silence that
+# follows it in the same take, measured per take because voices differ in what their silence is (one keeps a breath
+# 40 dB under its vowels, another falls to digital silence). The margin was chosen against the length the same
+# consonant has when a word follows it (the reading of the line-ending repair); the figures are in references/vocals.md.
+TAIL_MARGIN_DB = 6.0
+TAIL_SILENCE_PERCENTILE = 75.0          # the silence level is read here among the quiet frames after the consonant: breaths rise above it
+TAIL_MIN_SILENCE_S = 0.04               # fewer quiet frames than this after a frame are no measure of silence
+TAIL_LEVEL_WINDOW_S = 0.025             # frame levels are read over this long, so one pitch period of a low voice is no dip
+DIGITAL_SILENCE_DB = -90.0              # padding below this is not the voice's own silence
 LEAD_MARGIN_S = 0.02
 VOWEL_HEAD_S, VOWEL_TAIL_S = 0.03, 0.04
+# After a voiced consonant (l, n, m, w, r, b, d ...) no audible event marks where the vowel starts, so the reported
+# start can lie inside the consonant, and stretching the vowel stretched the way out of the consonant with it: the
+# vowel opened late and the word was heard as another one. That way in keeps its spoken speed up to the frame at which
+# the vowel's colour has arrived: the shape of the envelope below world.PERIODIC_BAND_HZ is within ARRIVED_DB (RMS) of
+# the median shape of the middle third of the vowel's first sound (the figures are in references/vocals.md).
+ARRIVED_DB = 4.0
 GLIDE_TARGET_SHARE, GLIDE_MAX_S, GLIDE_MIN_S = 0.25, 0.14, 0.06
 PITCH_ANTICIPATION_S = 0.03
 GLIDE_OMEGA, GLIDE_DAMPING = 52.0, 0.72          # about 50 ms rise with a few percent overshoot
@@ -143,36 +159,141 @@ def assign(unit: Unit, groups: list[list[SungNote]], lang: str | None = None) ->
     return syllables
 
 
-def _plan(syllables: list[Syllable], groups: list[list[SungNote]], voiced: np.ndarray) -> tuple[list[_Segment], float, list[dict]]:
+def _frame_levels(audio: np.ndarray, sr: int) -> np.ndarray:
+    """Level in dB of every analysis frame of a take, read over TAIL_LEVEL_WINDOW_S around it."""
+    edges = np.round(np.arange(int(len(audio) / (sr * FRAME_S)) + 1) * FRAME_S * sr).astype(int)
+    total = np.concatenate([[0.0], np.cumsum(np.asarray(audio, dtype=np.float64) ** 2)])
+    power = (total[edges[1:]] - total[edges[:-1]]) / np.maximum(edges[1:] - edges[:-1], 1)
+    width = max(1, int(round(TAIL_LEVEL_WINDOW_S / FRAME_S)))
+    return 10.0 * np.log10(np.convolve(power, np.ones(width) / width, mode="same") + 1e-12)
+
+
+def _pause_after(unit: Unit, phone: Phone) -> float | None:
+    """End of the pause that follows a sound of the take (the take's end after its last sound); None when another
+    sound follows it."""
+    position = next(i for i, other in enumerate(unit.phones) if other is phone)
+    end = None
+    for other in unit.phones[position + 1:]:
+        if other.duration <= 1e-6:
+            continue
+        if other.symbol != " ":
+            return end
+        end = other.end
+    return len(unit.audio) / unit.sr
+
+
+def _heard_until(levels: np.ndarray, start: float, end: float, pause_end: float) -> float:
+    """When a consonant reported over [start, end] and followed by a pause is last heard (see TAIL_MARGIN_DB).
+    A burst after a closure lies before that moment, so t and k keep theirs. Without silence to measure, `end`."""
+    a, b = int(round(start / FRAME_S)), min(int(round(end / FRAME_S)), len(levels))
+    stop = min(int(round(pause_end / FRAME_S)), len(levels))
+    quiet = (levels < np.percentile(levels, world.LOUD_PERCENTILE) - world.VOICED_LEVEL_RANGE_DB) & (levels > DIGITAL_SILENCE_DB)
+    needed = max(1, int(round(TAIL_MIN_SILENCE_S / FRAME_S)))
+    for k in range(b - 1, a - 1, -1):
+        silence = levels[k + 1:stop][quiet[k + 1:stop]]
+        if len(silence) >= needed and levels[k] > np.percentile(silence, TAIL_SILENCE_PERCENTILE) + TAIL_MARGIN_DB:
+            return min(end, (k + 1) * FRAME_S)
+    return end
+
+
+def _coda_ends(unit: Unit, syllables: list[Syllable], rebuilt_ending: bool = False) -> list[float | None]:
+    """For every syllable, where its last consonant is last heard when a pause follows it and the reported end lies
+    later; None otherwise (no consonant, a sound right after it, or nothing to take off). The last syllable of a
+    take whose ending the line-ending repair rebuilt was timed with a word after it: its consonant holds no silence."""
+    levels = None
+    ends: list[float | None] = []
+    for syllable in syllables:
+        measured = syllable.coda and not (rebuilt_ending and syllable is syllables[-1])
+        pause_end = _pause_after(unit, syllable.coda[-1]) if measured else None
+        heard = None
+        if pause_end is not None:
+            levels = _frame_levels(unit.audio, unit.sr) if levels is None else levels
+            heard = _heard_until(levels, syllable.coda[0].start, syllable.coda[-1].end, pause_end)
+        ends.append(heard if heard is not None and heard < syllable.coda[-1].end - 1e-6 else None)
+    return ends
+
+
+def _follows_voiced_consonant(unit: Unit, syllable: Syllable) -> bool:
+    """Whether the sound right before the syllable's vowel is a voiced consonant (its own or the end of the word before)."""
+    position = next(i for i, other in enumerate(unit.phones) if other is syllable.nucleus[0])
+    for other in reversed(unit.phones[:position]):
+        if other.symbol == " ":
+            if other.duration > 1e-6:
+                return False
+            continue
+        return voicing(other.symbol) in ("sonorant", "voiced")
+    return False
+
+
+def _first_sound_end(syllable: Syllable, src_start: float) -> float:
+    """Where the first sound of the vowel ends in the speech: the whole vowel, or the part of a diphthong before its glide."""
+    src_end = syllable.nucleus[-1].end
+    first = syllable.nucleus[0].symbol.replace(LENGTH_MARK, "")
+    if len(syllable.nucleus) > 1:
+        return syllable.nucleus[0].end
+    return src_start + 0.6 * (src_end - src_start) if first in SINGLE_SYMBOL_DIPHTHONGS or first in DIPHTHONGS else src_end
+
+
+def _vowel_arrival(syllable: Syllable, src_start: float, envelope: np.ndarray, sr: int) -> float | None:
+    """Time in the speech at which the vowel's colour has arrived (see ARRIVED_DB); None when it cannot be told."""
+    low, high = int(src_start / FRAME_S), min(int(_first_sound_end(syllable, src_start) / FRAME_S), len(envelope))
+    if high - low < 3:
+        return None
+    bins = max(1, int(envelope.shape[1] * world.PERIODIC_BAND_HZ / (0.5 * sr)))
+    shape = 10.0 * np.log10(envelope[low:high, :bins] + 1e-12)
+    shape = shape - shape.mean(axis=1, keepdims=True)    # the shape of the envelope, whatever its level
+    third = max(1, (high - low) // 3)
+    steady = np.median(shape[third:max(third + 1, 2 * third)], axis=0)
+    arrived = np.nonzero(np.sqrt(np.mean((shape - steady) ** 2, axis=1)) <= ARRIVED_DB)[0]
+    return (low + int(arrived[0])) * FRAME_S if len(arrived) else None
+
+
+def _plan(syllables: list[Syllable], groups: list[list[SungNote]], voiced: np.ndarray, coda_ends: list[float | None] | None = None,
+          arrivals: list[float | None] | None = None) -> tuple[list[_Segment], float, list[dict]]:
     """Lay every sound of the line onto the output timeline. `voiced` are the speech's truly voiced frames.
 
     The beat falls where each vowel's voice really starts: an unvoiced start of the vowel (aspiration after p, t, k
     or h, a breathy or glottal opening) is sung before the beat together with the consonants.
     The lead segment keeps the speech's own voicing instead of being sung voiced, so the voice does not start ahead
     of the beat.
+    `coda_ends` (see _coda_ends) shortens the last consonant before a rest to what is heard of it; `arrivals` (see
+    _vowel_arrival) are the moments up to which a stretched vowel keeps its spoken speed.
     """
+    count = len(syllables)
+    coda_ends = coda_ends or [None] * count
+    arrivals = arrivals or [None] * count
     voiced_from = [_voicing_onset(s, voiced) for s in syllables]
     leads = [start - s.nucleus[0].start if s.nucleus else 0.0 for s, start in zip(syllables, voiced_from)]
     onsets = [_duration(s.onset) + lead for s, lead in zip(syllables, leads)]
     codas = [_duration(s.coda) for s in syllables]
     starts = [g[0].start for g in groups]
     ends = [g[-1].start + g[-1].duration for g in groups]
-    count = len(syllables)
     # A rest shorter than the next syllable's opening consonants cannot be heard as a rest: sing through it.
     legato = [i + 1 < count and starts[i + 1] - ends[i] < max(LEGATO_GAP_S, onsets[i + 1]) for i in range(count)]
     scale_on, scale_co = [1.0] * count, [1.0] * count
     vowel_end = [0.0] * count
+    coda_until: list[float | None] = [None] * count              # source time after which the coda is left out
+    cramped = [False] * count
     for i in range(count):
         slot_end = starts[i + 1] if legato[i] else ends[i]
         following = onsets[i + 1] if legato[i] else 0.0
         room = slot_end - starts[i]
         need = max(MIN_VOWEL_S, MIN_VOWEL_SHARE * room)
-        consonants = codas[i] + following
+        coda = codas[i]
+        if not legato[i] and coda_ends[i] is not None:           # before a rest the last consonant ends where it is last heard
+            coda_until[i] = coda_ends[i]
+            coda = coda_ends[i] - syllables[i].coda[0].start
+        consonants = coda + following
         if consonants > 0 and room - consonants < need:          # squeeze the consonants, never below half length
             factor = max(MIN_CONSONANT_SCALE, (room - need) / consonants)
             scale_co[i] = factor
             if legato[i]:
                 scale_on[i + 1] = factor
+            if room - consonants * factor < need - 1e-9:         # even at half length they leave the vowel short of its share
+                cramped[i] = True
+                if not legato[i]:                                # nothing follows before a rest: the end of the consonant gives way
+                    consonants = max(0.0, room - need) / factor
+                    coda_until[i] = syllables[i].coda[0].start + consonants
             consonants *= factor
         vowel_end[i] = max(starts[i] + min(MIN_VOWEL_S, room * 0.5), slot_end - consonants)
     lead_in = onsets[0] * scale_on[0] + LEAD_MARGIN_S
@@ -180,11 +301,14 @@ def _plan(syllables: list[Syllable], groups: list[list[SungNote]], voiced: np.nd
     layout: list[dict] = []
     cursor = 0.0                                                   # output time already filled
 
-    def place(phones, out_start, scale, index):
+    def place(phones, out_start, scale, index, until=None):
         position = out_start
         for phone in phones:
-            length = phone.duration * scale
-            segments.append(_Segment(position, position + length, phone.start, phone.end, "consonant", index, phone))
+            src_end = phone.end if until is None else min(phone.end, until)
+            if until is not None and src_end - phone.start <= 1e-6:
+                continue
+            length = (src_end - phone.start) * scale
+            segments.append(_Segment(position, position + length, phone.start, src_end, "consonant", index, phone))
             position += length
         return position
 
@@ -196,10 +320,11 @@ def _plan(syllables: list[Syllable], groups: list[list[SungNote]], voiced: np.nd
         v0, v1 = lead_in + starts[i], lead_in + vowel_end[i]
         if leads[i] > 1e-4:
             segments.append(_Segment(lead_start, v0, syllable.nucleus[0].start, voiced_from[i], "lead", i, syllable.nucleus[0]))
-        segments += _vowel_segments(syllable, v0, v1, i, voiced_from[i])
-        cursor = place(syllable.coda, v1, scale_co[i], i)
+        segments += _vowel_segments(syllable, v0, v1, i, voiced_from[i], arrivals[i])
+        cursor = place(syllable.coda, v1, scale_co[i], i, coda_until[i])
         layout.append({"text": syllable.text, "vowel_start": v0, "vowel_end": v1, "end": cursor, "legato": legato[i],
-                       "pitches": [n.pitch for n in groups[i]], "squeezed": min(scale_on[i], scale_co[i]) < 0.999})
+                       "pitches": [n.pitch for n in groups[i]], "squeezed": min(scale_on[i], scale_co[i]) < 0.999,
+                       "cramped": cramped[i]})
     return segments, lead_in, layout
 
 
@@ -214,25 +339,36 @@ def _voicing_onset(syllable: Syllable, voiced: np.ndarray) -> float:
     return first.start if len(found) == 0 else max(first.start, (a + float(found[0])) * FRAME_S)
 
 
-def _vowel_segments(syllable: Syllable, out_start: float, out_end: float, index: int, src_start: float) -> list[_Segment]:
+def _vowel_segments(syllable: Syllable, out_start: float, out_end: float, index: int, src_start: float,
+                    arrival: float | None = None) -> list[_Segment]:
     """Map the vowel onto its note: transitions at spoken speed, steady part stretched, diphthong glide at the end.
-    `src_start` is where the vowel's voice starts in the speech (the beat falls there)."""
+    `src_start` is where the vowel's voice starts in the speech (the beat falls there). With `arrival` (see
+    _vowel_arrival) a stretched vowel also keeps its spoken speed from there up to that moment."""
     if not syllable.nucleus:
         return [_Segment(out_start, out_end, 0.0, 0.0, "silence", index)]
     src_end = syllable.nucleus[-1].end
     src_length, out_length = src_end - src_start, out_end - out_start
     first = syllable.nucleus[0].symbol.replace(LENGTH_MARK, "")
     has_glide = len(syllable.nucleus) > 1 or first in SINGLE_SYMBOL_DIPHTHONGS or first in DIPHTHONGS
+    way_in = max(0.0, arrival - src_start) if arrival is not None else 0.0
     if has_glide:
         # Hold the first vowel target, then move to the second sound only at the end of the note.
-        split = syllable.nucleus[0].end if len(syllable.nucleus) > 1 else src_start + 0.6 * src_length
+        split = _first_sound_end(syllable, src_start)
         glide_out = float(np.clip(GLIDE_TARGET_SHARE * out_length, GLIDE_MIN_S, GLIDE_MAX_S))
         glide_out = min(glide_out, 0.5 * out_length)
+        held = out_end - glide_out - out_start
+        way_in = min(way_in, split - src_start - FRAME_S, held - FRAME_S)
+        if way_in >= FRAME_S and held > split - src_start:      # a stretched first sound: its way in is not stretched with it
+            return [_Segment(out_start, out_start + way_in, src_start, src_start + way_in, "vowel", index, syllable.nucleus[0]),
+                    _Segment(out_start + way_in, out_end - glide_out, src_start + way_in, split, "vowel", index, syllable.nucleus[0]),
+                    _Segment(out_end - glide_out, out_end, split, src_end, "glide", index, syllable.nucleus[-1])]
         return [_Segment(out_start, out_end - glide_out, src_start, split, "vowel", index, syllable.nucleus[0]),
                 _Segment(out_end - glide_out, out_end, split, src_end, "glide", index, syllable.nucleus[-1])]
     head, tail = min(VOWEL_HEAD_S, 0.2 * src_length), min(VOWEL_TAIL_S, 0.25 * src_length)
     if out_length <= head + tail + FRAME_S:
         return [_Segment(out_start, out_end, src_start, src_end, "vowel", index, syllable.nucleus[0])]
+    if out_length > src_length:                                  # a stretched vowel: the spoken head reaches up to the arrival
+        head = max(head, min(way_in, src_length - tail - FRAME_S))
     return [_Segment(out_start, out_start + head, src_start, src_start + head, "vowel", index, syllable.nucleus[0]),
             _Segment(out_start + head, out_end - tail, src_start + head, src_end - tail, "vowel", index, syllable.nucleus[0]),
             _Segment(out_end - tail, out_end, src_end - tail, src_end, "vowel", index, syllable.nucleus[0])]
@@ -365,14 +501,19 @@ def _settle_nuclei(syllables: list[Syllable], voiced: np.ndarray) -> int:
     return moved
 
 
-def sing(unit: Unit, groups: list[list[SungNote]], style: Style | None = None, analysis=None, lang: str | None = None) -> SungLine:
-    """Sing a spoken line in `lang`. groups holds one list of notes per sung syllable (several notes = a slur)."""
+def sing(unit: Unit, groups: list[list[SungNote]], style: Style | None = None, analysis=None, lang: str | None = None,
+         rebuilt_ending: bool = False) -> SungLine:
+    """Sing a spoken line in `lang`. groups holds one list of notes per sung syllable (several notes = a slur).
+    rebuilt_ending: the take's last syllable comes from the line-ending repair (see _coda_ends)."""
     style = style or Style()
     syllables = assign(unit, groups, lang)
     f0, envelope, aperiodicity = analysis if analysis is not None else world.analyze(unit.audio, unit.sr)
     source_truly_voiced = world.truly_voiced(f0, envelope, aperiodicity, unit.sr)
     _settle_nuclei(syllables, source_truly_voiced)
-    segments, lead_in, layout = _plan(syllables, groups, source_truly_voiced)
+    starts = [_voicing_onset(s, source_truly_voiced) for s in syllables]
+    arrivals = [_vowel_arrival(s, start, envelope, unit.sr) if s.nucleus and _follows_voiced_consonant(unit, s) else None
+                for s, start in zip(syllables, starts)]
+    segments, lead_in, layout = _plan(syllables, groups, source_truly_voiced, _coda_ends(unit, syllables, rebuilt_ending), arrivals)
     total = segments[-1].out_end + PHRASE_FADE_OUT_S
     frames = int(np.ceil(total / FRAME_S))
     source_frames = len(f0)

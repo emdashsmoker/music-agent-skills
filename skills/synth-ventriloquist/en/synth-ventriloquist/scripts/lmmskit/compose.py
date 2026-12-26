@@ -674,13 +674,15 @@ class SongVocal:
         self.song, self.part, self.level_db, self.pan, self.sends, self.effects = song, part, level_db, pan, sends, effects or []
         self.deesser = deesser
 
-    def line(self, at, text: str, melody: str, kind: str | None = None, beats: float = 0.0, phonemes: str | None = None) -> "SongVocal":
+    def line(self, at, text: str, melody: str, kind: str | None = None, beats: float = 0.0, phonemes: str | None = None,
+             say: str | None = None, speed: float | None = None) -> "SongVocal":
         """Add a line whose melody starts at `at` (+ `beats`; negative for a pickup). kind defaults from the section name.
-        phonemes, in the voice's own symbols, are sung instead of reading the text (see references/vocals.md)."""
+        phonemes, in the voice's own symbols, are sung instead of reading the text (see references/vocals.md).
+        say is another spelling for the voice to read while `text` stays the lyric; speed is this line's own reading speed."""
         bar = self.song.bar(at)
         section = next((s.name for s in self.song.sections if s.start_bar <= bar < s.end_bar), "")
         guessed = "chorus" if any(word in section.lower() for word in ("chorus", "hook", "drop")) else "verse"
-        self.part.line(self.song.beat(at) + beats, text, melody, section=section, kind=kind or guessed, phonemes=phonemes)
+        self.part.line(self.song.beat(at) + beats, text, melody, section=section, kind=kind or guessed, phonemes=phonemes, say=say, speed=speed)
         return self
 
     def harmony(self, name: str, steps: int = 2, only_kind: str | None = "chorus", level_db: float = 0.0, pan: float = 0.0,

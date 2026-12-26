@@ -152,12 +152,12 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
     """Findings for one line sung in `lang`. natural_pitch (MIDI) enables the range check; role 'chorus' adds chorus rules.
     line.start_beat and beats_per_bar place the notes in their bars for the stress check."""
     found = []
-    words = _words(line.text)
+    words = _words(line.spoken)                        # the rules judge what the voice reads (Line.say when given)
     groups, lead_beats, _ = lines.note_groups(line.melody, bpm)
     seconds_per_beat = 60.0 / bpm
     label = f"'{line.text}'"
     try:
-        spoken = line_syllables(voice, line.text, lang=lang, phonemes=line.phonemes)
+        spoken = line_syllables(voice, line.spoken, lang=lang, phonemes=line.phonemes)
     except ValueError as error:                        # characters the voice's language cannot read (tts.espeak_phonemes)
         return [finding("error", "unreadable_text", f"{label}: {error}")]
     speech_voice = not voice.startswith("diffsinger:")       # a voicebank folds its own syllables (weak vowels only)
@@ -288,8 +288,10 @@ def compare(voice: str, melody: str, texts: list[str], bpm: float, *, cache: str
     """Sing each candidate wording on the same melody with any engine and score it.
 
     Candidates must have the melody's syllable count; one that does not is returned with an 'error' entry.
+    Next to its score every candidate lists its rough and cramped syllables (part.syllable_marks): a wording that
+    clears the word in question and leaves the other syllables as they were is the better one.
     """
-    from . import engines
+    from . import engines, part
     results = []
     for index, text in enumerate(texts):
         try:
@@ -298,9 +300,11 @@ def compare(voice: str, melody: str, texts: list[str], bpm: float, *, cache: str
             results.append({"text": text, "error": str(error)})
             continue
         scored = asr.score_line(sung.audio, OUTPUT_SR, text, asr_model, language=lang)
+        marks = part.syllable_marks(sung.audio, OUTPUT_SR, part.syllable_rows(sung.layout, 0.0), lines.melody_in_seconds(melody, bpm, sung.lead_in))
         entry = {"text": text, "score": scored["score"], "heard": scored["heard"], "scores": scored["scores"],
                  "ending_repaired": bool((report.get("ending") or {}).get("repaired")),
-                 "last_note_periodicity": round(last_note_periodicity(sung), 2)}
+                 "last_note_periodicity": round(last_note_periodicity(sung), 2),
+                 "rough": [f"{r['syllable']} ({r['problem']})" for r in marks["rough"]], "cramped": [c["syllable"] for c in marks["cramped"]]}
         if out_dir:
             entry["wav"] = lines.write_wav(f"{out_dir}/candidate_{index + 1}.wav", sung.audio)
         results.append(entry)
