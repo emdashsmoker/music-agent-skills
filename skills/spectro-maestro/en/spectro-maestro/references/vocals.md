@@ -100,6 +100,10 @@ vox:
     + Pick a word order that keeps weak function words (to, the, a) off beats and long notes
     + Recast a sentence that opens with function words or stacks them in a row so that a content word leads
     + A speech voice reads to with a weak vowel, so it sinks on a beat or a long note (see 'Reduced vowels and weak function words' below)
+- Words that carry
+    + While writing, avoid words that are easily rushed or covered by the backing as far as possible, wherever they stand in the line, and choose content words with a long vowel first
+    + Check first : short vowels, weak function words, crowded consonants, runs of fast syllables and the like (details in the items below)
+    + When the meaning or the rhyme keeps such a word, give it enough note length and a clear word boundary
 - The role of a word
     + Read the line without the word: if its meaning, its owner, its object, its negation, its attitude or the like changes, the word is a key word whatever its part of speech (the mine of "This road is mine", the not of "Do not go" and the like)
     + Start a key word on a beat and let its vowel sound about as long as those of the other key words in the line
@@ -147,9 +151,9 @@ vox:
     + Words ending in a plosive or fricative have their tail cut off on a long note (`lyrics.long_note_ending`)
 - Last word of a line
     + End the line on a content word with a long vowel (home, day, go and the like)
-    + Place words with a short ɪ and a nasal (in, him, skin, ring and the like) inside the line with care (`lyrics.thin_line_end`)
+    + At the end of chorus and title lines, prefer a word with a long vowel to a word with a weak -ing (morning, turning and the like)
+    + Place words with a short ɪ and a nasal (in, him, skin, ring and the like) inside the line with care, by the rule in 'Words that carry' (`lyrics.thin_line_end`)
     + The short vowel and the quiet nasal keep the word low even on a longer note
-    + Inside the line the word is also easily rushed or covered by the backing, so apply 'Note length' and 'Word boundaries' as well
     + When the in of a phrasal verb is left at the end of a line, or the vocal alone shows the word lower than its neighbours, change the word order or the word ("invited wolves in" becomes "invited wolves home")
     + When the meaning or the rhyme keeps the word, judge it by ear
 - Stress
@@ -218,7 +222,7 @@ vox:
 - Held ee vowels (speech voices only)
     + A speech voice stretched onto a note sings a held ee (he, she, we, see, me, be, free) thin, because the spoken vowel has little body and the stretch keeps it so
     + The word sits under its neighbours, and what is left rings metallic: quiet and sharp at once (in seven songs with Kokoro voices, the body band of an ee syllable sat 9 dB under its line)
-    + Keep ee words on short notes and put open vowels (ah, oh, oo, ay) on held notes (`lyrics.held_ee`), or fill the vowel with `style: {vowel_body: 1}`
+    + Keep ee words on short notes and put open vowels (ah, oh, ay) on held notes (`lyrics.held_ee`), or fill the vowel with `style: {vowel_body: 1}`
     + `vowel_body: 1` on 24 lines raised the median ee body from 8.8 to 6.4 dB under the line and left the match scores unchanged
     + A singing voicebank shapes the vowel itself, so this rule and `lyrics.held_ee` do not apply to it
 - Reduced vowels and weak function words (any voice)
@@ -263,7 +267,7 @@ vox:
     + Whether a line is weak is established with `vocal-check`
 - The same lyric gives different results in different voices
     + A line that is weak in one voice may be fine in another, so check again after changing the voice
-- Remedies are conditional
+- Remedies for finished lines are conditional (while writing new lyrics, follow 'Words that carry')
     + Apply them only to lines confirmed as weak
     + Applied in advance to sound lines, they only make the lyrics awkward
 - A yardstick for fast tempos

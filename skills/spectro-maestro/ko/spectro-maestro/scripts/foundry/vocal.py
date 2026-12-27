@@ -716,7 +716,7 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                 if bank is None and lengths[index] >= 2 * spb and len(syllable.nucleus) == 1 and plist[syllable.nucleus[0]].symbol.replace("ː", "") in EE_SYMBOLS:
                     issue("info", "lyrics.held_ee", where,
                           f"/{phonetics.syllable_text(plist, syllable)}/ holds {lengths[index] / spb:g} beats on an ee vowel, which the speech voices "
-                          f"sing thin and sharp; a word with ah, oh, oo or ay holds fuller, or fill it with style vowel_body: 1")
+                          f"sing thin and sharp; a word with ah, oh or ay holds fuller, or fill it with style vowel_body: 1")
             pitches = [n[2] for n in line["notes"]]
             low, high = min(low, min(pitches)), max(high, max(pitches))
         if openings:
