@@ -137,7 +137,8 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - For a vocal song choose the engine and the voice in this step
     + Pass the list from `studio voices` and its usage terms on to the user
     + Singing voicebanks are used only when the user provides them; do not search for or download one on the user's behalf
-    + Show the full lyrics and get the user's confirmation before any line is sung (new lyrics together with the plan summary)
+    + Sing the lyric lines after showing the full lyrics and getting the user's approval (new lyrics together with the plan summary)
+    + For testing words before approval and for the alternatives that go with the request, follow 'Lyric approval' in `references/vocals.md`
 
 ## Step 2 Skeleton
 - Create a starter with `studio new <genre> -o song.yaml --title ... --bpm ... --key ...`
@@ -174,10 +175,11 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - Order
     + Check the strengths and weaknesses of the chosen engine and voice, and choose words and sentence structure to suit them
     + Fix the rhythm of the melody, write the lyrics, check syllable counts and stress with `lint`
-    + `studio vocal-check song.yaml` : sing the vocal alone before mixing and check the recognition match per line, rough syllables (`ROUGH`) and pitch error
-    + For weak lines and lines marked `ROUGH`, look at the picture and the solo clip
-    + For key words (the title phrase, the chorus hook and the like), risky words (a recognition mismatch, `ROUGH`, a lyric warning, a stress that is too strong or too weak and the like) and any other word that seems wrong, check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
+    + `studio vocal-check song.yaml` : sing the vocal alone before mixing and check the recognition match per line, suspect syllables (`ROUGH`, `CROWDED`) and pitch error
+    + For weak lines and marked lines, look at the picture and the solo clip
+    + For key words (the title phrase, the chorus hook and the like), risky words (a recognition mismatch, `ROUGH`, `CROWDED`, a lyric warning, a stress that is too strong or too weak and the like) and any other word that seems wrong, check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
     + `studio vocal-try song.yaml --line N --text "candidate"` : compare candidates with the same number of syllables
+    + When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the solo vocal and the list of suspected words before mixing and ask for their listening comments
 - The match score is a detector that picks lines to listen to
     + Whether a line passes is decided by a person listening
     + Lyrics the user wrote or approved are not changed because of a warning alone: present the original and the candidate clips and let the user choose
@@ -216,6 +218,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - Order of adjustment
     + Arrangement (remove a part, move a register), track `gain_db`, section `vel`, sends and filters, insert EQ, master EQ
 - If a finding is an intended effect, leave it and record the reason in the report
+- Handle listening comments on the vocal in the order given under 'Acting on listening comments' in `references/vocals.md`
 - A cache means only changed tracks are recomputed
 
 ## Step 7 Export and report
@@ -226,7 +229,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The planning summary and what changed along the way
     + Final numbers (loudness, true peak, the main balance figures) and remaining findings
     + What was seen in the pictures
-    + For a vocal song, a summary of match scores per line, weak lines and what was done about them, lines left for listening because a function-word warning remains, and words with a suspected fault in a close-up
+    + For a vocal song, a summary of match scores per line, weak lines and what was done about them, the decision on every marked syllable (changed, kept, left to the user) with its reason, and the listening list (key words first, then lines that keep a function-word warning and words with a suspected fault in a close-up)
     + What was not checked and known limits
     + If a voice, sample or plug-in with usage terms was used, the terms such as required credit
 - Take the user's listening comments and go back to step 6

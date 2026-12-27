@@ -378,10 +378,12 @@ class Compiler:
             here = f"{where}.lyrics[{index}]"
             if not isinstance(entry, dict) or "text" not in entry or "notes" not in entry:
                 raise SpecError(f"{here}: each lyric line needs 'text' and 'notes'")
-            _check_keys(entry, {"bar", "beat", "text", "notes", "phonemes"}, here)
+            _check_keys(entry, {"bar", "beat", "text", "notes", "phonemes", "say", "speed"}, here)
             events, _ = parse_line(str(entry["notes"]), self.key, octave, self.bar_beats, here)
             if not events:
                 raise SpecError(f"{here}: no notes")
+            if "speed" in entry and not (isinstance(entry["speed"], (int, float)) and entry["speed"] > 0):
+                raise SpecError(f"{here}: speed is a number above 0 (1 is the voice's own pace)")
             offset = (float(entry.get("bar", 1)) - 1) * self.bar_beats + float(entry.get("beat", 1)) - 1
             if offset + events[-1]["start"] + events[-1]["dur"] > section["bars"] * self.bar_beats + self.bar_beats + 1e-6:
                 raise SpecError(f"{here}: line runs past the end of section {section['name']!r}")
@@ -393,6 +395,9 @@ class Compiler:
                 "notes": [[round(e["start"] - events[0]["start"], 5), round(e["dur"], 5), e["pitches"][0] + shift,
                            1 if e["tie"] else 0] for e in events],
                 **({"phonemes": entry["phonemes"]} if "phonemes" in entry else {}),
+                # What the voice reads instead of the text, and how fast. Kept only where given, so other lines stay cached.
+                **({"say": unicodedata.normalize("NFC", str(entry["say"]))} if entry.get("say") else {}),
+                **({"speed": float(entry["speed"])} if "speed" in entry else {}),
             })
         return lines
 

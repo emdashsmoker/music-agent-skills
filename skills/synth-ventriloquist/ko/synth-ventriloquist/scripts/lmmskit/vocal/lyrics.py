@@ -153,11 +153,13 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
     line.start_beat and beats_per_bar place the notes in their bars for the stress check."""
     found = []
     words = _words(line.text)
+    if line.say and len(_words(line.say)) != len(words):      # the voice reads other words: name the syllables by those
+        words = _words(line.say)
     groups, lead_beats, _ = lines.note_groups(line.melody, bpm)
     seconds_per_beat = 60.0 / bpm
     label = f"'{line.text}'"
     try:
-        spoken = line_syllables(voice, line.text, lang=lang, phonemes=line.phonemes)
+        spoken = line_syllables(voice, line.spoken, lang=lang, phonemes=line.phonemes)
     except ValueError as error:                        # characters the voice's language cannot read (tts.espeak_phonemes)
         return [finding("error", "unreadable_text", f"{label}: {error}")]
     speech_voice = not voice.startswith("diffsinger:")       # a voicebank folds its own syllables (weak vowels only)
@@ -212,7 +214,7 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
         where = "a strong beat" if weights[index] >= STRONG_BEAT_WEIGHT else f"{durations[index]:.2f} s"
         reduced = nucleus in REDUCED_VOWELS and not syllable.diphthong and not syllable.nucleus[0].stressed
         if reduced and not (weak[index] and beats[index] >= LONG_NOTE_BEATS):
-            strong_form = ", or spell the strong form for the voice (too, thee, ay)" if language_key(lang) == "en" else ""   # English spellings
+            strong_form = ", or give the voice the strong form in say (too, thee, ay)" if language_key(lang) == "en" else ""   # English spellings
             found.append(finding("warn", "reduced_vowel_on_beat", f"{label}: '{syllable.text}' puts a reduced vowel (the a of about, the e of the) on {where}; the speech voices have almost no vowel there, so it sings as breath or a gap. Give it a short off-beat note and let a content word take the beat{strong_form}"))
         if nucleus in SHORT_LAX_VOWELS and syllable.coda and syllable.coda[-1].symbol[0] in BRIGHT_CONSONANTS:
             found.append(finding("warn", "short_vowel_on_beat", f"{label}: '{syllable.text}' (it, its, sit) sits on {where}; its vowel lasts a few tens of milliseconds, so the note becomes the burst of its consonant. Give it a short off-beat note or a word with a long vowel"))
@@ -287,9 +289,11 @@ def compare(voice: str, melody: str, texts: list[str], bpm: float, *, cache: str
             out_dir: str | None = None, asr_model: str | None = None, method: str = "auto", lang: str = "en", **options) -> list[dict]:
     """Sing each candidate wording on the same melody with any engine and score it.
 
-    Candidates must have the melody's syllable count; one that does not is returned with an 'error' entry.
+    Next to the score every candidate lists its 'rough' and 'crowded' syllables: a better score that comes with a newly
+    marked syllable has only moved the fault. Candidates must have the melody's syllable count; one that does not is
+    returned with an 'error' entry.
     """
-    from . import engines
+    from . import engines, part
     results = []
     for index, text in enumerate(texts):
         try:
@@ -298,7 +302,9 @@ def compare(voice: str, melody: str, texts: list[str], bpm: float, *, cache: str
             results.append({"text": text, "error": str(error)})
             continue
         scored = asr.score_line(sung.audio, OUTPUT_SR, text, asr_model, language=lang)
+        judged = part.judge_line(sung)
         entry = {"text": text, "score": scored["score"], "heard": scored["heard"], "scores": scored["scores"],
+                 "rough": [f"{item['syllable']} ({item['problem']})" for item in judged["rough"]], "crowded": judged["crowded"],
                  "ending_repaired": bool((report.get("ending") or {}).get("repaired")),
                  "last_note_periodicity": round(last_note_periodicity(sung), 2)}
         if out_dir:

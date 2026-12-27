@@ -137,8 +137,10 @@ vox:
     + `bar`, `beat` : where the line starts inside the section
     + `text` : the lyric
     + `notes` : melody notation, one note per syllable
-    + `phonemes` : give the engine's phonetic symbols directly (optional; a voicebank ignores an entry that is not in its own symbols and sings the words)
-- When the number of syllables and the number of notes differ, `lint` reports it with the syllable count of each word
+    + `say` : what the voice reads in place of `text` (optional; the screen, the scoring, the reports and the MIDI lyrics use `text`)
+    + `phonemes` : give the engine's phonetic symbols directly (optional; takes precedence over `say`; a voicebank ignores an entry that is not in its own symbols and sings the words)
+    + `speed` : the reading speed of this line (optional; left out, the track's setting applies; speech voices only)
+- When the number of syllables and the number of notes differ, `lint` reports it with the syllable count of each word (of `say` when the line has one)
 - To sing one syllable on several notes, join the notes with `~`
 - Vocal settings and lyric writing rules are in `vocals.md`
 

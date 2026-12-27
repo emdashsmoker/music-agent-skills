@@ -392,7 +392,7 @@ def line_words(bank: Voicebank, line: dict, lang: str) -> list:
         print(f"[vocal] {line['text']!r}: its phonemes entry is not written in this voicebank's symbols (another engine's?), "
               "so the line is sung from its words", flush=True)
     # Punctuation outside ASCII (、。，！？「」) separates words like its ASCII forms; the typographic apostrophe stays in a word.
-    text = "".join(" " if c != "’" and not c.isascii() and unicodedata.category(c).startswith("P") else c for c in line["text"])
+    text = "".join(" " if c != "’" and not c.isascii() and unicodedata.category(c).startswith("P") else c for c in line.get("say") or line["text"])
     return [p for p in (word_phonemes(bank, word, lang) for word in re.split(r"[\s\-]+", text)) if p]
 
 
