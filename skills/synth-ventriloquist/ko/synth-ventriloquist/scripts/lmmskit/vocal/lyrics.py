@@ -272,7 +272,7 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
             found.append(finding("warn", "cluster_on_short_note", f"{label}: '{syllable.text}' packs a consonant cluster into {beats[index]:g} beat"))
         ends_in_stop = bool(syllable.coda) and syllable.coda[-1].symbol[0] in PLOSIVES | AFFRICATES
         if beats[index] >= LONG_NOTE_BEATS and ends_in_stop:
-            found.append(finding("warn", "stop_on_long_note", f"{label}: '{syllable.text}' ends in a stop but holds {beats[index]:g} beats; an open vowel (day, go, you) sustains better"))
+            found.append(finding("warn", "stop_on_long_note", f"{label}: '{syllable.text}' ends in a stop but holds {beats[index]:g} beats; an open vowel (day, go, sky) sustains better"))
         if beats[index] >= LONG_NOTE_BEATS and weak[index] and index + 1 != len(syllables) and words[index + 1] != words[index]:
             found.append(finding("warn", "weak_word_on_long_note", f"{label}: weak word '{names[index]}' holds {beats[index]:g} beats. If leaving it out would "
                                  "change what the line says, keep the note and give the word its strong form (stress it in phonemes); if not, move the note "
@@ -307,7 +307,7 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
     found += _bright_findings(label, syllables)
     for index, syllable in enumerate(syllables):           # a voicebank shapes its vowels; the thin held ee is a speech-voice fault
         if speech_voice and beats[index] >= LONG_NOTE_BEATS and syllable.nucleus and not syllable.diphthong and syllable.nucleus[0].symbol.replace(LENGTH_MARK, "") in EE_SYMBOLS:
-            found.append(finding("info", "held_ee", f"{label}: '{syllable.text}' holds {beats[index]:g} beats on an ee vowel, which the speech voices sing thin and sharp; a word with ah, oh, oo or ay holds fuller, or fill it with Style(vowel_body=1)"))
+            found.append(finding("info", "held_ee", f"{label}: '{syllable.text}' holds {beats[index]:g} beats on an ee vowel, which the speech voices sing thin and sharp; a word with ah, oh or ay holds fuller, or fill it with Style(vowel_body=1)"))
     final = syllables[-1]
     held, tail = (round(beats[-2], 6), round(beats[-1], 6)) if len(syllables) >= 2 else (0.0, 0.0)   # rounded: seconds back to beats carry float error
     if held >= LONG_NOTE_BEATS and tail <= CLIP_RATIO * held:
