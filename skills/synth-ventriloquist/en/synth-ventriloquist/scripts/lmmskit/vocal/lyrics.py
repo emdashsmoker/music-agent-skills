@@ -204,6 +204,8 @@ def _is_thin_ending(syllable: Syllable) -> bool:
 
     Among six kinds of stressed last word on the same notes it came out lowest on am_michael (3.0 dB under its line in
     300-1300 Hz; the other kinds 1.6 dB under to 5.4 dB over) and level with the others on af_heart, so the finding is info.
+    Inside a line, on eighth notes, such words were 8 to 11 dB under it on am_michael (other words 6 dB under to level), so
+    moving the word is no cure by itself.
     """
     if len(syllable.nucleus) != 1 or len(syllable.coda) != 1:
         return False
@@ -316,8 +318,9 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
     carries_word = any(p.accented for p in final.nucleus) or sum(s.word == final.word for s in syllables) == 1
     if carries_word and _is_thin_ending(final):
         found.append(finding("info", "thin_line_end", f"{label}: the line ends on '{final.text}', a short ɪ closed by a nasal (in, him, skin); some voices sing it "
-                             "under the rest of the line, where a mix covers it easily. Where the meaning and the rhyme allow, move it inside the line "
-                             "and end on a word with a longer vowel (home, day, go); otherwise judge the last word by ear"))
+                             "under the rest of the line, where a mix covers it easily. Where the meaning and the rhyme allow, end on a word with a "
+                             "longer vowel (home, day, go) and place this one with care inside the line, where it also needs enough time and a clear word "
+                             "boundary; otherwise judge it by ear"))
     elif beats[-1] >= LONG_NOTE_BEATS and final.coda and final.coda[-1].symbol[0] in NASALS:
         found.append(finding("info", "nasal_line_end", f"{label}: the last long note closes on a nasal (second-best to an open vowel)"))
     if role == "chorus" and len(syllables) > CHORUS_MAX_SYLLABLES:
