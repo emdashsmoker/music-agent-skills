@@ -199,6 +199,17 @@ def _bright_findings(label: str, syllables: list) -> list[dict]:
     return [finding("warn", "bright_consonants", f"{label}: {where} on t, k, p, s, z or sh; the speech voices spit, hiss and peak there. Carry the line on voiced consonants (m, n, l, d, b, g, w, r) and keep those sounds to about one per word")]
 
 
+def _is_thin_ending(syllable: Syllable) -> bool:
+    """Whether a syllable is a short lax vowel closed by one nasal, the ending that leaves a voice least to hold.
+
+    Among six kinds of stressed last word on the same notes it came out lowest on am_michael (3.0 dB under its line in
+    300-1300 Hz; the other kinds 1.6 dB under to 5.4 dB over) and level with the others on af_heart, so the finding is info.
+    """
+    if len(syllable.nucleus) != 1 or len(syllable.coda) != 1:
+        return False
+    return syllable.nucleus[0].symbol in SHORT_LAX_VOWELS and syllable.coda[0].symbol[0] in NASALS
+
+
 def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | None = None, role: str = "verse",
               beats_per_bar: float = BEATS_PER_BAR, lang: str = "en") -> list[dict]:
     """Findings for one line sung in `lang`. natural_pitch (MIDI) enables the range check; role 'chorus' adds chorus rules.
@@ -301,7 +312,13 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
         found.append(finding("warn", "clipped_line_end", f"{label}: '{syllables[-2].text}' holds {held:g} beats, then the line ends on "
                              f"'{final.text}' in {tail:g} beats; the last word is over before it is heard. Hold the last word itself, "
                              "or give it a beat or more and end on a rest"))
-    if beats[-1] >= LONG_NOTE_BEATS and final.coda and final.coda[-1].symbol[0] in NASALS:
+    # An unstressed ending such as the ing of morning leans on the stressed syllable before it and is left alone.
+    carries_word = any(p.accented for p in final.nucleus) or sum(s.word == final.word for s in syllables) == 1
+    if carries_word and _is_thin_ending(final):
+        found.append(finding("info", "thin_line_end", f"{label}: the line ends on '{final.text}', a short ɪ closed by a nasal (in, him, skin); some voices sing it "
+                             "under the rest of the line, where a mix covers it easily. Where the meaning and the rhyme allow, move it inside the line "
+                             "and end on a word with a longer vowel (home, day, go); otherwise judge the last word by ear"))
+    elif beats[-1] >= LONG_NOTE_BEATS and final.coda and final.coda[-1].symbol[0] in NASALS:
         found.append(finding("info", "nasal_line_end", f"{label}: the last long note closes on a nasal (second-best to an open vowel)"))
     if role == "chorus" and len(syllables) > CHORUS_MAX_SYLLABLES:
         found.append(finding("info", "chorus_density", f"{label}: {len(syllables)} syllables; chorus lines usually carry 5-{CHORUS_MAX_SYLLABLES} with a held last note"))
