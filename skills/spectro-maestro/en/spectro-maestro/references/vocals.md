@@ -300,7 +300,7 @@ vox:
 - Step 3 : check key words and suspicious words in close-ups
     + Key words : pick the title phrase, the hook and the first line of the chorus, repeated lines, the last line of the song, the long note at the climax and the words whose loss changes the meaning of the line (imperative verbs, negations, quantities, possessives and the like), whatever their match score or marks
     + Check repeated lines first (one fault there is heard at every repeat)
-    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH`, `CROWDED` and `HISS` marks, lyric warnings and function-word notes from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
+    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH`, `CROWDED` and `HISS` marks, lyric warnings and function-word notes from `lint`, the types under 'Patterns that weaken intelligibility', weak words kept in the lyrics (a short ɪ with a nasal anywhere in the line, oo or a weak -ing at the end of a line and the like) and similar signs
     + Words to check for stress : pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (ee vowels and the like), function words louder than the stressed syllable and similar cases
     + To find a stress fault, compare the level of the syllables within a line and start from the largest differences (the `quiet` of `ROUGH` marks only syllables that are barely audible)
     + Measure the syllables over `vowel_spans` in `build/vocal_<track>.json` (seconds from the start of the line), and over the notes for a voicebank line, which has no such entry
