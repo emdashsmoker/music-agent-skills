@@ -124,7 +124,7 @@ vox:
 
 | Rules | For | What they cover |
 |---|---|---|
-| Singing craft | Any voice, a human singer included | Stress on the strong beats, note lengths that follow the spoken stress, 110 ms or more per syllable, open vowels or nasals on held notes, reduced vowels and weak function words off the beats |
+| Singing craft | Any voice, a human singer included | Stress on the strong beats, note lengths that follow the spoken stress, 110 ms or more per syllable, open vowels or nasals (except after a short ɪ) on held notes, reduced vowels and weak function words off the beats |
 | Model-voice habits | Speech voices and singing voicebanks alike | Consonants blur under about 200 ms, consonant clusters need room, bright consonants spit and peak |
 | Speech-voice repairs | Speech voices only | The thin held ee and `vowel_body`, `consonant_ceiling` for stinging consonants, the line-ending repair, the strong forms |
 
@@ -143,8 +143,14 @@ vox:
     + The engine's syllable count is the reference, so follow the per-word counts shown by `lint`
     + To sing one syllable on several notes, join the notes with `~` (example : `E4:1~D4:1` sings one syllable bending from E4 to D4)
 - Last syllable on a long note
-    + On notes held for two beats or more, place words that end in an open vowel or a nasal (day, go, flame, burn)
+    + On notes held for two beats or more, place words that end in an open vowel, or in a nasal after a long vowel (day, go, flame, burn)
     + Words ending in a plosive or fricative have their tail cut off on a long note (`lyrics.long_note_ending`)
+- Last word of a line
+    + End the line on a content word whose vowel can be held (home, day, go and the like)
+    + Place words with a nasal after a short ɪ (in, him, skin, ring and the like) inside the line (`lyrics.thin_line_end`)
+    + Such a word has a short vowel to hold and ends on a nasal, which sounds through the nose alone, so it tends to come out quieter than the other words of the line, whatever the length of its note
+    + When the in of a phrasal verb is left at the end of a line, change the word order or the word ("The golden men invited wolves in" becomes "The golden men invited wolves home")
+    + Voices differ, so when the meaning or the rhyme keeps such a line, judge its last word by ear
 - Stress
     + Put the stressed syllable of a multi-syllable word on the stronger beat (`lyrics.stress`)
     + Order of beat strength : first beat, third beat, second and fourth beat, the off-beat eighth, sixteenth positions
@@ -244,7 +250,8 @@ vox:
 | A run of fast syllables | A whole verse in eighth notes at 156 bpm | Rewrite the rhythm as one syllable per beat |
 | Weak function words in a row, or opening the line (`lyrics.weak_words_in_a_row`, `lyrics.weak_opening`) | come what may | Replace with a phrase that includes a content word (anyway) |
 | A weak syllable at the head of a line | someone is singing | Put a word that starts with a strong consonant first (voices are singing) |
-| A plosive after a long note | hold the light | Replace with a word ending in an open vowel or a nasal |
+| A plosive after a long note | hold the light | Replace with a word ending in an open vowel, or in a nasal after a long vowel |
+| A line that ends on a short ɪ and a nasal (`lyrics.thin_line_end`) | invited wolves in | End the line on a content word with a longer vowel (invited wolves home) |
 | Several t, s, z sounds in one line (spit, peaks, a metallic edge) | tests at last | Spread them out or use words with voiced consonants (m, n, l, d) |
 | A held ee word on a speech voice (thin, rings metallic) | we will see | Move it to a short note or use a word with an open vowel |
 | A word with an unstable syllable count | fire, hour | Change the note layout or use another word |
@@ -360,7 +367,7 @@ vox:
     + A trembling or crackling line end and an over-strong syllable do not show in the match score or in `ROUGH`
     + A blurred short function word is also hard to catch with the match score or `ROUGH` (see 'Known limits' below)
     + Suspect them when the harmonic stripes at a line end blur into a smear in the picture, or when the level goes up and down
-    + The final verdict is by ear, so ask the user to listen to the line ends and to lines that keep a `lyrics.weak_words_in_a_row` or `lyrics.clipped_line_end` entry (the listening list in the report)
+    + The final verdict is by ear, so ask the user to listen to the line ends and to lines that keep a `lyrics.weak_words_in_a_row`, `lyrics.clipped_line_end` or `lyrics.thin_line_end` entry (the listening list in the report)
     + After any change to the way vocals are processed, check line ends and long notes again as well as the places that were fixed
 - Cautions in reading recognition results
     + If the last note of the previous line leaks into the clip, the first word may come out different
