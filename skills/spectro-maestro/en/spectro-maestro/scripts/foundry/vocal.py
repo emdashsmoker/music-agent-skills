@@ -8,8 +8,10 @@ Engines
   diffsinger      a singing voicebank supplied by the user (diffsinger.py)
 
 The speech path adds three things on top of the conversion itself:
-  - per-song timing calibration: the engines report phone times late, each line is measured against
-    its own audio and lines without clear landmarks borrow the median of the others
+  - per-song timing calibration: the engines report phone times late; every line of the song is measured against its
+    own audio and all takes share the median, also a layer, a check of some sections or a trial that sings only a few
+    lines. A line that this leaves with noise in place of an m, n, l, r, w or j is aligned once more by its own measurement,
+    which is kept when the noise is gone and has not just moved into the vowel behind it
   - sung endings: a speech voice lets the last word die away; such a line is spoken once more with a
     carrier word after it and the fully voiced last syllable is spliced in
   - layers: doubles and diatonic harmonies re-sung from the same lines"""
@@ -28,7 +30,7 @@ from scipy import signal
 from . import mixprofile, phonetics, settings, singing, speech, theory
 from .dsp import SR
 
-VOCAL_VERSION = 26
+VOCAL_VERSION = 27
 DEFAULT_ENGINE = {"engine": "kokoro", "voice": "af_heart"}
 SPOKEN_SYLLABLE_S = 0.21        # typical syllable length of the speech engines at speed 1
 SPEED_RANGE = (0.7, 1.15)
@@ -231,14 +233,30 @@ def with_sung_ending(backend, cache, source: LineSource, text: str, speed: float
 
 # ---------------------------------------------------------------- one line, one take
 
-def line_source(backend, cache, line: dict, config: dict, speed: float, fallback_lag, wanted: int | None = None) -> tuple:
+def _hissing(source: LineSource, groups: list) -> list:
+    """The syllables with noise on a sonorant (singing.hissing_syllables); none for a line whose notes do not fit it,
+    which sing_line reports."""
+    if len(source.syllables) != len(groups):
+        return []
+    return singing.hissing_syllables(source.unit.phones, source.syllables, groups, source.analysis)
+
+
+def line_source(backend, cache, line: dict, config: dict, speed: float, fallback_lag, groups: list) -> tuple:
     """Spoken source of a lyric line, with its ending repaired when needed. Returns (source, diagnostics).
-    `wanted` is the number of sung syllables (the line's note groups)."""
+    `groups` are the line's note groups, one per sung syllable."""
     phones = _phonemes(backend, line)
-    source = _aligned(backend, cache, phones, speed, fallback_lag, wanted)
+    source = _aligned(backend, cache, phones, speed, fallback_lag, len(groups))
+    realigned, hissing = {}, _hissing(source, groups)
+    if hissing and fallback_lag is not None:             # the song's lag laid an m, n, l ... on noise: try the line's own
+        own = _aligned(backend, cache, phones, speed, None, len(groups))
+
+        def noise(aligned: LineSource) -> int:
+            return len(_hissing(aligned, groups)) + singing.noisy_joins(aligned.unit.phones, aligned.syllables, aligned.analysis)
+        better = noise(own) < noise(source)
+        source, realigned = own if better else source, {"realigned": better}
     state = ending_state(source)
     info = {"text": line["text"], **({"say": line["say"]} if line.get("say") else {}), "phones": phones, "speed": round(speed, 3), **source.unit.info,
-            "ending": {**state, "fixed": False}}
+            **realigned, "ending": {**state, "fixed": False}}
     if config.get("ending_fix", True) and state["dies"] and "phonemes" not in line:
         fixed = with_sung_ending(backend, cache, source, spoken_text(line), speed, fallback_lag)
         if fixed is not None:
@@ -249,6 +267,7 @@ def line_source(backend, cache, line: dict, config: dict, speed: float, fallback
     voiced = source.analysis["f0"][source.analysis["f0"] > 0]
     info["source_median_midi"] = round(float(69 + 12 * np.log2(np.median(voiced) / 440.0)), 1) if len(voiced) else None
     info["syllables"] = [phonetics.syllable_text(source.unit.phones, s) for s in source.syllables]
+    info["hiss_syllables"] = _hissing(source, groups)
     return source, info
 
 
@@ -275,7 +294,8 @@ def _voiced_rms_db(audio: np.ndarray) -> float:
 
 
 def render_speech_lines(project: dict, track: dict, lines: list, n: int, build_dir: str, variant: dict | None = None) -> tuple:
-    """All lines of a speech-engine vocal track as one mono stem. Returns (audio, per-line diagnostics)."""
+    """Some or all lines of a speech-engine vocal track as one mono stem. Returns (audio, per-line diagnostics).
+    The engine's lag is measured over the track's `calibration_lines` when it has them, else over `lines`."""
     config = _config(track)
     variant = variant or {}
     backend = speech.backend_for(config["engine"], config["voice"], config.get("lang"))
@@ -286,21 +306,21 @@ def render_speech_lines(project: dict, track: dict, lines: list, n: int, build_d
     for line in lines:
         notes = _line_seconds(line, spb)
         jobs.append((_phonemes(backend, line), _speed_for(notes, config, line), notes))
-    calibration = [(phones, speed) for phones, speed, _ in jobs]
-    for line in track.get("calibration_lines") or []:    # a trial of one line still uses the whole song's measurement
-        calibration.append((_phonemes(backend, line), _speed_for(_line_seconds(line, spb), config, line)))
+    whole_song = track.get("calibration_lines")          # a layer, some sections or a trial of one line use the whole song's measurement
+    calibration = [(_phonemes(backend, line), _speed_for(_line_seconds(line, spb), config, line)) for line in whole_song] \
+        if whole_song else [(phones, speed) for phones, speed, _ in jobs]
     fallback = song_lag(backend, cache, calibration)
     out = np.zeros(n, dtype=np.float32)
     takes, report = [], []
     for index, (line, (phones, speed, notes)) in enumerate(zip(lines, jobs)):
-        source, info = line_source(backend, cache, line, config, speed, fallback, len(singing.note_groups(notes)))
+        source, info = line_source(backend, cache, line, config, speed, fallback, singing.note_groups(notes))
         seed = int(hashlib.sha1(f"{project['meta']['seed']}|{track['name']}|{index}|{variant.get('seed', 0)}".encode()).hexdigest()[:8], 16)
         shifted = [(s, d, m + variant.get("transpose", {}).get((index, k), 0) + variant.get("detune_semitones", 0.0), t)
                    for k, (s, d, m, t) in enumerate(notes)]
         audio, pre_roll, sung = sing_line(source, shifted, style, seed)
-        spans = []                                       # where each syllable's vowel sounds, seconds from the line start
-        for syllable in source.syllables:
-            own = [seg for seg in sung["segments"] if seg[4] in syllable.nucleus]
+        spans = []                                       # where each syllable's vowel sounds from its beat on, seconds from the line start
+        for syllable, group in zip(source.syllables, singing.note_groups(notes)):
+            own = [seg for seg in sung["segments"] if seg[4] in syllable.nucleus and seg[1] > group[0] + 1e-6]
             spans.append([round(min(seg[0] for seg in own), 3), round(max(seg[1] for seg in own), 3)] if own else None)
         info.update({"forced_voiced_frames": sung["forced_voiced_frames"], "spliced_consonants": sung["spliced_consonants"],
                      "vowel_spans": spans, "crowded_syllables": sung["crowded_syllables"],
@@ -361,11 +381,12 @@ def render_vocal_track(project: dict, track: dict, n: int, build_dir: str, profi
     if not lines:
         return []
     engine = config["engine"]
+    track = {**track, "calibration_lines": track.get("calibration_lines") or lines}    # one lag for the lead and its layers
     cache_dir = _cache_dir(build_dir)
     os.makedirs(cache_dir, exist_ok=True)
 
     def render(name: str, chosen: list, variant: dict) -> np.ndarray:
-        parts = [VOCAL_VERSION, config, chosen, variant.get("style"), variant.get("seed"),
+        parts = [VOCAL_VERSION, config, chosen, track["calibration_lines"], variant.get("style"), variant.get("seed"),
                  sorted((str(k), v) for k, v in variant.get("transpose", {}).items()),
                  variant.get("delay_ms"), variant.get("detune_semitones"), project["meta"]["bpm"], project["meta"]["seed"]]
         model = speech.model_tag(engine)                 # another Kokoro revision sings another stem
@@ -467,6 +488,34 @@ def _bank_ipa(bank, line: dict, lang: str) -> str:
     return " ".join("".join(to_ipa.get(s.split("/")[-1].lower().rstrip("012"), s.split("/")[-1].lower()) for s in word) for word in words)
 
 
+def _text_words(text: str, bank: bool) -> list:
+    """The words of a lyric as the engine is given them: a voicebank looks up the parts of a hyphenated word one by one."""
+    return [word for word in re.split(r"[\s\-—–…]+" if bank else r"[\s—–…]+", text) if re.search(r"\w", word)]
+
+
+def sung_words(backend, line: dict, syllables: list, language: str | None) -> list | None:
+    """(place in the line, word) of the lyric word each syllable belongs to, the word in lower case without punctuation.
+    None when words and syllables cannot be laid side by side.
+
+    An engine's own word count is off the text's wherever a comma stands or two words are read as one (on the, in the,
+    I am), so each word is pronounced alone and its syllables are counted; when they add up to the line's, the words are
+    handed out in that order. Otherwise, and for a voicebank (`backend` None), whose dictionary works word by word, the
+    n-th word sung is the n-th of the text if there are as many. A respelling in `say` counts for the lyric word it
+    stands for."""
+    read = _text_words(spoken_text(line), backend is None)
+    lyric = _text_words(line["text"], backend is None)
+    names = [(place, re.sub(r"^\W+|\W+$", "", word.lower().replace("’", "'"))) for place, word in enumerate(lyric if len(lyric) == len(read) else read)]
+    if backend is not None:
+        counts = []
+        for word in read:
+            alone = backend.phonemize(word)
+            counts.append(len(phonetics.syllabify(phonetics.phones_from_tokens(list(alone), [0.05] * len(alone)), language)))
+        if sum(counts) == len(syllables):
+            return [name for name, count in zip(names, counts) for _ in range(count)]
+    order = sorted({syllable.word for syllable in syllables})
+    return [names[order.index(syllable.word)] for syllable in syllables] if len(order) == len(names) else None
+
+
 def _bright_weight(plist: list, syllable) -> int:
     """How many bright sounds a syllable carries at its edges, a cluster (st, sk, ts) counting as BRIGHT_CLUSTER_WEIGHT."""
     edges = sum(1 for i in syllable.onset + syllable.coda if plist[i].symbol[0] in BRIGHT_CONSONANTS)
@@ -519,6 +568,7 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                 issue("error", "vocal.engine", track["name"], f"cannot load {config['engine']}:{config['voice']} ({error})")
                 continue
         endings, low, high = [], 127, 0
+        openings, unmatched = [], []                    # lines opening on a weak word; lines whose words cannot be told apart
         language = backend.lang if backend is not None else config.get("lang")
         for number, line in enumerate(track.get("lines", [])):
             where = f"{track['name']} line {number + 1} {line['text']!r}"
@@ -611,25 +661,28 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                 issue("warn", "lyrics.bright_consonants", where,
                       f"{count} on t, k, p, s, z or sh; the speech voices spit, hiss and peak there. Carry the line on "
                       f"voiced consonants (m, n, l, d, b, g, w, r) and keep those sounds to about one per word")
-            text_words = re.findall(r"[a-z']+", line["text"].lower())
-            aligned = len({s.word for s in syllables}) == len(text_words) and all(s.word < len(text_words) for s in syllables)
-            weak = [aligned and text_words[s.word] in WEAK_WORDS for s in syllables]
-            if weak and weak[0]:
-                issue("info", "lyrics.weak_opening", where, f"opens on the weak word {text_words[0]!r}; recognisers and listeners catch a line better from a content word")
+            # WEAK_WORDS is a list of English words. A syllable of theirs that the engine stresses (the second of upon), or
+            # that the line's phonemes mark, is meant to be heard and counts as a content word.
+            words = sung_words(backend, line, syllables, language) if phonetics.is_english(language) else None
+            weak = [bool(words) and words[i][1] in WEAK_WORDS and s.stress == 0 for i, s in enumerate(syllables)]
+            if words is None and phonetics.is_english(language):
+                unmatched.append(number + 1)
+            if weak[0]:
+                openings.append(f"{number + 1} ({words[0][1]})")
             run = 0
             for index, flag in enumerate(weak):
                 run = run + 1 if flag else 0
                 if run == WEAK_RUN:
-                    issue("warn", "lyrics.weak_words_in_a_row", where, f"{WEAK_RUN} weak-word syllables in a row ending at /{phonetics.syllable_text(plist, syllables[index])}/")
+                    issue("info", "lyrics.weak_words_in_a_row", where, f"{WEAK_RUN} weak-word syllables in a row ending at /{phonetics.syllable_text(plist, syllables[index])}/")
             for index, syllable in enumerate(syllables):
                 beats_held = lengths[index] / spb
-                last_of_word = index + 1 == len(syllables) or syllables[index + 1].word != syllable.word
-                if beats_held >= 2 and weak[index] and last_of_word and index + 1 != len(syllables):
-                    issue("warn", "lyrics.weak_word_on_long_note", where, f"weak word {text_words[syllable.word]!r} holds {beats_held:g} beats")
+                if beats_held >= 2 and weak[index] and index + 1 != len(syllables) and words[index + 1] != words[index]:
+                    issue("info", "lyrics.weak_word_on_long_note", where, f"weak word {words[index][1]!r} holds {beats_held:g} beats. If leaving it out would "
+                          f"change what the line says, keep the note and give the word its strong form (stress it in phonemes); if not, move the note to a content word")
                 exposed = lengths[index] >= EXPOSED_NOTE_S or (weights[index] >= STRONG_BEAT_WEIGHT and beats_held >= 0.5)
                 nucleus = plist[syllable.nucleus[0]].symbol.replace("ː", "") if len(syllable.nucleus) == 1 else ""
                 spot = "a strong beat" if weights[index] >= STRONG_BEAT_WEIGHT else f"{lengths[index]:.2f} s"
-                if exposed and nucleus in REDUCED_VOWELS and plist[syllable.nucleus[0]].stress != 2 and not (weak[index] and beats_held >= 2):
+                if exposed and nucleus in REDUCED_VOWELS and plist[syllable.nucleus[0]].stress != 2:
                     strong_form = ", or give the voice the strong form in say (too, thee, ay)" if phonetics.language_key(language) in ("", "en") else ""   # English spellings
                     issue("warn", "lyrics.reduced_vowel_on_beat", where,
                           f"/{phonetics.syllable_text(plist, syllable)}/ puts a reduced vowel (the a of about, the e of the) on {spot}; the speech "
@@ -645,6 +698,12 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                           f"sing thin and sharp; a word with ah, oh, oo or ay holds fuller, or fill it with style vowel_body: 1")
             pitches = [n[2] for n in line["notes"]]
             low, high = min(low, min(pitches)), max(high, max(pitches))
+        if openings:
+            issue("info", "lyrics.weak_opening", track["name"], f"lines that open on a weak word: {', '.join(openings)}; recognisers and listeners "
+                  f"catch a line better from a content word")
+        if unmatched:
+            issue("info", "lyrics.unmatched_words", track["name"], f"the words of lines {', '.join(map(str, unmatched))} could not be matched to their syllables, "
+                  f"so the weak-word rules skip them; judge their short words by ear")
         if endings:
             issue("info", "lyrics.rhymes", track["name"], "line endings as sung: " + " / ".join(endings))
             issue("info", "vocal.range", track["name"],

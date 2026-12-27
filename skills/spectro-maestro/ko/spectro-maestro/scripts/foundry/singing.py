@@ -8,7 +8,8 @@ its timeline is re-laid so that every vowel starts on its note and is held for t
 the pitch is replaced by a sung contour, and the result is put back together.
 
 What makes the difference between 'pitch-corrected speech' and 'singing' is modelled explicitly:
-  - vowels begin on the beat, the consonants before them are sung ahead of it
+  - vowels begin on the beat, the consonants before them are sung ahead of it; the beat falls where the voice runs on
+    unbroken into the held part, so the tail of the word before and a glottal gap are sung ahead of it as well
   - only the steady middle of a vowel is stretched; transitions and consonants keep their natural length
   - a consonant before a rest lasts as long as it is heard in the reading; its vowel fills the rest of the note
   - a diphthong holds its first vowel and glides late
@@ -35,7 +36,8 @@ VOWEL_BREATH_PERCENTILE = 75.0   # sung vowels are capped at this percentile of 
 MIN_FRAMES_FOR_BREATH_CAP = 20
 RELEASE_SMOOTH_S = 0.06         # the fade of a phrase's last syllable is evened out over this long
 RELEASE_FILL_DB, RELEASE_TRIM_DB = 4.0, 12.0     # how far a frame of that fade may be lifted into a dip or cut from a burst
-SUSTAIN_MIN_FRAMES = 3          # fewer voiced frames than this inside a vowel means its reported position is off
+SUSTAIN_MIN_FRAMES = 3          # fewer voiced frames than this inside a vowel means its reported position is off; this many unvoiced ones are a break in the voice
+HISS_VOICED_SHARE = 0.5         # a sonorant (m, n, l, r, w, j ...) voiced in less than this share of its reading is sung as noise
 F0_FLOOR, F0_CEIL = 60.0, 700.0
 REST_GAP_S = 0.12               # a gap this long between notes is a rest: the syllable closes before it
 MAX_CONSONANT_SHARE = 0.55      # consonants may take at most this share of the time between two vowel onsets
@@ -235,8 +237,12 @@ def layout(unit, syllables: list, groups: list, analysis: dict) -> tuple:
     holds = [held_instant(phones, s.nucleus, analysis) for s in syllables]
     level = reading_level(unit.audio, unit.sr)
     audible = pause_level(phones, level) + PAUSE_MARGIN_DB
-    voiced_from = [min(voicing_onset(phones[s.nucleus[0]], analysis, hold), max(phones[s.nucleus[0]].start, hold - HOLD_HALF_S))
-                   for s, hold in zip(syllables, holds)]
+    voiced_from, after_break = [], []
+    for syllable, hold in zip(syllables, holds):
+        first = phones[syllable.nucleus[0]]
+        onset, restarts = voicing_onset(first, analysis, hold)
+        voiced_from.append(onset if restarts else min(onset, max(first.start, hold - HOLD_HALF_S)))
+        after_break.append(restarts)
 
     def length(indices, until=np.inf):                   # `until`: where in the reading the sound ends
         return sum(max(0.0, min(phones[i].end, until) - phones[i].start) for i in indices)
@@ -284,7 +290,8 @@ def layout(unit, syllables: list, groups: list, analysis: dict) -> tuple:
             nucleus_end = strong_until(analysis, holds[index], nucleus_end)
         elif not connected:                               # a closed one keeps its glide (rain, voice) and its spoken fade
             closing_phrase.append(index)
-        segments += _vowel_segments(phones, syllable.nucleus, start, vowel_end, voiced_from[index], holds[index], nucleus_end)
+        risen = strong_from(analysis, holds[index], voiced_from[index]) if after_break[index] else voiced_from[index]
+        segments += _vowel_segments(phones, syllable.nucleus, start, vowel_end, voiced_from[index], holds[index], nucleus_end, risen)
         coda, _ = place(syllable.coda, vowel_end, scale, until)
         segments += coda
         onset_scale = scale if connected else 1.0
@@ -453,12 +460,23 @@ def hold_quality(phones: list, nucleus: list, analysis: dict) -> dict:
             "voiced": bool((analysis["f0"][a:b] > 0).mean() >= 0.5)}
 
 
-def voicing_onset(first, analysis: dict, limit: float) -> float:
-    """When the voice really starts inside a vowel. Breath, aspiration or a glottal gap before it
-    belongs ahead of the beat, with the consonants."""
-    a, b = int(first.start / FRAME_S), min(int(limit / FRAME_S), len(analysis["f0"]))
-    voiced = np.nonzero(analysis["f0"][a:b] > 0)[0]
-    return first.start if len(voiced) == 0 else first.start + float(voiced[0]) * FRAME_S
+def voicing_onset(first, analysis: dict, hold: float) -> tuple:
+    """(when the voice that runs on unbroken into the held instant starts inside a vowel, whether that is a new start after
+    a break, later than the first voiced frame). Breath, aspiration, a glottal gap and the tail of the word before it
+    belong ahead of the beat, with the consonants."""
+    f0 = analysis["f0"]
+    a, held = int(first.start / FRAME_S), min(int(round(hold / FRAME_S)), len(f0) - 1)
+    voiced = np.nonzero(f0[a:min(int(hold / FRAME_S), len(f0))] > 0)[0]
+    earliest = first.start if len(voiced) == 0 else first.start + float(voiced[0]) * FRAME_S
+    if held <= a or f0[held] <= 0:                       # nothing before the held instant, or no voice to follow back from it
+        return earliest, False
+    unvoiced = 0
+    for frame in range(held - 1, a - 1, -1):
+        unvoiced = unvoiced + 1 if f0[frame] <= 0 else 0
+        if unvoiced == SUSTAIN_MIN_FRAMES:
+            start = min(first.start + (frame + SUSTAIN_MIN_FRAMES - a) * FRAME_S, hold)
+            return (start, True) if start > earliest + 1e-9 else (earliest, False)
+    return earliest, False
 
 
 def strong_until(analysis: dict, centre: float, end: float) -> float:
@@ -473,15 +491,64 @@ def strong_until(analysis: dict, centre: float, end: float) -> float:
     return end if len(faded) == 0 else max(centre + HOLD_HALF_S, centre + float(faded[0]) * FRAME_S)
 
 
+def strong_from(analysis: dict, centre: float, start: float) -> float:
+    """First moment from `start` on after which the vowel stays within FADE_LIMIT_DB of its level at the held instant.
+    A voice that restarts after a break swells first; stretched along with the note, the swell would be heard as a gap."""
+    a, b = int(round(start / FRAME_S)), min(int(round(centre / FRAME_S)), len(analysis["f0"]) - 1)
+    if b <= a:
+        return centre
+    level = 10.0 * np.log10(analysis["sp"][a:b + 1].sum(axis=1) + 1e-12)
+    weak = np.nonzero(level < level[-1] - FADE_LIMIT_DB)[0]
+    return start if len(weak) == 0 else min(centre, (a + int(weak[-1]) + 1) * FRAME_S)
+
+
+def hissing_syllables(phones: list, syllables: list, groups: list, analysis: dict) -> list:
+    """Indices of the syllables in which a sonorant is sung as noise: less than HISS_VOICED_SHARE of the reading it was
+    given is voiced, though the sound right before it is a vowel or a sonorant. After an obstruent a sonorant loses its voice
+    in natural speech. The closing consonants before a rest or a pause of the reading are left out: the length an engine
+    reports for them runs on into the silence."""
+    voiced = analysis["f0"] > 0
+    timed = [index for index, phone in enumerate(phones) if phone.dur > 1e-6]      # zero-length word breaks are no sound
+    before = {index: phones[previous] for previous, index in zip(timed, timed[1:])}
+    after = {index: phones[following] for index, following in zip(timed, timed[1:])}
+    found = []
+    for number, syllable in enumerate(syllables):
+        rests = number + 1 == len(groups) or groups[number + 1][0] - groups[number][1] >= REST_GAP_S
+        last = next((index for index in reversed(syllable.phones) if index in after or index in before), None)
+        closes = rests or last not in after or after[last].kind == "pause"
+        for index in syllable.onset + ([] if closes else syllable.coda):
+            if phones[index].kind != "sonorant" or index not in before or before[index].kind not in ("vowel", "sonorant"):
+                continue
+            a = int(phones[index].start / FRAME_S)
+            reading = voiced[a:max(a + 1, int(phones[index].end / FRAME_S))]
+            if len(reading) and reading.mean() < HISS_VOICED_SHARE:
+                found.append(number)
+                break
+    return found
+
+
+def noisy_joins(phones: list, syllables: list, analysis: dict) -> int:
+    """How many vowels open with noise right after the sonorant that leads into them (l-hiss-one). Phone times that take a
+    hiss off a sonorant only to give it to the vowel behind it have moved the fault, not mended it."""
+    count = 0
+    for syllable in syllables:
+        first = phones[syllable.nucleus[0]]
+        if syllable.onset and phones[syllable.onset[-1]].kind == "sonorant":
+            head = analysis["f0"][int(first.start / FRAME_S):int(first.end / FRAME_S)] > 0
+            count += int(np.argmax(head) if head.any() else len(head)) >= SUSTAIN_MIN_FRAMES
+    return count
+
+
 def _vowel_segments(phones: list, nucleus: list, start: float, end: float, source_start: float, centre: float,
-                    source_end: float) -> list:
+                    source_end: float, risen: float) -> list:
     """Hold a vowel over [start, end]: its attack and its release keep their natural length and the
-    most stable instant in between is held for the rest. A diphthong therefore glides late."""
+    most stable instant in between is held for the rest. A diphthong therefore glides late. `risen` is the earliest
+    moment the held part may begin at (see strong_from)."""
     index = nucleus[0]
     source, target = source_end - source_start, end - start
-    if target <= source * 1.1 or source < 0.03:
+    if target <= source * 1.1 or (source < 0.03 and risen <= source_start):    # a swell is never stretched, however short the vowel
         return [(start, end, source_start, source_end, index)]
-    hold_a, hold_b = max(source_start, centre - HOLD_HALF_S), min(source_end, centre + HOLD_HALF_S)
+    hold_a, hold_b = max(source_start, risen, centre - HOLD_HALF_S), min(source_end, centre + HOLD_HALF_S)
     attack, release = hold_a - source_start, source_end - hold_b
     budget = MAX_EDGE_SHARE * target                     # long glides are compressed rather than eating the note
     attack_t, release_t = min(attack, budget), min(release, budget)
