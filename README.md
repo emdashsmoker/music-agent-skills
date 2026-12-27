@@ -27,9 +27,11 @@ The `demo/` folder of each skill holds the audio (.ogg), the project file and th
 
 - [`synth-ventriloquist`](skills/synth-ventriloquist)
     - [Anyway](skills/synth-ventriloquist/demo/anyway): coldwave, 142 BPM, F minor
+    - [Fair Weather](skills/synth-ventriloquist/demo/fair_weather): futurepop, 126 BPM, B minor
     - [Second Brain](skills/synth-ventriloquist/demo/second_brain): futurepop, 136 BPM, F minor
 - [`spectro-maestro`](skills/spectro-maestro)
     - [Abundance](skills/spectro-maestro/demo/abundance): futurepop, 132 BPM, D minor
+    - [Bring Us Your Morning](skills/spectro-maestro/demo/bring_us_your_morning): futurepop, 134 BPM, C minor
     - [Coat by the Door](skills/spectro-maestro/demo/coat_by_the_door): coldwave, 144 BPM, D minor
 
 The project archives of the LMMS demos open in LMMS 1.2 or newer. `HOW_TO_OPEN.txt` inside each archive explains how.
@@ -102,9 +104,11 @@ The demo songs in the `demo/` folders (audio, lyrics and project files) are lice
 
 - [`synth-ventriloquist`](skills/synth-ventriloquist)
     - [Anyway](skills/synth-ventriloquist/demo/anyway): 콜드웨이브, 142 BPM, F 단조
+    - [Fair Weather](skills/synth-ventriloquist/demo/fair_weather): 퓨처팝, 126 BPM, B 단조
     - [Second Brain](skills/synth-ventriloquist/demo/second_brain): 퓨처팝, 136 BPM, F 단조
 - [`spectro-maestro`](skills/spectro-maestro)
     - [Abundance](skills/spectro-maestro/demo/abundance): 퓨처팝, 132 BPM, D 단조
+    - [Bring Us Your Morning](skills/spectro-maestro/demo/bring_us_your_morning): 퓨처팝, 134 BPM, C 단조
     - [Coat by the Door](skills/spectro-maestro/demo/coat_by_the_door): 콜드웨이브, 144 BPM, D 단조
 
 LMMS 데모의 프로젝트 압축 파일은 LMMS 1.2 이상에서 열 수 있습니다. 여는 방법은 압축 파일 안의 `HOW_TO_OPEN.txt`에 있습니다.
