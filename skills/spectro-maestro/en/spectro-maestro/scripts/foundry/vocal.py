@@ -28,7 +28,7 @@ from scipy import signal
 from . import mixprofile, phonetics, settings, singing, speech, theory
 from .dsp import SR
 
-VOCAL_VERSION = 25
+VOCAL_VERSION = 26
 DEFAULT_ENGINE = {"engine": "kokoro", "voice": "af_heart"}
 SPOKEN_SYLLABLE_S = 0.21        # typical syllable length of the speech engines at speed 1
 SPEED_RANGE = (0.7, 1.15)
@@ -39,8 +39,8 @@ CARRIER_WORDS = {"en": "but"}
 ENDING_MIN_PERIODICITY = 0.5    # the last vowel has died when its best instant is less periodic than this
 ENDING_QUIET_DB = 9.0           # or when that instant is this far below the line's typical vowel
 SPLICE_FADE_S = 0.008
-CUT_ADVICE = ("its first {cut:g} s fall before the song starts and are cut (its opening consonants); start the line "
-              "later or give the song a bar before it")
+CUT_REMEDY = "start the line later or give the song a bar before it"
+CUT_ADVICE = "its first {cut:g} s fall before the song starts and are cut (its opening consonants); " + CUT_REMEDY
 LINE_LEVEL_LIMIT_DB = 4.0
 MIN_BREATH_BEATS = 0.5          # lyric lint: less room than this between two lines leaves no breath
 FAST_SYLLABLE_S, FAST_SYLLABLE_COUNT = 0.2, 3    # lyric lint: this many notes this short make a line fast
@@ -71,10 +71,21 @@ def _line_seconds(line: dict, spb: float) -> list:
     return [(offset * spb, dur * spb, midi, tie) for offset, dur, midi, tie in line["notes"]]
 
 
-def _speed_for(notes: list, config: dict) -> float:
-    """Speak slower for slow melodies and faster for quick ones, so less stretching is needed."""
-    if config.get("speed"):
-        return float(config["speed"])
+def spoken_text(line: dict) -> str:
+    """What the voice reads: the line's `say` when it has one. Everything shown or scored keeps the lyric in `text`."""
+    return line.get("say") or line["text"]
+
+
+def _phonemes(backend, line: dict) -> str:
+    return line.get("phonemes") or backend.phonemize(spoken_text(line))
+
+
+def _speed_for(notes: list, config: dict, line: dict) -> float:
+    """Speak slower for slow melodies and faster for quick ones, so less stretching is needed. A speed set on the line
+    comes before the track's."""
+    fixed = line.get("speed") or config.get("speed")
+    if fixed:
+        return float(fixed)
     groups = singing.note_groups(notes)
     typical = float(np.median([g[1] - g[0] for g in groups]))
     return float(np.clip(SPOKEN_SYLLABLE_S / max(typical, 0.05), *SPEED_RANGE))
@@ -223,13 +234,13 @@ def with_sung_ending(backend, cache, source: LineSource, text: str, speed: float
 def line_source(backend, cache, line: dict, config: dict, speed: float, fallback_lag, wanted: int | None = None) -> tuple:
     """Spoken source of a lyric line, with its ending repaired when needed. Returns (source, diagnostics).
     `wanted` is the number of sung syllables (the line's note groups)."""
-    phones = line.get("phonemes") or backend.phonemize(line["text"])
+    phones = _phonemes(backend, line)
     source = _aligned(backend, cache, phones, speed, fallback_lag, wanted)
     state = ending_state(source)
-    info = {"text": line["text"], "phones": phones, "speed": round(speed, 3), **source.unit.info,
+    info = {"text": line["text"], **({"say": line["say"]} if line.get("say") else {}), "phones": phones, "speed": round(speed, 3), **source.unit.info,
             "ending": {**state, "fixed": False}}
     if config.get("ending_fix", True) and state["dies"] and "phonemes" not in line:
-        fixed = with_sung_ending(backend, cache, source, line["text"], speed, fallback_lag)
+        fixed = with_sung_ending(backend, cache, source, spoken_text(line), speed, fallback_lag)
         if fixed is not None:
             after = ending_state(fixed)
             info["ending"] = {**state, "fixed": True, "hold_periodicity_after": after.get("hold_periodicity"),
@@ -274,10 +285,10 @@ def render_speech_lines(project: dict, track: dict, lines: list, n: int, build_d
     jobs = []
     for line in lines:
         notes = _line_seconds(line, spb)
-        jobs.append((line.get("phonemes") or backend.phonemize(line["text"]), _speed_for(notes, config), notes))
+        jobs.append((_phonemes(backend, line), _speed_for(notes, config, line), notes))
     calibration = [(phones, speed) for phones, speed, _ in jobs]
     for line in track.get("calibration_lines") or []:    # a trial of one line still uses the whole song's measurement
-        calibration.append((line.get("phonemes") or backend.phonemize(line["text"]), _speed_for(_line_seconds(line, spb), config)))
+        calibration.append((_phonemes(backend, line), _speed_for(_line_seconds(line, spb), config, line)))
     fallback = song_lag(backend, cache, calibration)
     out = np.zeros(n, dtype=np.float32)
     takes, report = [], []
@@ -292,7 +303,7 @@ def render_speech_lines(project: dict, track: dict, lines: list, n: int, build_d
             own = [seg for seg in sung["segments"] if seg[4] in syllable.nucleus]
             spans.append([round(min(seg[0] for seg in own), 3), round(max(seg[1] for seg in own), 3)] if own else None)
         info.update({"forced_voiced_frames": sung["forced_voiced_frames"], "spliced_consonants": sung["spliced_consonants"],
-                     "vowel_spans": spans,
+                     "vowel_spans": spans, "crowded_syllables": sung["crowded_syllables"],
                      "start_s": round(line["start"] * spb, 3), "pre_roll_s": round(pre_roll, 3),
                      "lowest": theory.midi_to_name(min(m for _, _, m, _ in notes)),
                      "highest": theory.midi_to_name(max(m for _, _, m, _ in notes))})
@@ -518,7 +529,7 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                     continue
             else:
                 try:
-                    phones = line.get("phonemes") or backend.phonemize(line["text"])
+                    phones = _phonemes(backend, line)
                 except VocalError as error:             # characters the voice's language cannot read (speech.espeak_phonemes)
                     issue("error", "lyrics.unreadable", where, str(error))
                     continue
@@ -532,7 +543,7 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                 if backend is None:                     # the bank's own lint has reported it with the bank's spelling
                     continue
                 words = []
-                for word in line["text"].split():
+                for word in spoken_text(line).split():
                     alone = backend.phonemize(word)
                     wp = phonetics.phones_from_tokens(list(alone), [0.05] * len(alone))
                     words.append(f"{word}={len(phonetics.syllabify(wp, language))}")
@@ -619,7 +630,7 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                 nucleus = plist[syllable.nucleus[0]].symbol.replace("ː", "") if len(syllable.nucleus) == 1 else ""
                 spot = "a strong beat" if weights[index] >= STRONG_BEAT_WEIGHT else f"{lengths[index]:.2f} s"
                 if exposed and nucleus in REDUCED_VOWELS and plist[syllable.nucleus[0]].stress != 2 and not (weak[index] and beats_held >= 2):
-                    strong_form = ", or spell the strong form for the voice (too, thee, ay)" if phonetics.language_key(language) in ("", "en") else ""   # English spellings
+                    strong_form = ", or give the voice the strong form in say (too, thee, ay)" if phonetics.language_key(language) in ("", "en") else ""   # English spellings
                     issue("warn", "lyrics.reduced_vowel_on_beat", where,
                           f"/{phonetics.syllable_text(plist, syllable)}/ puts a reduced vowel (the a of about, the e of the) on {spot}; the speech "
                           f"voices have almost no vowel there, so it sings as breath or a gap. Give it a short off-beat note and let a content word take the beat{strong_form}")

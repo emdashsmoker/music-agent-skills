@@ -1,8 +1,8 @@
 # Making vocals
 
 ## Principles of judgement
-- The rules in this file are starting points
-    + Some may rest on thin evidence, so when a result looks wrong, observation comes before the rule
+- The rules in this file and the `lint` warnings are starting points for choosing candidates
+    + Some may rest on thin evidence, so the sung result makes the final decision
 - The speech recognition match score is a detector
     + Its job is to pick out lines to listen to
     + Whether a line finally passes is decided by a person listening
@@ -75,13 +75,14 @@ vox:
 | `consonant_ceiling` | -3 | Largest level of an unvoiced consonant (dB, against the vowel level of its line); only t, s, k above it are turned down, by at most 6 dB |
 | `formant` | 0 | Formant shift (semitones); positive gives a thinner, brighter timbre |
 | `breath` | 0 | Share of breath noise (0 to 1) |
-| `vowel_body` | 0 | Fills held ee vowels (he, she, we, see) with the 300-1300 Hz body of the line's other vowels (at most 10 dB) and thins their hiss; 1 is the full fill (the vowel colour moves a little toward ih, so listen) |
+| `vowel_body` | 0 | Fills held ee vowels (he, she, we, see) with the 300-1300 Hz body of the line's other vowels (at most 10 dB) and thins their hiss; 1 is the full fill (the vowel colour moves a little toward ih and every ee vowel of the track is affected, so compare all lines with ee words before and after switching it on) |
 
 - Layers
     + `double` : the same melody sung once more on each side (separate takes with slight pitch and timing differences)
     + `harmony` : a harmony `steps` scale steps above or below; notes that clash with the chord are moved to chord tones
     + Limit where they apply with `sections`; the default practice is harmonies in the chorus only
     + Options : `gain_db`, `pan`, `detune` (cents), `delay_ms`
+    + `gain_db` is the level against the lead (dB), and a value given here replaces the layer's default
 
 ## Lyric writing rules
 - Before writing, check the strengths and weaknesses of the chosen engine and voice
@@ -102,11 +103,16 @@ vox:
     + A speech voice guesses their pronunciation from the spelling, so it may read them differently than intended
     + A singing voicebank sings a word missing from its dictionary with a guessed pronunciation in English, German, French, Spanish, Italian, Portuguese and Russian, and stops at such a word in other languages
     + Write numbers and symbols out as the words to be sung
-    + For a word the song needs, write the line containing it first and listen with `vocal-try`; if it is misread, give that line a `phonemes` entry
+    + Test a word the song needs as described in 'Lyric approval' below; if it is misread, give its line a respelling by sound in `say` or phonetic symbols in `phonemes`
     + A `phonemes` entry is written in the symbols of the engine used at the time
     + After a change of engine, a voicebank ignores an entry that is not in its own symbols, leaves a note and sings the words, so listen again with the new engine and, if needed, write the entry in its symbols
+- Lyric approval
+    + Before approval : put only the words that need a test (proper nouns and the like) into test sentences unrelated to the lyrics, and run `vocal-check` on a separate song file that holds just those sentences
+    + When asking for approval : show the full lyrics, with alternative wordings for the lines that keep a `lint` warning and for the lines whose word failed the test
+    + After approval : sing the lyric lines and the alternatives
 - Lyrics from the user
-    + Review them by the measures above before they are sung, and present the problem lines with suggested changes
+    + Review them by the measures above before asking for approval, and present the problem lines with suggested changes
+    + Make clips that compare the original with the revision when the user asks for them
     + Apply only approved changes
     + If the user keeps the original, follow 'Handling unworkable plans' in `planning.md` (state the expected loss of quality once, then go on with the original)
 
@@ -144,6 +150,8 @@ vox:
 - Spoken stress and note length
     + After writing a line, mark each syllable strong or weak as it is spoken and set the marks beside the note lengths ("Rise and fall" runs strong, weak, strong)
     + The longest note of a line goes to a content word
+    + Keep the last word of a line off the shortest note of that line
+    + Give function words shorter notes than the content words of the same line; when one is hard to hear, keep it short and put a short rest between it and the word before
     + When a function word or a weak syllable takes the longest note and the stressed syllable after it is clipped short, the stress is reversed ("Rise and fall" with "and" held for two beats and "fall" cut to half a beat)
     + A human singer struggles with such a line too, so give the stressed syllable the long note
 - Where the vocal rhythm comes from
@@ -171,6 +179,9 @@ vox:
     + Put them on one long note or split them over two notes, and check with `lint`
 - Position of rests
     + Do not put a rest in the middle of a word (`lyrics.rest_in_word`)
+- Layout across the song
+    + Place the title word at least once in a slow line or a repeated line
+    + In verses sung to the same melody, match the number of bars, the starting beat and the ending beat of the lines in the same position
 - Rhyme
     + `lint` lists the line-end sounds (`lyrics.rhymes`), so check that the intended pairs match
 - Bright consonants
@@ -192,9 +203,9 @@ vox:
     + A schwa held for half a second came out 18-22 dB under its line, and "the" sang as breath
     + Give these words short off-beat notes and let a content word take the beat (`lyrics.reduced_vowel_on_beat`, `lyrics.short_vowel_on_beat`, `lyrics.weak_word_on_long_note`)
 - Strong-form spelling (speech voices only)
-    + When a weak function word must sit on a held note, spell its strong form for the voice: too for to, thee for the, ay for a
+    + When a weak function word must sit on a held note, spell its strong form in the line's `say`: too for to, thee for the, ay for a
     + A singer holds the strong form anyway, and the voice then speaks a full vowel
-    + Check that the respelling keeps the meaning, and keep the ordinary spelling in the lyrics file
+    + Check that the respelling keeps the meaning, and keep the ordinary spelling in `text` (the screen, the scoring, the reports and the MIDI lyrics use `text`)
 - Function words on short off-beats (any voice)
     + A function word on a short off-beat note can still blur (on a Kokoro `am_michael` song at 134 bpm, listening found the to of "to every" and the could of "could ever" blurred)
     + The match score and `ROUGH` rarely catch this fault, so reduce it while writing the lyrics (see 'Known limits' below)
@@ -232,10 +243,13 @@ vox:
 - Step 1 : render the vocal alone before mixing
     + `python scripts/studio.py vocal-check song.yaml`
     + Prints the recognised text, the match score and the pitch error (cents) for every line
-    + Syllables whose vowel was sung as noise or is barely audible are printed with a `ROUGH` mark (speech voice engines)
+    + A syllable whose vowel was sung as noise or is barely audible is marked `ROUGH`, and one whose vowel lacks its share of the note even with the consonants at their shortest is marked `CROWDED` (speech voice engines)
+    + Every syllable is counted as fine, suspect or not measured, and the suspects are printed in one table (those with several kinds of evidence first)
+    + A syllable is not measured when its vowel is too short or the engine reports no syllable times, so judge those by ear from the printed line numbers
+    + A check or a render with `--sections` adds the section names to its vocal result files, so the vocal results of the whole song stay
     + A line whose opening consonants would sound before the song starts loses them, and `render` and `vocal-check` print a `CUT` note with the lost length
     + In that case start the line later or give the song a bar before it
-    + For lines with a match below 0.85 or a `ROUGH` mark, a picture and a solo clip are saved in the `vocals/` folder
+    + For lines with a match below 0.85 or a `ROUGH` or `CROWDED` mark, a picture and a solo clip are saved in the `vocals/` folder
 - The match score and `ROUGH` catch different faults
     + Match score : lines whose words are heard differently
     + `ROUGH` : syllables that are understood but grate (a vowel dragged out as breath, a swallowed syllable)
@@ -245,8 +259,8 @@ vox:
     + Lower picture : check that the pitch curve lies on the note bars
     + Check that the syllable marker lines agree with where the sound really starts
 - Step 3 : check key words and suspicious words in close-ups
-    + Key words : pick the words of the song's highlights, such as the title phrase, the chorus hook and the long note at the climax, whatever their match score or `ROUGH` mark
-    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH` marks, lyric warnings from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
+    + Key words : pick the title phrase, the chorus hook, the long note at the climax and the words whose loss changes the meaning of the line (imperative verbs, negations, quantities and the like), whatever their match score or marks
+    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH` and `CROWDED` marks, lyric warnings from `lint`, the types under 'Patterns that weaken intelligibility' and similar signs
     + Words to check for stress : pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (ee vowels and the like), function words louder than the stressed syllable and similar cases
     + To find a stress fault, compare the level of the syllables within a line and start from the largest differences (the `quiet` of `ROUGH` marks only syllables that are barely audible)
     + Measure the syllables over `vowel_spans` in `build/vocal_<track>.json` (seconds from the start of the line), and over the notes for a voicebank line, which has no such entry
@@ -256,15 +270,32 @@ vox:
 - Step 4 : compare candidates
     + Prepare three to five alternatives with the same number of syllables
     + `python scripts/studio.py vocal-try song.yaml --line 13 --text "over hills of snow" --text "over miles of snow"`
-    + Each candidate takes a few seconds and is printed with its match score and a solo clip
-    + The symbols each candidate was sung with are saved in `build/vocal_<track>_try_line<line>_<number>.json` (number 0 is the current lyric)
+    + Each candidate takes a few seconds and is printed with its match score, its `ROUGH` and `CROWDED` syllables and a solo clip
+    + The symbols each candidate was sung with are saved in `build/vocal_<track>_try_line<line>_<number>.json` (number 0 is the current lyric with the line's own `say`, `phonemes` and `speed`)
 - Step 5 : choose
+    + Prefer the candidate that improves the word in question and leaves the other syllables as they were; where the difference is small, the user listens and chooses
     + For lyrics the user wrote, present the original and the candidate clips and let the user choose
     + For lyrics you wrote, take the candidate that harms neither the meaning nor the rhyme
-- Handling `ROUGH` syllables
-    + If the picture shows a smear instead of stripes at that syllable, it is a real fault
-    + Lengthen the note, use a word with fewer consonants around the syllable, or change the voice, then check again
-    + A mark caused by consonants taking up most of a short note may be left as it is
+- Handling marked syllables
+    + Decide on a change, on keeping it or on asking the user for every marked syllable, and record the decision with its reason in the report
+    + Compare candidates for a key word before delivery
+    + If the picture shows a smear instead of stripes at a `ROUGH` syllable, it is a real fault
+    + Lengthen the note, use a word with fewer consonants around the syllable, or change the voice, then check again (for a `CROWDED` syllable, first lengthen its note within the line)
+    + A mark caused by the consonants of a short note may stay on a syllable whose meaning is clear from the words around it
+    + Keep a marked line on the listening list even when its match is high, and put the key words at the top of the list
+- Asking for a listen before the mix
+    + When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the solo vocal and the list of suspected words before mixing and ask for their listening comments
+    + Record the other marks on the listening list in the report and go straight on to the next step
+    + In an execution environment where no answer can come, record the list in the report and go on
+- Acting on listening comments
+    + Sort each comment into audibility, natural pronunciation or the course of the song, then measure the cause at that word
+    + If the latest change is the cause, undo it and solve the first problem again from there
+    + Apply one remedy at a time, starting with the one that affects least
+    + Order : redistributing note lengths and short rests within the line, pitch, an alternative wording the user approved, `say` and `speed`, `phonemes`, then the vocal level and that band of the backing
+    + Keep the sections, the number of bars and the starting beat of the line, and the continuity of the rhythm parts while changing things (emptying a rhythm part is a remedy when it was planned as a device for the course of the song)
+    + Use the dictionary pronunciation as the basis of `phonemes`; when an entry changes a vowel, present it with a clip of the dictionary pronunciation and let the user choose
+    + Find the syllables with the same cause in the whole song, change them together and measure again
+    + List the differences from the last delivery, confirm that only the intended changes are there, then deliver before-and-after clips of the changed words
 - When consonants sting or are buried
     + If the listening comment is that the t or s of a certain word stings, lower it with `style: {consonant_ceiling: -6}` and confirm with `vocal-check` that the match holds
     + If consonants are buried and the words cannot be heard, raise it to `consonant_ceiling: 0`
@@ -295,6 +326,8 @@ vox:
     + For a line without a picture, run `vocal-check` with `--plots all` to draw it
     + Include the syllables before and after the word (they are the reference for level and length)
     + Start the range before the first consonant of the word (the syllable marker is the position of the beat, and the first consonant starts ahead of it)
+    + For a key word, set the backing stems (`stems/`) of the same range beside it and check whether its first sound coincides with a drum hit
+    + After changing the song, run `vocal-check` again and draw the picture from the audio and the syllable times of that same run
 - Drawing
     + Place the waveform and the spectrogram one above the other on the same time axis
     + Set the analysis window of the spectrogram shorter than the consonants (a long window blurs where a consonant starts and ends)
@@ -310,7 +343,9 @@ vox:
     + The engine reads one line of lyrics aloud
     + The reading is split into pitch, timbre and breath components
     + The timeline is laid out again so that vowel onsets fall on the beat; consonants are sent ahead of the beat
-    + Only the most stable and brightest instant of a vowel is stretched to fill a long note; breath and closures are never stretched
+    + Only the most stable and brightest instant of a vowel is stretched to fill a long note, chosen after the timbre of the consonant before it has cleared
+    + A closing consonant before a rest takes only the time it is heard in the reading, and the vowel fills the rest of the note (what counts as heard is measured against the level of that reading's own pauses)
+    + In a syllable with many consonants they are shortened down to their minimum length, and before a rest the end of the consonants is shortened further when the vowel still lacks its share
     + If there is no voice where the engine says the vowel is, the truly voiced stretch is found inside the same syllable and the boundary is moved
     + A vowel that was read in a whisper is synthesised again as a voiced sound, and the amount of breath in vowels is capped
     + The end of a syllable after the stretched part is kept from exceeding the usual vowel level of its line (prevents a syllable end from popping out)
@@ -325,7 +360,7 @@ vox:
     + The gap reported between words is in reality occupied by the neighbouring sounds, so it is divided by a ratio measured per engine
 - Reading speed
     + The engine is made to read slower for long notes and faster for short ones, which reduces how much has to be stretched
-    + It can be fixed with `vocal: {speed: 0.9}`
+    + It can be fixed with `vocal: {speed: 0.9}`, and for a single line with that line's `speed`
 
 ## Line-end repair
 - Background
