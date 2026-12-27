@@ -467,6 +467,13 @@ EE_SYMBOLS = {"i"}                 # the ee vowel: thin and sharp when held (the
 # stressed Romanian ă (96 ms against 92) were held as long as any vowel, while unstressed ones lasted 24-65 ms.
 REDUCED_VOWELS = set("əɐᵻɚ")
 SHORT_LAX_VOWELS = {"ɪ"}
+# A line that ends on a short ɪ closed by a nasal (in, him, skin, ring): there is little vowel to hold, and a nasal sounds
+# through the nose alone. Among six kinds of stressed last word on the same notes it came out lowest on am_michael (3.5 dB
+# under its line in 300-1300 Hz; the other kinds 0.4 dB under to 3.9 dB over) and level with the others on af_heart, so the
+# finding is info. Notes of half a beat to three beats gave the same level, so the length of the note does not matter.
+# Inside a line, on eighth notes, they stayed low on am_michael too, so moving the word is no cure by itself.
+# Other short-ɪ words (still, hill) and other particles (on, up, out) held their level and are left alone.
+NASALS = set("mnŋ")
 STRONG_BEAT_WEIGHT = 3             # downbeat or beat three (see _metric_weight)
 EXPOSED_NOTE_S = 0.5               # a reduced or tiny vowel held this long is heard dying; shorter notes pass as in speech
 WEAK_RUN = 3                       # weak function words in a row
@@ -520,6 +527,13 @@ def _bright_weight(plist: list, syllable) -> int:
     """How many bright sounds a syllable carries at its edges, a cluster (st, sk, ts) counting as BRIGHT_CLUSTER_WEIGHT."""
     edges = sum(1 for i in syllable.onset + syllable.coda if plist[i].symbol[0] in BRIGHT_CONSONANTS)
     return min(edges, BRIGHT_CLUSTER_WEIGHT)
+
+
+def _is_thin_ending(plist: list, syllable) -> bool:
+    """Whether a syllable is a short lax vowel closed by one nasal, the ending that leaves a voice least to hold."""
+    if len(syllable.nucleus) != 1 or len(syllable.coda) != 1:
+        return False
+    return plist[syllable.nucleus[0]].symbol in SHORT_LAX_VOWELS and plist[syllable.coda[0]].symbol[0] in NASALS
 
 
 def lint_lyrics(project: dict, models: str | None = None) -> list:
@@ -638,7 +652,14 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
             if last_len >= 2 * spb and kind == phonetics.STOP_ENDING:
                 issue("warn", "lyrics.long_note_ending", where,
                       f"the last note is {last_len / spb:g} beats long but the word ends in a stop or fricative "
-                      f"(/{phonetics.syllable_text(plist, last)}/); a word ending in an open vowel or a nasal holds better")
+                      f"(/{phonetics.syllable_text(plist, last)}/); a word ending in an open vowel, or in a nasal after a long vowel, holds better")
+            # An unstressed ending such as the ing of morning leans on the stressed syllable before it and is left alone.
+            carries_word = last.stress > 0 or len(by_word[last.word]) == 1
+            if carries_word and _is_thin_ending(plist, last):
+                issue("info", "lyrics.thin_line_end", where,
+                      f"the line ends on /{phonetics.syllable_text(plist, last)}/, a short ɪ closed by a nasal (in, him, skin); some voices "
+                      f"sing it under the rest of the line, where a mix covers it easily. Where the meaning and the rhyme allow, end on a word with a longer "
+                      f"vowel (home, day, go) and place this one with care inside the line, where it also needs enough time and a clear word boundary; otherwise judge it by ear")
             # In beats, rounded: a length taken as end minus start misses an exact 2 beats by a float hair.
             held, tail = (round(lengths[-2] / spb, 6), round(last_len / spb, 6)) if len(lengths) >= 2 else (0.0, 0.0)
             if held >= CLIP_HELD_BEATS and tail <= CLIP_RATIO * held:
@@ -695,7 +716,7 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
                 if bank is None and lengths[index] >= 2 * spb and len(syllable.nucleus) == 1 and plist[syllable.nucleus[0]].symbol.replace("ː", "") in EE_SYMBOLS:
                     issue("info", "lyrics.held_ee", where,
                           f"/{phonetics.syllable_text(plist, syllable)}/ holds {lengths[index] / spb:g} beats on an ee vowel, which the speech voices "
-                          f"sing thin and sharp; a word with ah, oh, oo or ay holds fuller, or fill it with style vowel_body: 1")
+                          f"sing thin and sharp; a word with ah, oh or ay holds fuller, or fill it with style vowel_body: 1")
             pitches = [n[2] for n in line["notes"]]
             low, high = min(low, min(pitches)), max(high, max(pitches))
         if openings:
