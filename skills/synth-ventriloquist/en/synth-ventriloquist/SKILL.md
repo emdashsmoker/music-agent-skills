@@ -122,11 +122,11 @@ Check: every part is audible in the excerpt's measurements, and no patch is sile
 
 ### Stage 4: Vocals (only when the song has them)
 
-Read `references/vocals.md` first. In short: first settle the words and sentence structure the chosen voice sings well, write lines as whole sentences with one melody token per syllable, check each line with `lyric-lint` as you write it, sing the lines alone before the mix, and run the word-choice procedure on weak lines. When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the dry vocal and the list of suspected words before the mix and ask for their listening comments. Settle a line's `lyric-lint` warnings before it goes into the script: saving the script sings the lines, so a fault caught earlier costs nothing. `lint` repeats the lyric checks on every lead line once the project exists.
+Read `references/vocals.md` first. In short: first settle the words and sentence structure the chosen voice sings well, write lines as whole sentences with one melody token per syllable, check each line with `lyric-lint` as you write it, sing the lines alone before the mix, and run the word-choice procedure on weak lines and on key words that are misheard. When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the dry vocal and the list of suspected words before the mix and ask for their listening comments. Settle a line's `lyric-lint` warnings before it goes into the script: saving the script sings the lines, so a fault caught earlier costs nothing. `lint` repeats the lyric checks on every lead line once the project exists.
 
 With a singer voicebank, read its terms with the user before the first render and credit it as required. Of the lyric rules, only the singing craft and the model-voice habits apply to the bank.
 
-Check: the user approved the lyrics before the lines were sung, or nobody could answer and the assumption is recorded. Every marked syllable has a decision (changed, kept, left to the user) with its reason, and flagged lines are listed with what the recogniser heard, their pitch error in cents and their marked syllables.
+Check: the user approved the lyrics before the lines were sung, or nobody could answer and the assumption is recorded. Every marked syllable has a decision (changed, kept, left to the user) with its reason, and flagged lines are listed with what the recogniser heard, their pitch error in cents, their marked syllables and the misheard words.
 
 ### Stage 5: Mix and master
 

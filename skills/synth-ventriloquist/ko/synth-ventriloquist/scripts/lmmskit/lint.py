@@ -313,6 +313,7 @@ def check_lyrics(vocals: list[dict], bpm: float, beats_per_bar: float = 4.0) -> 
     for part in vocals:
         if part.get("role") != "vocal":
             continue
+        unmatched = []                                          # lines whose words cannot be told apart: one entry for the part
         for row in part.get("lines", []):
             try:
                 hits = lyrics.lint_line(part["voice"], line_tools.Line(row["text"], row["melody"], row.get("start_beat", 0.0),
@@ -322,7 +323,13 @@ def check_lyrics(vocals: list[dict], bpm: float, beats_per_bar: float = 4.0) -> 
                 found.append(finding("warn", "lyrics_unchecked", f"{part['part']}: lyric checks skipped ({error})"))
                 break
             for hit in hits:
+                if hit["code"] == "unmatched_words":
+                    unmatched.append(str(row["index"] + 1))
+                    continue
                 found.append(finding(hit["severity"], "lyrics_" + hit["code"], f"{part['part']} line {row['index'] + 1} {hit['message']}"))
+        if unmatched:
+            found.append(finding("info", "lyrics_unmatched_words", f"{part['part']}: the words of lines {', '.join(unmatched)} could not be matched to their "
+                                 "syllables, so the weak-word rules skip them; judge their short words by ear"))
     return found
 
 

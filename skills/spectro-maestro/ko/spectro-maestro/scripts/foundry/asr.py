@@ -74,6 +74,31 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s']", " ", text, flags=re.UNICODE)).strip()
 
 
+def misheard(reference: str, heard: str, pronounce) -> list:
+    """The lyric words the recogniser wrote down as other sounds: [{'at': place in the line, 'word', 'heard'}].
+
+    The two texts are compared word by word, and words are the same when `pronounce(text)` gives the same sounds, so that
+    another spelling (grey, gray) is no difference. Where one word was heard as several (alone, a zone) or several as one,
+    they stay together as one entry; a word nothing was heard for has an empty 'heard'. Words heard beyond the lyric are
+    left to the score, and so is a hearing whose sounds are unknown (`pronounce` gives ''): kanji for a lyric in kana."""
+    lyric, found, sounds = normalise(reference).split(), normalise(heard).split(), {}
+
+    def sound(words: list) -> str:
+        text = " ".join(words)
+        if text not in sounds:
+            sounds[text] = pronounce(text) if text else ""
+        return sounds[text]
+    different = []
+    matcher = difflib.SequenceMatcher(None, [sound([word]) for word in lyric], [sound([word]) for word in found], autojunk=False)
+    for kind, a, b, c, d in matcher.get_opcodes():
+        if kind in ("equal", "insert") or sound(lyric[a:b]) == sound(found[c:d]):
+            continue
+        pairs = [([lyric[a + k]], [found[c + k]], a + k) for k in range(b - a)] if b - a == d - c else [(lyric[a:b], found[c:d], a)]
+        different += [{"at": place, "word": " ".join(words), "heard": " ".join(other)} for words, other, place in pairs
+                      if not other or sound(other) not in ("", sound(words))]
+    return different
+
+
 def similarity(reference: str, heard: str) -> float:
     """Character-level match between the lyric and what was recognised, 0..1."""
     a, b = normalise(reference), normalise(heard)

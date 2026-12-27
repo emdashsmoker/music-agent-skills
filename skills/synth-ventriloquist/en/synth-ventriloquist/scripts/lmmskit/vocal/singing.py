@@ -32,6 +32,8 @@ MIN_VOWEL_S = 0.045
 MIN_VOWEL_SHARE = 0.4                   # of the syllable's time slot
 MIN_CONSONANT_SCALE = 0.5
 LEAD_MARGIN_S = 0.02
+VOICE_BREAK_S = 0.015                   # an unvoiced stretch this long inside a vowel is a break: the voice after it starts anew
+HISS_VOICED_SHARE = 0.5                 # a sonorant (m, n, l, r, w, j ...) voiced in less than this share of its speech is sung as noise
 # The length an engine reports for a consonant before a pause runs on into the silence after it. The consonant ends where
 # the speech last stands PAUSE_MARGIN_DB above the level of that take's own pauses; voices differ by 15 dB and more there,
 # so the level is measured on every take. A pause too short to fall silent would set that bar above a soft consonant, so
@@ -228,7 +230,8 @@ def _plan(syllables: list[Syllable], groups: list[list[SungNote]], voiced: np.nd
     its spectral envelope.
 
     The beat falls where each vowel's voice really starts: an unvoiced start of the vowel (aspiration after p, t, k
-    or h, a breathy or glottal opening) is sung before the beat together with the consonants.
+    or h, a breathy or glottal opening) is sung before the beat together with the consonants, and so is the tail of the
+    word before when a break parts it from the vowel's own voice.
     The lead segment keeps the speech's own voicing instead of being sung voiced, so the voice does not start ahead
     of the beat.
     """
@@ -240,6 +243,7 @@ def _plan(syllables: list[Syllable], groups: list[list[SungNote]], voiced: np.nd
     count = len(syllables)
     # A rest shorter than the next syllable's opening consonants cannot be heard as a rest: sing through it.
     legato = [i + 1 < count and starts[i + 1] - ends[i] < max(LEGATO_GAP_S, onsets[i + 1]) for i in range(count)]
+    hissing = _hissing(syllables, legato, voiced, unit.phones)
     level = _reading_level(unit.audio, unit.sr)
     audible = _pause_level(unit.phones, level) + PAUSE_MARGIN_DB
     codas = [s.coda if legato[i] or not s.coda else _heard(s.coda, level, audible) for i, s in enumerate(syllables)]
@@ -288,8 +292,32 @@ def _plan(syllables: list[Syllable], groups: list[list[SungNote]], voiced: np.nd
         segments += _vowel_segments(syllable, v0, v1, i, voiced_from[i], settled)
         cursor = place(codas[i], v1, scale_co[i], i)
         layout.append({"text": syllable.text, "vowel_start": v0, "vowel_end": v1, "end": cursor, "legato": legato[i],
-                       "pitches": [n.pitch for n in groups[i]], "squeezed": min(scale_on[i], scale_co[i]) < 0.999, "crowded": crowded[i]})
+                       "pitches": [n.pitch for n in groups[i]], "squeezed": min(scale_on[i], scale_co[i]) < 0.999, "crowded": crowded[i], "hiss": hissing[i]})
     return segments, lead_in, layout
+
+
+def _hissing(syllables: list[Syllable], legato: list[bool], voiced: np.ndarray, phones: list[Phone]) -> list[bool]:
+    """Per syllable, whether a sonorant in it is sung as noise: less than HISS_VOICED_SHARE of the speech it was given is
+    voiced, though the sound right before it is a vowel or a sonorant. After an obstruent a sonorant loses its voice in
+    natural speech. The closing consonants before a rest or a pause of the speech are left out: the length an engine reports
+    for them runs on into the silence."""
+    timed = [phone for phone in phones if phone.duration > 1e-6]                # zero-length word breaks are no sound
+    before = {id(phone): previous for previous, phone in zip(timed, timed[1:])}
+    after = {id(phone): following for phone, following in zip(timed, timed[1:])}
+
+    def noisy(phone: Phone) -> bool:
+        if voicing(phone.symbol) != "sonorant" or id(phone) not in before or voicing(before[id(phone)].symbol) not in ("vowel", "sonorant"):
+            return False
+        first = int(phone.start / FRAME_S)
+        speech = voiced[first:max(first + 1, int(phone.end / FRAME_S))]
+        return bool(len(speech) and speech.mean() < HISS_VOICED_SHARE)
+    result = []
+    for index, syllable in enumerate(syllables):
+        last = next((phone for phone in reversed(syllable.phones) if phone.duration > 1e-6), None)
+        following = after.get(id(last))
+        closes = not legato[index] or following is None or voicing(following.symbol) == "pause"
+        result.append(any(noisy(phone) for phone in syllable.onset + ([] if closes else syllable.coda)))
+    return result
 
 
 def _after_voiced_consonant(syllables: list[Syllable], index: int) -> bool:
@@ -302,14 +330,18 @@ def _after_voiced_consonant(syllables: list[Syllable], index: int) -> bool:
 
 
 def _voicing_onset(syllable: Syllable, voiced: np.ndarray) -> float:
-    """When the voice really starts inside the syllable's vowel, searched over the first half of its first sound.
-    Breath, aspiration or a glottal gap before it belongs ahead of the beat, with the consonants."""
+    """When the voice really starts inside the syllable's vowel, searched over the first half of its first sound: after the
+    last break of VOICE_BREAK_S or more there. Breath, aspiration, a glottal gap and the tail of the word before it belong
+    ahead of the beat, with the consonants."""
     if not syllable.nucleus:
         return 0.0
     first = syllable.nucleus[0]
     a, b = int(first.start / FRAME_S), min(int((first.start + 0.5 * first.duration) / FRAME_S), len(voiced))
     found = np.nonzero(voiced[a:b])[0]
-    return first.start if len(found) == 0 else max(first.start, (a + float(found[0])) * FRAME_S)
+    if len(found) == 0:
+        return first.start
+    restarts = np.nonzero(np.diff(found) > int(round(VOICE_BREAK_S / FRAME_S)))[0]
+    return max(first.start, (a + float(found[restarts[-1] + 1 if len(restarts) else 0])) * FRAME_S)
 
 
 def _vowel_segments(syllable: Syllable, out_start: float, out_end: float, index: int, src_start: float, settled: float) -> list[_Segment]:
