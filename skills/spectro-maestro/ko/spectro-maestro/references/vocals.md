@@ -143,14 +143,15 @@ vox:
     + 엔진이 세는 음절 수가 기준이므로 `lint`의 단어별 음절 수를 따름
     + 한 음절을 여러 음으로 부를 때는 음 사이를 `~`로 이음 (예시 : `E4:1~D4:1`은 한 음절을 E4에서 D4로 꺾어 부름)
 - 긴 음의 끝 음절
-    + 2박 이상 끄는 음에는 열린 모음으로 끝나는 단어나 긴 모음 뒤에 비음이 오는 단어 배치 (day, go, flame, burn)
+    + 2박 이상의 음은 열린 모음 또는 긴 모음 뒤의 비음으로 종결 (day, go, flame, burn)
     + 파열음이나 마찰음으로 끝나는 단어는 긴 음에서 꼬리가 끊김 (`lyrics.long_note_ending`)
 - 줄의 끝 단어
-    + 모음을 길게 유지할 수 있는 내용어로 줄을 끝냄 (home, day, go 등)
-    + 짧은 ɪ 뒤에 비음이 오는 단어(in, him, skin, ring 등)는 줄 안쪽에 배치 (`lyrics.thin_line_end`)
-    + 이런 단어는 유지할 모음이 짧고 소리가 코로만 나오는 비음으로 끝나므로 음 길이와 관계없이 줄의 다른 단어보다 작게 들리기 쉬움
-    + 동사에 딸린 in이 줄 끝에 남으면 어순이나 단어를 교체 (The golden men invited wolves in을 The golden men invited wolves home으로 교체)
-    + 목소리에 따라 차이가 있으므로 뜻과 각운 때문에 남긴 줄은 끝 단어를 청취로 확인
+    + 긴 모음의 내용어로 줄을 종결 (home, day, go 등)
+    + in, him, skin, ring 등 짧은 ɪ와 비음 조합의 단어는 줄 안쪽에 조심스럽게 배치 (`lyrics.thin_line_end`)
+    + 모음의 짧은 길이와 비음의 낮은 음량 때문에 음을 연장해도 음량 확보가 어려움
+    + 줄 안쪽에서도 급한 발음과 반주의 가림이 발생하기 쉬우므로 '음 길이'와 '단어 경계'의 기준을 함께 적용
+    + 구동사의 in이 줄 끝에 남거나 보컬 단독 확인에서 해당 단어의 음량이 이웃 단어보다 낮으면 어순이나 단어를 교체 (invited wolves in은 invited wolves home으로 교체)
+    + 뜻이나 각운을 이유로 유지하면 해당 단어를 청취로 확인
 - 강세
     + 여러 음절 단어의 강세 음절을 더 강한 박에 배치 (`lyrics.stress`)
     + 강박 순서 : 첫 박, 셋째 박, 둘째와 넷째 박, 8분 뒷박, 16분 자리
@@ -250,8 +251,8 @@ vox:
 | 빠른 음절의 연속 | 156 bpm에서 8분음표로 이어지는 벌스 전체 | 한 박에 한 음절로 리듬을 다시 작성 |
 | 약한 기능어가 연달아 놓이거나 줄을 시작함 (`lyrics.weak_words_in_a_row`, `lyrics.weak_opening`) | come what may | 내용어가 섞인 표현으로 교체 (anyway) |
 | 줄 첫머리가 약한 음절 | someone is singing | 강한 자음으로 시작하는 단어를 앞에 배치 (voices are singing) |
-| 긴 음 뒤의 파열음 | hold the light | 열린 모음으로 끝나는 단어나 긴 모음 뒤에 비음이 오는 단어로 교체 |
-| 짧은 ɪ와 비음으로 끝나는 줄 (`lyrics.thin_line_end`) | invited wolves in | 모음이 긴 내용어로 줄을 끝냄 (invited wolves home) |
+| 긴 음 뒤의 파열음 | hold the light | 열린 모음 또는 긴 모음 뒤의 비음으로 종결 |
+| 줄 끝의 짧은 ɪ와 비음 조합 (`lyrics.thin_line_end`) | invited wolves in | 긴 모음의 내용어로 교체 (invited wolves home) |
 | 한 줄에 몰린 t, s, z (침 튀는 소리, 피크, 쇳소리) | tests at last | 소리를 흩어 놓거나 유성 자음(m, n, l, d)이 있는 단어로 교체 |
 | TTS 목소리의 긴 ee 단어 (얇고 쇳소리로 울림) | we will see | 짧은 음으로 옮기거나 열린 모음 단어로 교체 |
 | 음절 수가 흔들리는 단어 | fire, hour | 음 배치를 바꾸거나 다른 단어 사용 |

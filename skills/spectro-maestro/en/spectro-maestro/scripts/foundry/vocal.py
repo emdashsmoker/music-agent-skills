@@ -471,6 +471,7 @@ SHORT_LAX_VOWELS = {"ɪ"}
 # through the nose alone. Among six kinds of stressed last word on the same notes it came out lowest on am_michael (3.5 dB
 # under its line in 300-1300 Hz; the other kinds 0.4 dB under to 3.9 dB over) and level with the others on af_heart, so the
 # finding is info. Notes of half a beat to three beats gave the same level, so the length of the note does not matter.
+# Inside a line, on eighth notes, they stayed low on am_michael too, so moving the word is no cure by itself.
 # Other short-ɪ words (still, hill) and other particles (on, up, out) held their level and are left alone.
 NASALS = set("mnŋ")
 STRONG_BEAT_WEIGHT = 3             # downbeat or beat three (see _metric_weight)
@@ -657,8 +658,8 @@ def lint_lyrics(project: dict, models: str | None = None) -> list:
             if carries_word and _is_thin_ending(plist, last):
                 issue("info", "lyrics.thin_line_end", where,
                       f"the line ends on /{phonetics.syllable_text(plist, last)}/, a short ɪ closed by a nasal (in, him, skin); some voices "
-                      f"sing it under the rest of the line, where a mix covers it easily. Where the meaning and the rhyme allow, move it inside the line and end on "
-                      f"a word with a longer vowel (home, day, go); otherwise judge the last word by ear")
+                      f"sing it under the rest of the line, where a mix covers it easily. Where the meaning and the rhyme allow, end on a word with a longer "
+                      f"vowel (home, day, go) and place this one with care inside the line, where it also needs enough time and a clear word boundary; otherwise judge it by ear")
             # In beats, rounded: a length taken as end minus start misses an exact 2 beats by a float hair.
             held, tail = (round(lengths[-2] / spb, 6), round(last_len / spb, 6)) if len(lengths) >= 2 else (0.0, 0.0)
             if held >= CLIP_HELD_BEATS and tail <= CLIP_RATIO * held:

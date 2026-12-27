@@ -146,11 +146,12 @@ vox:
     + On notes held for two beats or more, place words that end in an open vowel, or in a nasal after a long vowel (day, go, flame, burn)
     + Words ending in a plosive or fricative have their tail cut off on a long note (`lyrics.long_note_ending`)
 - Last word of a line
-    + End the line on a content word whose vowel can be held (home, day, go and the like)
-    + Place words with a nasal after a short ɪ (in, him, skin, ring and the like) inside the line (`lyrics.thin_line_end`)
-    + Such a word has a short vowel to hold and ends on a nasal, which sounds through the nose alone, so it tends to come out quieter than the other words of the line, whatever the length of its note
-    + When the in of a phrasal verb is left at the end of a line, change the word order or the word ("The golden men invited wolves in" becomes "The golden men invited wolves home")
-    + Voices differ, so when the meaning or the rhyme keeps such a line, judge its last word by ear
+    + End the line on a content word with a long vowel (home, day, go and the like)
+    + Place words with a short ɪ and a nasal (in, him, skin, ring and the like) inside the line with care (`lyrics.thin_line_end`)
+    + The short vowel and the quiet nasal keep the word low even on a longer note
+    + Inside the line the word is also easily rushed or covered by the backing, so apply 'Note length' and 'Word boundaries' as well
+    + When the in of a phrasal verb is left at the end of a line, or the vocal alone shows the word lower than its neighbours, change the word order or the word ("invited wolves in" becomes "invited wolves home")
+    + When the meaning or the rhyme keeps the word, judge it by ear
 - Stress
     + Put the stressed syllable of a multi-syllable word on the stronger beat (`lyrics.stress`)
     + Order of beat strength : first beat, third beat, second and fourth beat, the off-beat eighth, sixteenth positions
