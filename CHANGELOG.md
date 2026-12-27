@@ -27,6 +27,54 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-27
+
+### spectro-maestro
+- Changed closing consonants before a rest to last only as long as they are heard in the reading, with the rest of the note given to the vowel (#96)
+- Changed held vowels to stretch only after the timbre of the preceding consonant has cleared (#96)
+- Changed the vocal cache version, so the vocals of existing songs are sung again at the next render (#96)
+- Added a table to `vocal-check` that counts every syllable as fine, suspect or not measured (#96)
+- Added the `CROWDED` mark for syllables whose consonants leave the vowel too little of the note (#96)
+- Added `ROUGH` and `CROWDED` marks for each candidate of `vocal-try` (#96)
+- Fixed `vocal-try` singing the current lyric without the `phonemes` of its line (#96)
+- Added the `say` and `speed` options to lyric lines (#96)
+- Fixed checks and renders with `--sections` replacing the vocal results of the whole song (#96)
+- Changed the lyric approval steps so that lyric lines are sung only after approval (#96)
+- Added guidance on lyric writing, marked syllables and listening comments (#96)
+
+* 쉼 앞 끝 자음의 길이를 낭독의 가청 구간으로 변경 (음표의 나머지는 모음에 배정) (#96)
+* 긴 모음의 연장 시작 지점을 앞 자음의 음색 소멸 이후로 변경 (#96)
+* 보컬 캐시 버전 변경 (기존 곡의 보컬은 다음 렌더에서 재합성) (#96)
+* `vocal-check`에 전체 음절의 정상, 의심, 측정 제외 집계표 추가 (#96)
+* 자음 과밀로 인한 모음 길이 부족을 알리는 `CROWDED` 표시 추가 (#96)
+* `vocal-try`의 후보별 `ROUGH`와 `CROWDED` 표시 추가 (#96)
+* `vocal-try`가 현재 가사의 합성에서 해당 줄의 `phonemes`를 누락하는 오류 수정 (#96)
+* 가사 줄에 `say`와 `speed` 옵션 추가 (#96)
+* `--sections` 지정 점검과 렌더가 곡 전체의 보컬 결과를 덮어쓰는 오류 수정 (#96)
+* 가사 줄의 가창 시점을 사용자 승인 이후로 통일하는 가사 승인 절차 변경 (#96)
+* 가사 작성, 표시 음절의 처리, 청취 의견의 반영에 대한 지침 추가 (#96)
+
+### synth-ventriloquist
+- Changed closing consonants before a rest to last only as long as they are heard in the reading, with the rest of the note given to the vowel (#96)
+- Changed vowels after a voiced consonant to stretch only after the timbre of that consonant has cleared (#96)
+- Changed the vocal cache version, so the vocals of existing songs are sung again at the next render (#96)
+- Added the `syllable_check` finding that counts every syllable as fine, suspect or not measured (#96)
+- Added the `crowded_syllables` finding for syllables whose consonants leave the vowel too little of the note (#96)
+- Added rough and crowded syllables for each candidate of `compare` (#96)
+- Added the `say` and `speed` options to lyric lines and to the commands that try a line (#96)
+- Changed the lyric approval steps so that lyric lines are sung only after approval (#96)
+- Added guidance on lyric writing, marked syllables and listening comments (#96)
+
+* 쉼 앞 끝 자음의 길이를 낭독의 가청 구간으로 변경 (음표의 나머지는 모음에 배정) (#96)
+* 유성 자음 뒤 모음의 연장 시작 지점을 해당 자음의 음색 소멸 이후로 변경 (#96)
+* 보컬 캐시 버전 변경 (기존 곡의 보컬은 다음 렌더에서 재합성) (#96)
+* 전체 음절의 정상, 의심, 측정 제외 집계를 출력하는 `syllable_check` 항목 추가 (#96)
+* 자음 과밀로 인한 모음 길이 부족을 알리는 `crowded_syllables` 항목 추가 (#96)
+* `compare`의 후보별 거친 음절과 자음 과밀 음절 표시 추가 (#96)
+* 가사 줄과 줄 시험 명령에 `say`와 `speed` 옵션 추가 (#96)
+* 가사 줄의 가창 시점을 사용자 승인 이후로 통일하는 가사 승인 절차 변경 (#96)
+* 가사 작성, 표시 음절의 처리, 청취 의견의 반영에 대한 지침 추가 (#96)
+
 ## 2026-12-25
 
 ### spectro-maestro
