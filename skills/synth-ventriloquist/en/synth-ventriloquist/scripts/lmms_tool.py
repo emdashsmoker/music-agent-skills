@@ -245,11 +245,13 @@ def cmd_voices(args) -> None:
 
 
 def cmd_sing(args) -> None:
-    from lmmskit.vocal import asr, engines, lines
+    from lmmskit.vocal import asr, engines, lines, part
     options = {"fix_ending": False} if args.no_ending_fix else {}
-    sung, report = engines.render_line(args.voice, lines.Line(args.text, args.melody, phonemes=args.phonemes), args.bpm, method=args.method, lang=args.lang, cache=args.cache, **options)
+    sung, report = engines.render_line(args.voice, lines.Line(args.text, args.melody, phonemes=args.phonemes, say=args.say, speed=args.speed), args.bpm, method=args.method, lang=args.lang, cache=args.cache, **options)
     lines.write_wav(args.out, sung.audio)
     report["recognition"] = asr.score_line(sung.audio, 44100, args.text, args.asr_model, language=args.lang) if not args.no_asr else None
+    judged = part.judge_line(sung)
+    report.update({"rough_syllables": judged["rough"], "unmeasured_syllables": judged["unmeasured"]})
     _print(report)
     print(args.out)
 
@@ -257,13 +259,13 @@ def cmd_sing(args) -> None:
 def cmd_compare(args) -> None:
     from lmmskit.vocal import lyrics
     _print(lyrics.compare(args.voice, args.melody, args.texts, args.bpm, cache=args.cache, out_dir=args.out, method=args.method, lang=args.lang,
-                          asr_model=args.asr_model))
+                          asr_model=args.asr_model, **({"speed": args.speed} if args.speed else {})))
 
 
 def cmd_lyric_lint(args) -> None:
     from lmmskit.findings import format_findings
     from lmmskit.vocal import lines, lyrics
-    print(format_findings(lyrics.lint_line(args.voice, lines.Line(args.text, args.melody, args.start_beat, phonemes=args.phonemes), args.bpm, role=args.kind,
+    print(format_findings(lyrics.lint_line(args.voice, lines.Line(args.text, args.melody, args.start_beat, phonemes=args.phonemes, say=args.say), args.bpm, role=args.kind,
                                            lang=args.lang)) or "no findings")
 
 
@@ -349,6 +351,8 @@ def main() -> None:
     cache = (("--cache",), {"default": None, "help": "folder for cached lines"})
     phonemes = (("--phonemes",), {"default": None, "help": "the line in the voice's own symbols, sung instead of reading the text "
                                                           "(voicebanks: words separated by |)"})
+    say = (("--say",), {"default": None, "help": "what the voice reads in place of --text (a respelling); scores and reports keep --text"})
+    speed = (("--speed",), {"type": float, "default": None, "help": "reading speed of a speech voice (default: matched to the melody)"})
     asr_model = (("--asr-model",), {"default": None, "help": "faster-whisper model for the vocal check (setting asr_model, default "
                                                             "base.en); an English-only model switches to its multilingual twin "
                                                             "when the lyrics are in another language"})
@@ -384,12 +388,12 @@ def main() -> None:
     add("import-json", cmd_import_json, (("json",), {}), (("-o", "--out"), {"required": True}))
     add("pack", cmd_pack, project, (("-o", "--out"), {"required": True, "help": "zip to write"}))
     add("voices", cmd_voices, (("voice",), {"nargs": "?"}), (("--range",), {"action": "store_true", "help": "probe the Kokoro 'held' range"}))
-    add("sing", cmd_sing, voice, melody, bpm, method, lang, cache, phonemes, (("--text",), {"required": True}), (("-o", "--out"), {"required": True}),
+    add("sing", cmd_sing, voice, melody, bpm, method, lang, cache, phonemes, say, speed, (("--text",), {"required": True}), (("-o", "--out"), {"required": True}),
         (("--no-asr",), {"action": "store_true"}), asr_model,
         (("--no-ending-fix",), {"action": "store_true", "help": "speech voices: leave the last syllable as spoken"}))
-    add("compare", cmd_compare, voice, melody, bpm, method, lang, cache, (("texts",), {"nargs": "+", "help": "candidate wordings"}),
+    add("compare", cmd_compare, voice, melody, bpm, method, lang, cache, speed, (("texts",), {"nargs": "+", "help": "candidate wordings"}),
         (("--out",), {"default": None, "help": "folder for the candidate WAVs"}), asr_model)
-    add("lyric-lint", cmd_lyric_lint, voice, melody, bpm, lang, phonemes, (("--text",), {"required": True}), (("--kind",), {"default": "verse"}),
+    add("lyric-lint", cmd_lyric_lint, voice, melody, bpm, lang, phonemes, say, (("--text",), {"required": True}), (("--kind",), {"default": "verse"}),
         (("--start-beat",), {"type": float, "default": 0.0, "help": "beat in the bar where the melody starts (0 = downbeat), for the stress check"}))
     args = parser.parse_args()
     args.run(args)
