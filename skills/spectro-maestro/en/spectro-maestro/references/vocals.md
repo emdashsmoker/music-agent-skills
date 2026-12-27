@@ -103,7 +103,7 @@ vox:
 - Words that carry
     + While writing, avoid words that are easily rushed or covered by the backing as far as possible, wherever they stand in the line, and choose content words with a long vowel first
     + Check first : short vowels, weak function words, crowded consonants, runs of fast syllables and the like (details in the items below)
-    + When the meaning or the rhyme keeps such a word, give it enough note length and a clear word boundary
+    + When the meaning or the rhyme needs such a word, give it enough note length and a clear word boundary
 - The role of a word
     + Read the line without the word: if its meaning, its owner, its object, its negation, its attitude or the like changes, the word is a key word whatever its part of speech (the mine of "This road is mine", the not of "Do not go" and the like)
     + Start a key word on a beat and let its vowel sound about as long as those of the other key words in the line
@@ -155,7 +155,7 @@ vox:
     + Place words with a short ɪ and a nasal (in, him, skin, ring and the like) inside the line with care, by the rule in 'Words that carry' (`lyrics.thin_line_end`)
     + The short vowel and the quiet nasal keep the word low even on a longer note
     + When the in of a phrasal verb is left at the end of a line, or the vocal alone shows the word lower than its neighbours, change the word order or the word ("invited wolves in" becomes "invited wolves home")
-    + When the meaning or the rhyme keeps the word, judge it by ear
+    + When the meaning or the rhyme needs the word, judge it by ear
 - Stress
     + Put the stressed syllable of a multi-syllable word on the stronger beat (`lyrics.stress`)
     + Order of beat strength : first beat, third beat, second and fourth beat, the off-beat eighth, sixteenth positions
@@ -300,7 +300,7 @@ vox:
 - Step 3 : check key words and suspicious words in close-ups
     + Key words : pick the title phrase, the hook and the first line of the chorus, repeated lines, the last line of the song, the long note at the climax and the words whose loss changes the meaning of the line (imperative verbs, negations, quantities, possessives and the like), whatever their match score or marks
     + Check repeated lines first (one fault there is heard at every repeat)
-    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH`, `CROWDED` and `HISS` marks, lyric warnings and function-word notes from `lint`, the types under 'Patterns that weaken intelligibility', weak words kept in the lyrics (a short ɪ with a nasal anywhere in the line, oo or a weak -ing at the end of a line and the like) and similar signs
+    + Risky words : pick words on the evidence of recognised text that differs from the lyric, `ROUGH`, `CROWDED` and `HISS` marks, lyric warnings and function-word notes from `lint`, the types under 'Patterns that weaken intelligibility', words that are easily lost (a short ɪ with a nasal anywhere in the line, oo or a weak -ing at the end of a line and the like) and similar signs
     + Words to check for stress : pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (ee vowels and the like), function words louder than the stressed syllable and similar cases
     + To find a stress fault, compare the level of the syllables within a line and start from the largest differences (the `quiet` of `ROUGH` marks only syllables that are barely audible)
     + Measure the syllables over `vowel_spans` in `build/vocal_<track>.json` (seconds from the start of the line), and over the notes for a voicebank line, which has no such entry
