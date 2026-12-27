@@ -10,11 +10,14 @@ heard and approved stays as it is, whatever the lint or the score says.
 """
 from __future__ import annotations
 
+import functools
+import re
+
 import numpy as np
 
 from ..findings import finding
 from . import asr, lines, tts
-from .phones import (AFFRICATES, IPA_TO_ARPABET, LENGTH_MARK, NASALS, PLOSIVES, UNSTABLE_WORDS, VOWELS, WEAK_WORDS, Phone, Syllable,
+from .phones import (AFFRICATES, IPA_TO_ARPABET, LENGTH_MARK, NASALS, PAUSES, PLOSIVES, STRESS_MARKS, UNSTABLE_WORDS, VOWELS, WEAK_WORDS, Phone, Syllable,
                      fit_syllables, fold_weak_syllables, is_english, language_key, merge_tokens, syllabify)
 from .singing import OUTPUT_SR, Style
 
@@ -55,8 +58,13 @@ METRIC_WEIGHTS = ((4.0, 4), (2.0, 3), (1.0, 2), (0.5, 1))   # (beat grid, streng
 GRID_TOLERANCE_BEATS = 1e-6
 
 
+def _written_words(text: str) -> list[str]:
+    """The words of a line as written, with the punctuation that touches them."""
+    return [word for word in re.split(r"[\s—–…]+", text) if re.search(r"\w", word)]
+
+
 def _words(text: str) -> list[str]:
-    return [w.strip(".,!?;:\"()").lower() for w in text.split() if w.strip(".,!?;:\"()")]
+    return [re.sub(r"^\W+|\W+$", "", word.lower().replace("’", "'")) for word in _written_words(text)]
 
 
 ARPABET_TO_IPA = {}
@@ -95,6 +103,50 @@ def line_syllables(voice: str, text: str, wanted: int | None = None, lang: str =
     return fold_weak_syllables(syllables, wanted) if wanted is not None else syllables
 
 
+def sung_words(voice: str, line: lines.Line, spoken: list[Syllable], lang: str) -> list[tuple[int, str]] | None:
+    """(place in the line, word) of the lyric word each spoken syllable belongs to, or None when words and syllables cannot
+    be laid side by side.
+
+    An engine's own word count is off the text's where it reads two words as one (on the, in the, I am), so each word is
+    pronounced alone and its syllables are counted; when they add up to the line's, the words are handed out in that order.
+    Otherwise the n-th word sung is the n-th of the text if there are as many. A voicebank's dictionary works word by word,
+    so its syllables name their word themselves. A respelling in `say` counts for the lyric word it stands for."""
+    if voice.startswith("diffsinger:"):
+        from .diffsinger import _words_of
+        names = _words_of(line.spoken)
+        return [(s.word, names[s.word]) for s in spoken] if spoken and max(s.word for s in spoken) + 1 == len(names) else None
+    read, lyric = _written_words(line.spoken), _words(line.text)
+    names = list(enumerate(lyric if len(lyric) == len(read) else _words(line.spoken)))
+    counts = []
+    for word in read:
+        alone = tts.backend(voice, lang).phonemize(word)
+        counts.append(len(syllabify(merge_tokens(list(alone), [0.0] * len(alone), [0.0] * len(alone)), lang)))
+    if sum(counts) == len(spoken):
+        return [name for name, count in zip(names, counts) for _ in range(count)]
+    order = sorted({s.word for s in spoken})
+    return [names[order.index(s.word)] for s in spoken] if len(order) == len(names) else None
+
+
+def pronunciation(voice: str, lang: str = "en"):
+    """text -> the sounds the engine reads in it, without stress and word breaks. '' for a script a speech voice cannot read,
+    whose sounds are unknown; a word a voicebank's dictionary lacks stands for itself."""
+    def engine_reads(text: str) -> str:
+        if voice.startswith("diffsinger:"):
+            from . import diffsinger
+            return " ".join("".join(word) for word in diffsinger.voicebank(voice.split(":", 1)[1].partition("#")[0]).phonemize(text, lang))
+        return tts.backend(voice, lang).phonemize(text)
+
+    @functools.lru_cache(maxsize=None)
+    def sounds(text: str) -> str:
+        try:
+            return "".join(c for c in engine_reads(text) if c not in STRESS_MARKS and c not in PAUSES) or text
+        except KeyError:                                 # a voicebank
+            return text
+        except ValueError:                               # a speech voice (tts.espeak_phonemes)
+            return ""
+    return sounds
+
+
 def _metric_weight(beat_in_bar: float) -> int:
     """How strong a position in the bar is: downbeat 4, beat three 3, other beats 2, off-beats 1, 16th places and finer 0."""
     for grid, weight in METRIC_WEIGHTS:
@@ -103,20 +155,20 @@ def _metric_weight(beat_in_bar: float) -> int:
     return 0
 
 
-def _stress_findings(label: str, words: list[str], syllables: list, weights: list[int], durations: list[float]) -> list[dict]:
+def _stress_findings(label: str, names: list[str], syllables: list, weights: list[int], durations: list[float]) -> list[dict]:
     """A word whose stressed syllable sits on a weaker beat than one of its unstressed syllables (and on no longer note)
-    is heard mis-accented; the stress comes from the engine's own pronunciation dictionary."""
+    is heard mis-accented; the stress comes from the engine's own pronunciation dictionary. `names`: the word of every syllable."""
     found = []
     by_word: dict[int, list[int]] = {}
     for index, syllable in enumerate(syllables):
         by_word.setdefault(syllable.word, []).append(index)
-    for word, indices in by_word.items():
+    for indices in by_word.values():
         for stressed in (i for i in indices if syllables[i].stressed):
             rival = next((i for i in indices if not syllables[i].stressed and weights[i] > weights[stressed]
                           and durations[i] >= durations[stressed]), None)
             if rival is not None:
                 found.append(finding("warn", "stress_on_weak_beat", f"{label}: stressed syllable '{syllables[stressed].text}' of "
-                                     f"'{words[word] if word < len(words) else '?'}' sits on a weaker beat than unstressed "
+                                     f"'{names[stressed]}' sits on a weaker beat than unstressed "
                                      f"'{syllables[rival].text}'; the word will sound mis-accented. Move the word so the stressed syllable "
                                      "lands on the stronger beat, or give it the longer note"))
     return found
@@ -152,9 +204,6 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
     """Findings for one line sung in `lang`. natural_pitch (MIDI) enables the range check; role 'chorus' adds chorus rules.
     line.start_beat and beats_per_bar place the notes in their bars for the stress check."""
     found = []
-    words = _words(line.text)
-    if line.say and len(_words(line.say)) != len(words):      # the voice reads other words: name the syllables by those
-        words = _words(line.say)
     groups, lead_beats, _ = lines.note_groups(line.melody, bpm)
     seconds_per_beat = 60.0 / bpm
     label = f"'{line.text}'"
@@ -164,11 +213,13 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
         return [finding("error", "unreadable_text", f"{label}: {error}")]
     speech_voice = not voice.startswith("diffsinger:")       # a voicebank folds its own syllables (weak vowels only)
     syllables = fold_weak_syllables(fit_syllables(spoken, len(groups), lang) if speech_voice else spoken, len(groups))
+    owners = sung_words(voice, line, spoken, lang)
     if len(syllables) != len(groups):
         per_word = {}
-        for syllable in spoken:
-            per_word[syllable.word] = per_word.get(syllable.word, 0) + 1
-        table = ", ".join(f"{words[i] if i < len(words) else '?'}={count}" for i, count in sorted(per_word.items()))
+        for index, syllable in enumerate(spoken):
+            owner = owners[index] if owners else (syllable.word, "".join(s.text for s in spoken if s.word == syllable.word))
+            per_word[owner] = per_word.get(owner, 0) + 1
+        table = ", ".join(f"{word}={count}" for (_place, word), count in sorted(per_word.items()))
         return [finding("error", "syllable_count", f"{label}: {len(spoken)} spoken syllables but {len(groups)} melody tokens ({table})")]
     if len(spoken) != len(syllables) and (is_english(lang) or not speech_voice):
         found.append(finding("info", "folded_syllable", f"{label}: a weak second vowel is sung inside the note before it (fire, hour ...)"))
@@ -176,9 +227,14 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
         joined = ", ".join(f"/{s.text}/ ({'+'.join(p.symbol for p in s.nucleus)})" for s in syllables if not any(s is t for t in spoken))
         found.append(finding("info", "folded_syllable", f"{label}: {joined}: vowels joined into one syllable to fit the notes; "
                              "if the language sings them apart, give the line phonemes"))
-    for word in set(words) & UNSTABLE_WORDS:
-        index = words.index(word)
-        beats = [sum(n.duration for n in groups[i]) / seconds_per_beat for i, s in enumerate(syllables) if s.word == index]
+    # The word of every sung syllable. A fold (fire, hour) keeps the first vowel, which names the word.
+    of_vowel = {id(s.nucleus[0]): owner for s, owner in zip(spoken, owners or []) if s.nucleus}
+    words = [of_vowel.get(id(s.nucleus[0])) if s.nucleus else None for s in syllables]
+    names = [owner[1] if owner else syllable.text for owner, syllable in zip(words, syllables)]
+    written = _words(line.text)
+    for word in sorted(set(written) & UNSTABLE_WORDS):
+        its_own = [name == word for name in names] if owners else [s.word == written.index(word) for s in syllables]
+        beats = [sum(n.duration for n in group) / seconds_per_beat for group, own in zip(groups, its_own) if own]
         if not beats or max(beats) < LONG_NOTE_BEATS:
             found.append(finding("warn", "unstable_word", f"{label}: '{word}' has an unsteady syllable count; give it one note of {LONG_NOTE_BEATS:g}+ beats or choose another word"))
     durations = [sum(n.duration for n in group) for group in groups]
@@ -187,7 +243,13 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
     if quick >= FAST_SYLLABLE_COUNT:
         found.append(finding("info", "fast_syllables", f"{label}: {quick} syllables are shorter than {FAST_SYLLABLE_S * 1000:.0f} ms; consonants "
                              "start to blur at this speed. If the line scores weak or sounds rushed, give it one syllable per beat"))
-    weak = [words[s.word] in WEAK_WORDS if s.word < len(words) else False for s in syllables]
+    # WEAK_WORDS is a list of English words. A syllable of theirs that the engine stresses (the second of upon), or that the
+    # line's phonemes mark, is meant to be heard and counts as a content word.
+    english = is_english(lang)
+    weak = [english and bool(owner) and owner[1] in WEAK_WORDS and not any(p.accented for p in s.nucleus) for owner, s in zip(words, syllables)]
+    if english and owners is None:
+        found.append(finding("info", "unmatched_words", f"{label}: its words could not be matched to its syllables, so the weak-word rules skip the line; "
+                             "judge its short words by ear"))
     for index, (syllable, seconds) in enumerate(zip(syllables, durations)):
         shortest = min(n.duration for n in groups[index])
         if shortest < MIN_NOTE_S:
@@ -196,16 +258,17 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
         if beats[index] <= SHORT_NOTE_BEATS and cluster:
             found.append(finding("warn", "cluster_on_short_note", f"{label}: '{syllable.text}' packs a consonant cluster into {beats[index]:g} beat"))
         ends_in_stop = bool(syllable.coda) and syllable.coda[-1].symbol[0] in PLOSIVES | AFFRICATES
-        last_of_word = index + 1 == len(syllables) or syllables[index + 1].word != syllable.word
         if beats[index] >= LONG_NOTE_BEATS and ends_in_stop:
             found.append(finding("warn", "stop_on_long_note", f"{label}: '{syllable.text}' ends in a stop but holds {beats[index]:g} beats; an open vowel (day, go, you) sustains better"))
-        if beats[index] >= LONG_NOTE_BEATS and weak[index] and last_of_word and index + 1 != len(syllables):
-            found.append(finding("warn", "weak_word_on_long_note", f"{label}: weak word '{words[syllable.word]}' holds {beats[index]:g} beats"))
+        if beats[index] >= LONG_NOTE_BEATS and weak[index] and index + 1 != len(syllables) and words[index + 1] != words[index]:
+            found.append(finding("warn", "weak_word_on_long_note", f"{label}: weak word '{names[index]}' holds {beats[index]:g} beats. If leaving it out would "
+                                 "change what the line says, keep the note and give the word its strong form (stress it in phonemes); if not, move the note "
+                                 "to a content word"))
         if (index + 1 < len(syllables) and beats[index] >= STRONG_NOTE_BEATS and beats[index + 1] >= STRONG_NOTE_BEATS
                 and ends_in_stop and syllables[index + 1].coda and syllables[index + 1].coda[-1].symbol[0] in PLOSIVES):
             found.append(finding("warn", "stop_words_in_a_row", f"{label}: two stop-ended syllables on notes of a beat or more ('{syllable.text}', '{syllables[index + 1].text}')"))
     weights = [_metric_weight((line.start_beat + lead_beats + group[0].start / seconds_per_beat) % beats_per_bar) for group in groups]
-    found += _stress_findings(label, words, syllables, weights, durations)
+    found += _stress_findings(label, names, syllables, weights, durations)
     for index, syllable in enumerate(syllables):
         exposed = durations[index] >= EXPOSED_NOTE_S or (weights[index] >= STRONG_BEAT_WEIGHT and beats[index] >= SHORT_NOTE_BEATS)
         if not exposed or not syllable.nucleus:
@@ -219,7 +282,7 @@ def lint_line(voice: str, line: lines.Line, bpm: float, natural_pitch: float | N
         if nucleus in SHORT_LAX_VOWELS and syllable.coda and syllable.coda[-1].symbol[0] in BRIGHT_CONSONANTS:
             found.append(finding("warn", "short_vowel_on_beat", f"{label}: '{syllable.text}' (it, its, sit) sits on {where}; its vowel lasts a few tens of milliseconds, so the note becomes the burst of its consonant. Give it a short off-beat note or a word with a long vowel"))
     if weak and weak[0]:
-        found.append(finding("info", "weak_opening", f"{label}: opens on the weak word '{words[0]}'; recognisers and listeners catch a line better from a content word"))
+        found.append(finding("info", "weak_opening", f"{label}: opens on the weak word '{names[0]}'; recognisers and listeners catch a line better from a content word"))
     run = 0
     for index, flag in enumerate(weak):
         run = run + 1 if flag else 0
@@ -289,7 +352,7 @@ def compare(voice: str, melody: str, texts: list[str], bpm: float, *, cache: str
             out_dir: str | None = None, asr_model: str | None = None, method: str = "auto", lang: str = "en", **options) -> list[dict]:
     """Sing each candidate wording on the same melody with any engine and score it.
 
-    Next to the score every candidate lists its 'rough' and 'crowded' syllables: a better score that comes with a newly
+    Next to the score every candidate lists its 'rough', 'crowded' and 'hiss' syllables: a better score that comes with a newly
     marked syllable has only moved the fault. Candidates must have the melody's syllable count; one that does not is
     returned with an 'error' entry.
     """
@@ -304,7 +367,7 @@ def compare(voice: str, melody: str, texts: list[str], bpm: float, *, cache: str
         scored = asr.score_line(sung.audio, OUTPUT_SR, text, asr_model, language=lang)
         judged = part.judge_line(sung)
         entry = {"text": text, "score": scored["score"], "heard": scored["heard"], "scores": scored["scores"],
-                 "rough": [f"{item['syllable']} ({item['problem']})" for item in judged["rough"]], "crowded": judged["crowded"],
+                 "rough": [f"{item['syllable']} ({item['problem']})" for item in judged["rough"]], "crowded": judged["crowded"], "hiss": judged["hiss"],
                  "ending_repaired": bool((report.get("ending") or {}).get("repaired")),
                  "last_note_periodicity": round(last_note_periodicity(sung), 2)}
         if out_dir:

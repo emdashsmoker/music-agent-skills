@@ -95,6 +95,7 @@ class Phone:
     end: float = 0.0
     word: int = 0
     stressed: bool = False
+    accented: bool = False                  # any stress mark, the secondary one too; read from the phonemes for the lyric lint
 
     @property
     def vowel(self) -> bool:
@@ -136,10 +137,10 @@ def merge_tokens(symbols: list[str], starts: list[float], ends: list[float]) -> 
     Input is one entry per phonemizer character with its time span; pauses (spaces, punctuation) separate words.
     """
     phones: list[Phone] = []
-    word, pending_stress, carry_start = 0, False, None
+    word, pending_stress, pending_accent, carry_start = 0, False, False, None
     for symbol, start, end in zip(symbols, starts, ends):
         if symbol in STRESS_MARKS:
-            pending_stress = pending_stress or symbol == "ˈ"
+            pending_stress, pending_accent = pending_stress or symbol == "ˈ", True
             carry_start = start if carry_start is None else carry_start          # the mark's time belongs to the next sound
             continue
         if symbol in PAUSES:
@@ -152,9 +153,10 @@ def merge_tokens(symbols: list[str], starts: list[float], ends: list[float]) -> 
             phones[-1].symbol += symbol if symbol == LENGTH_MARK else ""
             phones[-1].end = end
             continue
-        phones.append(Phone(symbol, start if carry_start is None else carry_start, end, word, pending_stress and symbol[0] in VOWELS))
-        if pending_stress and symbol[0] in VOWELS:
-            pending_stress = False
+        vowel = symbol[0] in VOWELS
+        phones.append(Phone(symbol, start if carry_start is None else carry_start, end, word, pending_stress and vowel, pending_accent and vowel))
+        if vowel:
+            pending_stress = pending_accent = False
         carry_start = None
     return phones
 

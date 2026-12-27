@@ -8,6 +8,7 @@ that raises the score can still sound less clear to a person, so listening decid
 """
 from __future__ import annotations
 
+import difflib
 import re
 import unicodedata
 
@@ -53,6 +54,30 @@ def match(expected: str, heard: str) -> float:
     if not expected:
         return 1.0
     return max(0.0, 1.0 - edit_distance(expected, heard) / len(expected))
+
+
+def misheard(expected: str, heard: str, pronounce) -> list[dict]:
+    """The lyric words the recogniser wrote down as other sounds: [{'word', 'heard'}].
+
+    The two texts are compared word by word, and words are the same when `pronounce(text)` gives the same sounds, so that
+    another spelling (grey, gray) is no difference. Where one word was heard as several (alone, a zone) or several as one,
+    they stay together as one entry; a word nothing was heard for has an empty 'heard'. Words heard beyond the lyric are
+    left to the score, and so is a hearing whose sounds are unknown (`pronounce` gives ''): kanji for a lyric in kana."""
+    lyric, found, sounds = normalize(expected).split(), normalize(heard).split(), {}
+
+    def sound(words: list[str]) -> str:
+        text = " ".join(words)
+        if text not in sounds:
+            sounds[text] = pronounce(text) if text else ""
+        return sounds[text]
+    different = []
+    matcher = difflib.SequenceMatcher(None, [sound([word]) for word in lyric], [sound([word]) for word in found], autojunk=False)
+    for kind, a, b, c, d in matcher.get_opcodes():
+        if kind in ("equal", "insert") or sound(lyric[a:b]) == sound(found[c:d]):
+            continue
+        pairs = [([word], [other]) for word, other in zip(lyric[a:b], found[c:d])] if b - a == d - c else [(lyric[a:b], found[c:d])]
+        different += [{"word": " ".join(words), "heard": " ".join(other)} for words, other in pairs if not other or sound(other) not in ("", sound(words))]
+    return different
 
 
 def model_for(language: str | None, model: str | None = None) -> str:

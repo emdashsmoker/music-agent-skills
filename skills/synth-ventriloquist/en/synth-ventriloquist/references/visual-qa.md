@@ -104,8 +104,8 @@ Render only the part in question when the mix hides it: the stems from the last 
 
 The line figure shows the harmonics and the pitch of a whole line. Check the level of a word, the length of its consonants and vowels, breaks in the sound and similar details in a close-up of the waveform and spectrogram of that word.
 
-- Key words: pick the title phrase, the chorus hook, the long note at the climax and the words whose loss changes the meaning of the line (imperative verbs, negations, quantities and the like), whatever their recognition score or marks.
-- Risky words: pick words on the evidence of recognised text that differs from the lyric, `ROUGH` and `crowded` marks, lyric warnings from `lint` and similar signs.
+- Key words: pick the title phrase, the hook and the first line of the chorus, repeated lines, the last line of the song, the long note at the climax and the words whose loss changes the meaning of the line (imperative verbs, negations, quantities, possessives and the like), whatever their recognition score or marks. Check repeated lines first, because one fault there is heard at every repeat.
+- Risky words: pick words on the evidence of recognised text that differs from the lyric, `ROUGH`, `crowded` and `HISS` marks, lyric warnings from `lint` and similar signs.
 - Words to check for stress: pick syllables with an intended emphasis, stressed syllables that are far too loud, stressed syllables quieter than their neighbours (ee vowels and the like), function words louder than the stressed syllable and similar cases. Compare the level of the syllables within a line and start from the largest differences. The `quiet` of `ROUGH` marks only syllables that are barely audible, and no mark shows a syllable that is too loud.
 - Other suspicious words: pick any word that seems wrong in the line figure, the numbers, its place in the melody, a listening comment from the user or anywhere else, whether or not the criteria above name it.
 - Audio: use the dry vocal stem in `samples/<project>/`. In the mix the backing can mask the consonants.
@@ -115,6 +115,7 @@ The line figure shows the harmonics and the pitch of a whole line. Check the lev
 - Range: include the syllables before and after the word as the reference for level and length. `start_s` is where the vowel starts, so start the range before the first consonant of the word.
 - Reading the waveform: check the level against the neighbouring syllables, the order of level between stressed and weak syllables, the duration of the vowel, sudden breaks and similar signs. The amplitude axis has a fixed range, so compare small level differences by the RMS of each syllable. Use the same numbers in an environment that cannot show pictures.
 - Reading the spectrogram: check the length and strength of the consonants, the closure and burst of plosives, the boundary between consonant and vowel and similar signs.
+- Reading a key word: it is normal when the vowel reaches the level of the neighbouring syllables at the start of its note, voiced consonants show harmonic stripes, and the short sounds at the syllable boundaries are quieter than the vowels. When one of these does not hold, treat the word as a suspected fault.
 - Follow-up: compare each word with a suspected fault against candidates through the word-choice procedure in `vocals.md`, and record it in the delivery note as a line to check by ear. The user's ear gives the final verdict.
 
 ## Reading spectrograms
