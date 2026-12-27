@@ -51,6 +51,10 @@ Changelog rules
 - Added the `--reading` option to `vocal-try`, which compares speed, respelling and phonemes for the same words (#98)
 - Fixed the weak-word rules of `lint` never reporting (they appear as info on English lines) (#98)
 - Added guidance on key words, the rhythm of a whole line, word boundaries, strong forms and remedies by cause (#98)
+- Added the `lyrics.thin_line_end` entry to `lint` for lines that end on a short ɪ and a nasal (in, him, skin) (shown as info) (#99)
+- Added guidance on avoiding words that are easily rushed or covered by the backing from the first draft of the lyrics (#99)
+- Added guidance on preferring a long vowel to a weak -ing at the end of chorus and title lines (#99)
+- Changed the words recommended for held notes to leave out the oo vowel and nasals after a short ɪ (#99)
 
 * 쉼 앞 끝 자음의 길이를 낭독의 가청 구간으로 변경 (음표의 나머지는 모음에 배정) (#96)
 * 긴 모음의 연장 시작 지점을 앞 자음의 음색 소멸 이후로 변경 (#96)
@@ -73,6 +77,10 @@ Changelog rules
 * `vocal-try`에 같은 문구의 낭독 속도, 낭독 원고, 발음 기호를 비교하는 `--reading` 옵션 추가 (#98)
 * `lint`의 약한 기능어 규칙이 작동하지 않는 오류 수정 (영어 줄에 정보 항목으로 표시) (#98)
 * 핵심 단어, 줄 단위의 박자, 단어 경계, 강형 발음, 원인별 수정 수단에 대한 지침 추가 (#98)
+* `lint`에 줄 끝의 짧은 ɪ와 비음 조합(in, him, skin 등)을 알리는 `lyrics.thin_line_end` 정보 항목 추가 (#99)
+* 급한 발음과 반주의 가림에 취약한 단어를 가사 작성 단계부터 피하는 지침 추가 (#99)
+* 후렴과 제목의 줄 끝에 약한 -ing보다 긴 모음을 우선하는 지침 추가 (#99)
+* 긴 음의 권장 단어 범위 변경 (oo 모음과 짧은 ɪ 뒤의 비음 제외) (#99)
 
 ### synth-ventriloquist
 - Changed closing consonants before a rest to last only as long as they are heard in the reading, with the rest of the note given to the vowel (#96)
@@ -93,6 +101,10 @@ Changelog rules
 - Fixed the weak-word rules of `lint` and `lyric-lint` naming the wrong word after words read as one (on the, in the) (#98)
 - Changed the weak-word rules to apply to English lines only and to leave out function words stressed in `phonemes` (#98)
 - Added guidance on key words, the rhythm of a whole line, word boundaries, strong forms and remedies by cause (#98)
+- Added the `thin_line_end` finding to `lint` and `lyric-lint` for lines that end on a short ɪ and a nasal (in, him, skin) (shown as info) (#99)
+- Added guidance on avoiding words that are easily rushed or covered by the backing from the first draft of the lyrics (#99)
+- Added guidance on preferring a long vowel to a weak -ing at the end of chorus and title lines (#99)
+- Changed the recommended line ends and held vowels to leave out "you" and the oo vowel (#99)
 
 * 쉼 앞 끝 자음의 길이를 낭독의 가청 구간으로 변경 (음표의 나머지는 모음에 배정) (#96)
 * 유성 자음 뒤 모음의 연장 시작 지점을 해당 자음의 음색 소멸 이후로 변경 (#96)
@@ -112,6 +124,10 @@ Changelog rules
 * `lint`와 `lyric-lint`의 약한 기능어 규칙이 한 단어로 붙여 읽는 표현(on the, in the) 뒤에서 다른 단어를 지목하는 오류 수정 (#98)
 * 약한 기능어 규칙의 적용 대상을 영어 줄의 강세 없는 기능어로 변경 (#98)
 * 핵심 단어, 줄 단위의 박자, 단어 경계, 강형 발음, 원인별 수정 수단에 대한 지침 추가 (#98)
+* `lint`와 `lyric-lint`에 줄 끝의 짧은 ɪ와 비음 조합(in, him, skin 등)을 알리는 `thin_line_end` 정보 항목 추가 (#99)
+* 급한 발음과 반주의 가림에 취약한 단어를 가사 작성 단계부터 피하는 지침 추가 (#99)
+* 후렴과 제목의 줄 끝에 약한 -ing보다 긴 모음을 우선하는 지침 추가 (#99)
+* 줄 끝의 권장 단어와 긴 음의 권장 모음 변경 (you와 oo 모음 제외) (#99)
 
 ## 2026-12-25
 
