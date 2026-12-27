@@ -55,7 +55,7 @@ Changelog rules
 - Added guidance on avoiding words that are easily rushed or covered by the backing from the first draft of the lyrics (#99)
 - Added guidance on preferring a long vowel to a weak -ing at the end of chorus and title lines (#99)
 - Changed the words recommended for held notes to leave out the oo vowel and nasals after a short ɪ (#99)
-- Added weak words kept in the lyrics (a short ɪ with a nasal, a line-end oo or weak -ing) to the words to check in a close-up (#100)
+- Added words that are easily lost (a short ɪ with a nasal, a line-end oo or weak -ing) to the words to check in a close-up (#100, #101)
 
 * 쉼 앞 끝 자음의 길이를 낭독의 가청 구간으로 변경 (음표의 나머지는 모음에 배정) (#96)
 * 긴 모음의 연장 시작 지점을 앞 자음의 음색 소멸 이후로 변경 (#96)
@@ -82,7 +82,7 @@ Changelog rules
 * 급한 발음과 반주의 가림에 취약한 단어를 가사 작성 단계부터 피하는 지침 추가 (#99)
 * 후렴과 제목의 줄 끝에 약한 -ing보다 긴 모음을 우선하는 지침 추가 (#99)
 * 긴 음의 권장 단어 범위 변경 (oo 모음과 짧은 ɪ 뒤의 비음 제외) (#99)
-* 단어 확대 대상에 가사에 유지된 취약 단어 추가 (짧은 ɪ와 비음 조합, 줄 끝의 oo와 약한 -ing) (#100)
+* 단어 확대 대상에 전달력 취약 단어 추가 (짧은 ɪ와 비음 조합, 줄 끝의 oo와 약한 -ing) (#100, #101)
 
 ### synth-ventriloquist
 - Changed closing consonants before a rest to last only as long as they are heard in the reading, with the rest of the note given to the vowel (#96)
@@ -107,7 +107,7 @@ Changelog rules
 - Added guidance on avoiding words that are easily rushed or covered by the backing from the first draft of the lyrics (#99)
 - Added guidance on preferring a long vowel to a weak -ing at the end of chorus and title lines (#99)
 - Changed the recommended line ends and held vowels to leave out "you" and the oo vowel (#99)
-- Added weak words kept in the lyrics (a short ɪ with a nasal, a line-end oo or weak -ing) to the words to check in a close-up (#100)
+- Added words that are easily lost (a short ɪ with a nasal, a line-end oo or weak -ing) to the words to check in a close-up (#100, #101)
 
 * 쉼 앞 끝 자음의 길이를 낭독의 가청 구간으로 변경 (음표의 나머지는 모음에 배정) (#96)
 * 유성 자음 뒤 모음의 연장 시작 지점을 해당 자음의 음색 소멸 이후로 변경 (#96)
@@ -131,7 +131,7 @@ Changelog rules
 * 급한 발음과 반주의 가림에 취약한 단어를 가사 작성 단계부터 피하는 지침 추가 (#99)
 * 후렴과 제목의 줄 끝에 약한 -ing보다 긴 모음을 우선하는 지침 추가 (#99)
 * 줄 끝의 권장 단어와 긴 음의 권장 모음 변경 (you와 oo 모음 제외) (#99)
-* 단어 확대 대상에 가사에 유지된 취약 단어 추가 (짧은 ɪ와 비음 조합, 줄 끝의 oo와 약한 -ing) (#100)
+* 단어 확대 대상에 전달력 취약 단어 추가 (짧은 ɪ와 비음 조합, 줄 끝의 oo와 약한 -ing) (#100, #101)
 
 ## 2026-12-25
 
