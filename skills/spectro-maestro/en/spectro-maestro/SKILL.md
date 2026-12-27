@@ -177,7 +177,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Fix the rhythm of the melody, write the lyrics, check syllable counts and stress with `lint`
     + `studio vocal-check song.yaml` : sing the vocal alone before mixing and check the recognition match per line, suspect syllables (`ROUGH`, `CROWDED`, `HISS`), misheard words and pitch error
     + For weak lines and marked lines, look at the picture and the solo clip
-    + For key words (the title phrase, repeated lines, words whose loss changes the meaning and the like), risky words (a recognition mismatch, `ROUGH`, `CROWDED`, `HISS`, a lyric warning, a stress that is too strong or too weak and the like) and any other word that seems wrong, check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
+    + For key words (the title phrase, repeated lines, words whose loss changes the meaning and the like), risky words (a recognition mismatch, `ROUGH`, `CROWDED`, `HISS`, a lyric warning, a weak word kept in the lyrics, a stress that is too strong or too weak and the like) and any other word that seems wrong, check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
     + `studio vocal-try song.yaml --line N --text "candidate"` : compare candidates with the same number of syllables (to keep the words and compare readings only, `--reading "{speed: 1.0}"`)
     + When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the solo vocal and the list of suspected words before mixing and ask for their listening comments
 - The match score is a detector that picks lines to listen to
