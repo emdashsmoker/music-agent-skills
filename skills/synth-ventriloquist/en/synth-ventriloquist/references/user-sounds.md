@@ -14,7 +14,7 @@ The same sound serves different purposes in different contexts. For example, a s
 
 When the request names the purpose and the part, proceed at once. When it does not, look at the file first and ask about the assumed purpose in one go.
 
-- Samples: check length, number of hits, pitch, tempo, channels, key and BPM written in the file name, and so on.
+- Samples: check length, number of hits, pitch, tempo, channels, key and BPM written in the file name, and so on. When audio input is supported, also check the timbre by direct listening.
 - SoundFonts: check the list of banks and presets, and so on.
 - Plug-ins: check name, instrument or effect, parameters, default sound, and so on.
 

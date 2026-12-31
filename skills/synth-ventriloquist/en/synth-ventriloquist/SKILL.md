@@ -94,6 +94,8 @@ Collect the plan in one round of questions. Skip what the user already stated, a
 
 When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it. When the purpose or the part is missing from the request, look at the file first, state the assumed purpose and have it confirmed.
 
+When the user gives the audio of a reference song or an existing song and audio input is supported, listen to it directly from start to finish before writing the plan back. Follow Direct listening in `references/visual-qa.md` for finding out whether it is supported and for the method. Identify traits such as rhythm, bass, timbre, development and mood; for tempo, key and length, measurements take precedence. Compare the traits with the genre material below, write them into the plan and have the user confirm them.
+
 `python scripts/lmms_tool.py genres <name>` prints the profile for a style, and `references/genres.md` describes the idiom. For a style without a profile, plan from your own knowledge of the genre and state your assumptions.
 
 Then write the plan back in a few lines: title, genre, tempo, key, sections with bar counts and total length, parts per section, the contrast-section devices and their reasons, the chord progression, the vocal approach, the mix style and its adherence, and what will be delivered. Choose the contrast-section device from the list in `references/composing.md`, and next to it name one device from a means other than the chosen device's as the comparison. Wait for the user's confirmation or changes. If nobody is there to answer, proceed with the defaults and put the assumptions at the top of the delivery notes.
@@ -140,7 +142,7 @@ Check: `produce` finished and `out/report.txt` exists.
 
 ### Stage 6: Review
 
-Read `references/visual-qa.md` and do the review pass: `report.txt`, then every figure. Look at the images. Compare what they show with the plan. When audio input is supported, listen directly to the first finished render and the final render from start to finish, and listen again to the suspicious stretches as short clips. For each problem, find the cause in `references/mixing.md`, change the script (arrangement and levels before EQ), and run Stage 5 again.
+Read `references/visual-qa.md` and do the review pass: `report.txt`, then every figure. Look at the images. Compare what they show with the plan. When audio input is supported, listen directly to the first finished render and the final render from start to finish, check them from the viewpoints of plan, arrangement, sound and singing, and listen again to the suspicious stretches as short clips. For each problem, find the cause in `references/mixing.md`, change the script (arrangement and levels before EQ), and run Stage 5 again.
 
 Stop iterating when the report is clean or when the remaining findings are intended. If the same three or more warnings survive two rounds, stop and show them to the user with the figures.
 

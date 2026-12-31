@@ -135,8 +135,17 @@ Direct listening is a supporting check through the audio input of the model doin
 
 Order of listening:
 
-1. Full listen: hear the first finished render and the final render from start to finish and check the development of the song, the section changes, the overall impression, unexpected sounds and the like.
+1. Full listen: hear the first finished render and the final render once each from start to finish, and sort what was heard by the viewpoints below.
 2. Close listen: hear, as short clips, the suspicious stretches found in the numbers, the figures and the full listen, the key words of the vocal, the stretches that were fixed and the like. Short clips make quiet sounds and exact times easier to read.
+
+Viewpoints of the full listen:
+
+- Plan: check whether it fits the agreed mood and the conventions of the genre. Compare drums, bass, timbre and development with the profile from `genres <name>` and with `genres.md`.
+- Arrangement: check how well the hook sticks, tedium of repetition, contrast and changes between sections, effect of the peak and the like.
+- Sound: check balance, masking, noise, sense of space, unexpected sounds and the like.
+- Singing (vocal songs): check clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like.
+
+For each viewpoint write down the time in the song, what was heard and the action, and write none when no fault was found.
 
 Method:
 
@@ -148,9 +157,8 @@ Method:
 Using the results:
 
 - For pitch, level, timing and left-right position, the numbers and figures take precedence. A model's listening can be less accurate on these, and some models merge stereo to mono.
-- Use the naturalness of the timbre, pronunciation, noise, the overall impression and the like to pick further suspicious stretches.
-- Confirm a fault found by listening with the numbers and figures of the same stretch before fixing it.
-- Put a fault that the numbers and figures do not confirm on the user's listening list.
+- Confirm faults in sound and singing with the numbers and figures of the same stretch before fixing them. Put unconfirmed ones on the user's listening list.
+- Compare opinions on plan and arrangement with the genre material and the script, and apply them within the agreed plan. Propose changes beyond the plan to the user.
 - State in the delivery note the files and stretches listened to, what was heard and how it compared.
 
 ## When pictures and numbers disagree
