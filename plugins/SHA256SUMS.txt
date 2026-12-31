@@ -1,0 +1,2 @@
+e6a1c20ce8f5d0f68f18f8663b8d613f3f638e7dcaa9b3f834f5f2f6466207fd  music-agent-skills-en-plugin.zip
+64c507b07a6f98d1148887bc9d26e33cb806cdc894a28a460556f42e648ca3b5  music-agent-skills-ko-plugin.zip
