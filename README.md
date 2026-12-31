@@ -38,6 +38,16 @@ The project archives of the LMMS demos open in LMMS 1.2 or newer. `HOW_TO_OPEN.t
 
 ## Installation
 
+The all-skills plugin is a zip file that installs every skill in this repository. It works in agents that follow the [Agent Plugins](https://agent-plugins.org/specification) standard and in Claude. Install individual skills when you need only some of them or when your agent does not support plugins.
+
+### All-skills plugin
+
+- Download the [English edition](plugins/music-agent-skills-en-plugin.zip?raw=true) or the [Korean edition](plugins/music-agent-skills-ko-plugin.zip?raw=true).
+- The plugin installs every skill at once, so skip individual installation.
+- The SHA-256 checksums are in [`plugins/SHA256SUMS.txt`](plugins/SHA256SUMS.txt).
+
+### Individual skills
+
 Each skill folder holds the install packages, a checksum file, the plugin folders and the demo songs.
 
 ```
@@ -53,10 +63,13 @@ skills/<skill-name>/
 ```
 
 - A `.skill` file is a zip archive of the skill folder. Where only `.zip` uploads are accepted, rename the extension to `.zip`.
-- A `-plugin.zip` file installs the skill in agents that support plugins. It works in agents that follow the [Agent Plugins](https://agent-plugins.org/specification) standard and in Claude.
+- A `-plugin.zip` file installs the skill in agents that support plugins.
 - The `.skill` file and the `-plugin.zip` file hold the same skill, so install only one of them.
 - To install from a folder, download this repository and copy `en/skills/<skill-name>/` into your agent's skills folder. For the Korean edition, copy `ko/skills/<skill-name>/`.
-- The Korean and English editions of a skill share one skill name. Install one of the two.
+
+### Before you install
+
+- The Korean and English editions of a skill share one skill name, so install only one of them.
 - On claude.ai with access to outside addresses such as GitHub and Hugging Face blocked, or on a closed network, the skills cannot install their dependencies at run time. In that case, use [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder) in an environment with network access to build a dependency skill that holds the required files. Then load the dependency skill together with the original skill. Large dependencies such as LMMS and the vocal models exceed the skill upload limit and are hard to fit in a dependency skill.
 
 ## Updates
@@ -119,6 +132,16 @@ LMMS 데모의 프로젝트 압축 파일은 LMMS 1.2 이상에서 열 수 있�
 
 ## 설치
 
+전체 스킬 플러그인은 이 저장소의 모든 스킬을 함께 설치하는 zip 파일입니다. [Agent Plugins](https://agent-plugins.org/specification) 표준을 따르는 에이전트와 Claude에서 사용할 수 있습니다. 일부 스킬만 필요하거나 에이전트가 플러그인을 지원하지 않으면 개별 스킬을 설치합니다.
+
+### 전체 스킬 플러그인
+
+- [한국어판](plugins/music-agent-skills-ko-plugin.zip?raw=true) 또는 [영어판](plugins/music-agent-skills-en-plugin.zip?raw=true)을 내려받습니다.
+- 플러그인 하나로 모든 스킬이 설치되므로 개별 설치는 생략합니다.
+- SHA-256 체크섬은 [`plugins/SHA256SUMS.txt`](plugins/SHA256SUMS.txt)에 있습니다.
+
+### 개별 스킬
+
 스킬 폴더마다 설치용 패키지, 체크섬 파일, 플러그인 폴더, 데모 곡이 들어 있습니다.
 
 ```
@@ -134,11 +157,14 @@ skills/스킬명/
 ```
 
 - `.skill` 파일은 스킬 폴더를 묶은 zip 파일입니다. `.zip` 파일만 업로드할 수 있는 환경에서는 확장자를 `.zip`으로 변경한 후 업로드합니다.
-- `-plugin.zip` 파일은 플러그인을 지원하는 에이전트에 스킬을 설치할 때 사용합니다. [Agent Plugins](https://agent-plugins.org/specification) 표준을 따르는 에이전트와 Claude에서 사용할 수 있습니다.
+- `-plugin.zip` 파일은 플러그인을 지원하는 에이전트에 스킬을 설치할 때 사용합니다.
 - `.skill` 파일과 `-plugin.zip` 파일에는 같은 스킬이 들어 있으므로 하나만 설치해야 합니다.
 - 폴더로 설치하려면 이 저장소를 내려받아 `ko/skills/스킬명/` 폴더를 에이전트의 스킬 폴더에 복사합니다. 영어판은 `en/skills/스킬명/` 폴더를 복사합니다.
-- 한국어판과 영어판은 같은 스킬 이름을 사용합니다. 둘 중 하나만 설치해야 합니다.
-- claude.ai처럼 GitHub, Hugging Face 등 외부 주소의 접근이 차단된 환경이나 폐쇄망에서는 스킬이 실행 중에 의존성을 설치할 수 없습니다. 이 경우 네트워크를 사용할 수 있는 환경에서 [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder)로 필요한 파일을 포함한 의존성 스킬을 사전에 생성합니다. 생성한 의존성 스킬은 원래 스킬과 함께 로드합니다. 다만 LMMS, 보컬 모델처럼 용량이 큰 의존성은 스킬 업로드 한도를 넘어서 의존성 스킬에 포함하기 어렵습니다.
+
+### 설치 전 확인 사항
+
+- 한국어판과 영어판은 스킬 이름이 같으므로 둘 중 하나만 설치합니다.
+- GitHub, Hugging Face 등 외부 주소에 대한 접근이 차단된 claude.ai 환경이나 폐쇄망에서는 스킬이 실행 중에 의존성을 설치할 수 없습니다. 이 경우 네트워크를 사용할 수 있는 환경에서 [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder)로 필요한 파일을 포함한 의존성 스킬을 사전에 생성합니다. 생성한 의존성 스킬은 원래 스킬과 함께 로드합니다. 다만 LMMS, 보컬 모델처럼 용량이 큰 의존성은 스킬 업로드 한도를 넘어서 의존성 스킬에 포함하기 어렵습니다.
 
 ## 업데이트
 

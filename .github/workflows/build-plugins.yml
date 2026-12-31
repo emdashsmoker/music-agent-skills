@@ -1,0 +1,43 @@
+# Keeps plugins/ in step with skills/ on main.
+# If this workflow is unavailable, run .github/scripts/build_plugins.py by hand
+# and commit plugins/.
+name: Build category plugins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "skills/**"
+      - "README.md"
+      - ".github/scripts/build_plugins.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One run at a time, so two runs never push different builds.
+concurrency:
+  group: build-plugins
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Build
+        run: python3 .github/scripts/build_plugins.py
+      - name: Commit
+        run: |
+          git add plugins
+          if git diff --cached --quiet; then
+            echo "The plugins are up to date."
+            exit 0
+          fi
+          source_commit=$(git rev-parse HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rebuild category plugins" -m "Built from ${source_commit}."
+          git pull --rebase origin main
+          git push origin HEAD:main
