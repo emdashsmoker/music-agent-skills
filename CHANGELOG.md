@@ -46,6 +46,7 @@ Changelog rules
 - Added a plugin package (`-plugin.zip`) for the Korean and English editions of every skill, with a manifest for the Agent Plugins standard (`plugin.json`) and one for Claude (`.claude-plugin/plugin.json`) (#106)
 - Changed the source location of every skill from `ko/<skill name>/` to `ko/skills/<skill name>/` so that `ko/` and `en/` can be installed as plugin folders (same for `en/`) (#106)
 - Action needed: replace links to the old source folders with the new path (#106)
+- Added a plugin in `plugins/` that installs every skill together (#108)
 
 * 오디오 입력 지원 모델의 보조 검수로 직접 청취 추가 (첫 전체 렌더와 최종 렌더의 전체 청취, 짧은 클립의 구간 청취) (#102)
 * 전체 청취에 기획, 편곡, 사운드, 가창의 확인 관점 추가 (#102)
@@ -63,6 +64,7 @@ Changelog rules
 * 모든 스킬의 한국어판과 영어판에 플러그인 패키지(`-plugin.zip`) 추가 (Agent Plugins 표준용 `plugin.json`과 Claude용 `.claude-plugin/plugin.json` 포함) (#106)
 * `ko/`와 `en/`의 플러그인 폴더 설치를 위해 모든 스킬의 소스 위치를 `ko/스킬 이름/`에서 `ko/skills/스킬 이름/`으로 변경 (`en/`도 동일) (#106)
 * 기존 소스 폴더 링크의 새 경로 교체 필요 (#106)
+* 모든 스킬을 함께 설치하는 플러그인을 `plugins/`에 추가 (#108)
 
 ### spectro-maestro
 - Changed the way to fill in unknown genre conventions from web search to external material in general (provided by the user, collected with the user's permission) (#103)
