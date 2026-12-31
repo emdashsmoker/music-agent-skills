@@ -125,6 +125,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The questions, defaults and summary form are in `references/planning.md`
     + Choose the device for contrast sections (bridge, break) from the list in `references/composition.md`, following its order of grounds
 - Start by reading the genre's conventions with `studio genres <id>`
+    + Compare them with the model's own knowledge and fill in what is lacking as described under 'Checking the genre's conventions' in `references/genres.md`
     + For genres that are not in the list see `references/genres.md`
     + Do not use the `song` starter of a genre file as a ground for planning (it is the starting point for the syntax of step 2)
 - Respect lyrics, melodies and references the user provides as they are
@@ -211,7 +212,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - When audio input is supported, add direct listening as a supporting check ('Direct listening' in `references/mixing-qa.md`)
     + Listen to the first full render and the final render from start to finish and check them from the viewpoints of plan, arrangement, sound and singing
     + Listen again to the suspicious stretches as short clips
-    + Compare a fault found by listening with the numbers, the pictures, the genre material and the like before fixing it
+    + Compare a fault found by listening with the numbers, the pictures, the genre's conventions and the like before fixing it
 - Check the start and the end of the song separately
     + See that the overview waveform tapers at the end and that there is no `ending_drop_db` finding
 - Balances that must hold

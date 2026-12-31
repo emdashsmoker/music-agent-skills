@@ -33,6 +33,16 @@
 | Experimental | idm (140), ambient (70) |
 | Orchestral support | cinematic (110) |
 
+## Checking the genre's conventions
+- Check the conventions of a genre by using the following sources together
+    + The skill : the description of the conventions from `genres <id>`
+    + The model : its own knowledge of the genre (drums, bass, harmony, timbre, development and the like)
+    + External material : material the user provides, material collected with the user's permission and the like
+- When the model's knowledge is lacking or differs from the skill's description, fill it in with external material
+    + When the request does not say whether external material may be collected, ask about it in the planning questions
+    + When no external material can be obtained, ask the user for a reference song, the traits of the genre and the like
+- When the sources differ from each other, the user's instructions and the material the user provides take precedence. Write the remaining differences into the plan summary and have the user confirm them
+
 ## Genres not in the list
 - Start from the closest genre
     + Pick the genre whose tempo, drum pattern and bass approach are most alike
@@ -40,9 +50,7 @@
 - For a request that mixes two genres, choose one as the skeleton and lay the other's characteristic elements on top
     + Skeleton : drums, bass and tempo
     + Laid on top : lead timbre, harmony, structure
-- Do not guess conventions you do not know
-    + Ask the user for a reference song or for the traits
-    + Where web search is allowed, look up tempo, rhythm, signature timbres and structure before proceeding
+- Do not guess conventions you do not know: fill them in as described under 'Checking the genre's conventions' above before proceeding
 
 ## Structure of a genre file
 ```yaml

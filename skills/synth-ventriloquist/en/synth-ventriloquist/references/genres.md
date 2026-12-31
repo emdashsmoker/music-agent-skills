@@ -8,6 +8,7 @@ For a style without a profile (there are far more styles than this list covers),
 
 ## Contents
 
+- Checking the genre's conventions
 - Grid legend
 - House family
 - Techno family
@@ -20,6 +21,16 @@ For a style without a profile (there are far more styles than this list covers),
 - Synth styles: synthpop, synthwave, darksynth, doomer
 - Listening styles: IDM, ambient, downtempo, trip hop, lo-fi, vaporwave, chiptune
 - Song forms
+
+## Checking the genre's conventions
+
+Check the conventions of a genre by using the following sources together.
+
+- The skill: the recipes on this page and the profile from `genres <name>`.
+- The model: its own knowledge of the genre (drums, bass, harmony, timbre, development and the like).
+- External material: material the user provides, material collected with the user's permission and the like.
+
+When the model's knowledge is lacking or differs from the skill, fill it in with external material. When the request does not say whether external material may be collected, ask about it in the planning questions. When no external material can be obtained, ask the user for a reference song, the traits of the genre and the like. When the sources differ from each other, the user's instructions and the material the user provides take precedence. Write the remaining differences into the plan and have the user confirm them.
 
 ## Grid legend
 
