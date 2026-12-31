@@ -27,6 +27,23 @@ Changelog rules
 - (Push) Commit on top of the latest main and push directly to main.
 -->
 
+## 2026-12-31
+
+### Common
+- Added direct listening to the review as a supporting check for models with audio input (a full listen of the first full render and the final render, a close listen in short clips) (#102)
+- Added plan, arrangement, sound and singing viewpoints to the full listen (#102)
+- Added a step that identifies the traits of a reference song given by the user before the plan summary (#102)
+- Added direct listening to the check of the user's samples (#102)
+- Added whether direct listening was done and what it showed to the final report (#102)
+- Changed the note that the model cannot hear to state that every step is completed without audio input (#102)
+
+* 오디오 입력 지원 모델의 보조 검수로 직접 청취 추가 (첫 전체 렌더와 최종 렌더의 전체 청취, 짧은 클립의 구간 청취) (#102)
+* 전체 청취에 기획, 편곡, 사운드, 가창의 확인 관점 추가 (#102)
+* 기획 요약 전 단계에 사용자 레퍼런스 곡의 특징 파악 절차 추가 (#102)
+* 사용자 샘플의 확인 항목에 직접 청취 추가 (#102)
+* 최종 보고 항목에 직접 청취의 수행 여부와 결과 추가 (#102)
+* 모델의 청취 불가 안내를 오디오 입력 없이 모든 단계를 완료하는 안내로 변경 (#102)
+
 ## 2026-12-27
 
 ### spectro-maestro
