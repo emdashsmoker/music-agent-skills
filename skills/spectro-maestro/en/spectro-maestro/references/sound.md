@@ -4,7 +4,7 @@
 - List of names : `python scripts/studio.py instruments`
 - One instrument alone : `python scripts/studio.py audition bass_303 --notes A1,A2,C2 --beats 1`
     + Outputs a picture of waveform and spectrum (`audition/<name>.png`) and numbers (spectral centroid, strongest frequency, duration)
-    + Since the sound cannot be heard, the timbre is checked through the picture and the numbers
+    + Check the timbre through the picture and the numbers, and when audio input is supported, also listen directly to `audition/<name>.wav` saved with them ('Direct listening' in `mixing-qa.md`)
 - Audition a modified patch : `--patch '{filter: {cutoff: 900, res: 0.6}}'`
 
 ## Drum instruments

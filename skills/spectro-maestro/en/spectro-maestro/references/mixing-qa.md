@@ -111,6 +111,7 @@
     + Step 1 : numbers and findings (`== metrics ==`, `== findings ==`)
     + Step 2 : the section table (`== sections ==`)
     + Step 3 : open the six pictures yourself
+- When audio input is supported, add direct listening after step 3 ('Direct listening' below)
 - Looking at the pictures is a formal step that cannot be skipped
     + Numbers test only fixed items
     + Pictures reveal faults no rule covers (holes, stripes, a one-sided image, unexpected empty stretches)
@@ -174,6 +175,28 @@
 - `stereo.png` : left-right correlation and width per band
     + Stretches where correlation drops below 0 lose sound in mono
     + The low end must stay in the centre
+
+## Direct listening
+- Direct listening is a supporting check through the audio input of the model doing the work
+    + Do it after the numbers and pictures, when both the model and the environment support audio input
+    + Find out whether it is supported by actually passing a short clip
+    + Treat it as unsupported when only a transcript or another tool's description arrives
+    + When it is unsupported or the audio cannot be passed, complete the review from the numbers and pictures alone
+- Order of listening
+    + Full listen : hear the first full render and the final render from start to finish and check the development of the song, the section changes, the overall impression, unexpected sounds and the like
+    + Close listen : hear, as short clips, the suspicious stretches found in the numbers, the pictures and the full listen, the key words of the vocal, the stretches that were fixed and the like (short clips make quiet sounds and exact times easier to read)
+- Method
+    + Fit the format, length and size of the audio to the limits of the environment (where audio passed earlier also counts, go by the running total)
+    + When a limit is exceeded, split the whole song into consecutive stretches and listen to them in order
+    + Listen to the vocal both alone and in the mix
+    + When comparing candidates, or before and after a fix, use clips of the same stretch matched in loudness
+    + Write down what was heard with its time in the song first, then compare it with the song file, the numbers and the pictures (notes written first separate what was heard from what was already known)
+- Using the results
+    + Pitch, level, timing and left-right position : the numbers and pictures take precedence (a model's listening can be less accurate on these, and some models merge stereo to mono)
+    + Naturalness of the timbre, pronunciation, noise, the overall impression and the like : use them to pick further suspicious stretches
+    + Confirm a fault found by listening with the numbers and pictures of the same stretch before fixing it
+    + Put a fault that the numbers and pictures do not confirm on the user's listening list
+    + State in the report the files and stretches listened to, what was heard and how it compared
 
 ## Common problems and remedies
 
