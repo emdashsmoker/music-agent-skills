@@ -46,7 +46,7 @@ Do this once when starting the work. Guessing whether audio input is supported e
 2. Pass the sample to the model and judge what was heard before opening the answer file, without the results of other tools such as waveform analysis or a transcript.
 3. Compare the judgement with the answer file and judge the test passed when they match. When they do not, test once more with a new sample.
 
-When there is no way to pass audio or the test is not passed, judge audio input unsupported and do every stage from the measurements and figures. 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that stage is then done without skipping it.
+When there is no way to pass audio or the test is not passed, judge audio input unsupported and do every stage from the measurements and figures. Before the next stage, report the result and its grounds to the user (how what was heard compared with the answer, how passing the audio failed and the like), then go on without waiting for a reply. 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that stage is then done without skipping it.
 
 ## Making a new song
 

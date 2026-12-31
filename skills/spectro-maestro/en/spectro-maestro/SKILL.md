@@ -75,6 +75,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Listening : pass the sample to the model and judge what was heard before opening the answer file (without the results of other tools such as waveform analysis or a transcript)
     + Check : compare the judgement with the answer file, judge the test passed when they match, and test once more with a new sample when they do not
     + When there is no way to pass audio or the test is not passed, judge audio input unsupported and do every step from the numbers and pictures
+    + Before the next step, report the result and its grounds to the user (how what was heard compared with the answer, how passing the audio failed and the like), then go on without waiting for a reply
     + 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that step is then done without skipping it
 - Decide first what kind of environment this is
     + Disposable environment (container, sandbox, CI) : install right away without asking
