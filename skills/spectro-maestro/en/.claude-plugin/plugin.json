@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "spectro-maestro",
+  "description": "Renders a YAML song file with its own Python synthesizer, mixer and mastering chain, so a finished song needs no DAW. It can export the result as audio, MIDI, project JSON, LMMS and DAWproject files.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/music-agent-skills/tree/main/skills/spectro-maestro",
+  "repository": "https://github.com/emdashsmoker/music-agent-skills",
+  "license": "AGPL-3.0-or-later"
+}

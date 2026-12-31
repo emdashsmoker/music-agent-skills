@@ -1,2 +1,4 @@
+8f63bdf9da6a4f842317300dc81da1840917cdd3099d9a2b3a2ad715106bf395  spectro-maestro-en-plugin.zip
 e47415e743dc2c70cc90a8cd90838a980f45a2222c16131b61ceb94c5acecf60  spectro-maestro-en.skill
+0b35ae53d3f1477c8f399d21f62434dd61a5c15e087f9474b394d1dcc7317a13  spectro-maestro-ko-plugin.zip
 6df9cd952292c3647a3d4a574650cbdd580809544c5c9ed9ea783416f3fa30f7  spectro-maestro-ko.skill

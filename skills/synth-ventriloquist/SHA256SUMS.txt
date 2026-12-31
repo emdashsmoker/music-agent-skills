@@ -1,2 +1,4 @@
+e2630de0c79e810df91bdac0684ba83df9c49ef4e9ceab87fd9dc5d5bcdce919  synth-ventriloquist-en-plugin.zip
 8cad86fabd5772d84ece0fc9cb6c73791800eec6028eebf25c45033f04f0574b  synth-ventriloquist-en.skill
+f896094895b2d31c9a88266409d5895b6df107bd9bed8fd9f47e911bfde4cf70  synth-ventriloquist-ko-plugin.zip
 88b4d3b13911b7da81338c8d50175207a4582668219d979d3c74cde9e26002f9  synth-ventriloquist-ko.skill
