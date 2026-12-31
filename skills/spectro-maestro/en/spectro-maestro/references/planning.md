@@ -85,6 +85,11 @@ Deliverables : ogg, mp3, MIDI, song file, project JSON, ...
     + If the user keeps the original, follow 'Handling unworkable plans' below
 - From a reference song take traits only
     + Do not copy the melody or the lyrics of a specific song
+- When the user gives the audio of a reference song or an existing song and audio input is supported, listen to it directly from start to finish before the plan summary
+    + Follow 'Direct listening' in `mixing-qa.md` for finding out whether it is supported and for the method
+    + Identify traits such as rhythm, bass, timbre, development and mood
+    + For tempo, key and length, measurements take precedence
+    + Compare the traits with the genre material (`genres <id>`, `genres.md`), write them into the plan summary and have the user confirm them
 - Given a MIDI file, make a song file draft with `import-midi`, then assign instruments and roles
 
 ## Handling unworkable plans

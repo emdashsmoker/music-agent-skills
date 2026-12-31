@@ -183,8 +183,14 @@
     + Treat it as unsupported when only a transcript or another tool's description arrives
     + When it is unsupported or the audio cannot be passed, complete the review from the numbers and pictures alone
 - Order of listening
-    + Full listen : hear the first full render and the final render from start to finish and check the development of the song, the section changes, the overall impression, unexpected sounds and the like
+    + Full listen : hear the first full render and the final render once each from start to finish, and sort what was heard by the viewpoints below
     + Close listen : hear, as short clips, the suspicious stretches found in the numbers, the pictures and the full listen, the key words of the vocal, the stretches that were fixed and the like (short clips make quiet sounds and exact times easier to read)
+- Viewpoints of the full listen
+    + Plan : whether it fits the agreed mood and the conventions of the genre (compare drums, bass, timbre and development with `genres <id>` and `genres.md`)
+    + Arrangement : how well the hook sticks, tedium of repetition, contrast and changes between sections, effect of the peak and the like
+    + Sound : balance, masking, noise, sense of space, unexpected sounds and the like
+    + Singing : clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like (vocal songs)
+    + For each viewpoint write down the time in the song, what was heard and the action, and write none when no fault was found
 - Method
     + Fit the format, length and size of the audio to the limits of the environment (where audio passed earlier also counts, go by the running total)
     + When a limit is exceeded, split the whole song into consecutive stretches and listen to them in order
@@ -193,9 +199,8 @@
     + Write down what was heard with its time in the song first, then compare it with the song file, the numbers and the pictures (notes written first separate what was heard from what was already known)
 - Using the results
     + Pitch, level, timing and left-right position : the numbers and pictures take precedence (a model's listening can be less accurate on these, and some models merge stereo to mono)
-    + Naturalness of the timbre, pronunciation, noise, the overall impression and the like : use them to pick further suspicious stretches
-    + Confirm a fault found by listening with the numbers and pictures of the same stretch before fixing it
-    + Put a fault that the numbers and pictures do not confirm on the user's listening list
+    + Faults in sound and singing : confirm them with the numbers and pictures of the same stretch before fixing them, and put unconfirmed ones on the user's listening list
+    + Opinions on plan and arrangement : compare them with the genre material and the song file, apply them within the agreed plan, and propose changes beyond the plan to the user
     + State in the report the files and stretches listened to, what was heard and how it compared
 
 ## Common problems and remedies

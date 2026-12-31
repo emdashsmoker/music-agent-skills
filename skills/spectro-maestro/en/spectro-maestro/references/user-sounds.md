@@ -9,7 +9,7 @@
 - When features of the file such as key, tempo or mood conflict with the context, include the difference in the question
 - When the request names the purpose and the part, proceed at once
 - When the purpose or the part is missing from the request, look at the file first and ask about the assumed purpose in one go
-    + Samples : length, number of hits, pitch, tempo, channels, key and BPM written in the file name, and so on
+    + Samples : length, number of hits, pitch, tempo, channels, key and BPM written in the file name, and so on (when audio input is supported, also check the timbre by direct listening)
     + SoundFonts : the list of banks and presets, and so on
     + Plug-ins : name, instrument or effect, parameters, default sound, and so on
 - Put the findings, the assumed purpose and the summary of the usage terms into one question

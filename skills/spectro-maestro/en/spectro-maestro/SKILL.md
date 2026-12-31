@@ -127,6 +127,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Do not use the `song` starter of a genre file as a ground for planning (it is the starting point for the syntax of step 2)
 - Respect lyrics, melodies and references the user provides as they are
     + When something looks wrong, show where and offer alternatives, and let the user choose
+    + When the user gives the audio of a reference song or an existing song and audio input is supported, listen to it directly before the plan summary (`references/planning.md`)
     + Review lyrics against what the chosen voice can sing too (`references/vocals.md`)
     + Do not proceed with changes made on your own
 - When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it
@@ -206,8 +207,9 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Faults that no threshold catches show up in the pictures (an empty band, a constant stripe, a lopsided image, unexpected silence)
     + When you see something no rule covers, trace the cause with extra pictures and single-track renders
 - When audio input is supported, add direct listening as a supporting check ('Direct listening' in `references/mixing-qa.md`)
-    + Listen to the first full render and the final render from start to finish, and listen again to the suspicious stretches as short clips
-    + Confirm a fault found by listening with the numbers and pictures before fixing it
+    + Listen to the first full render and the final render from start to finish and check them from the viewpoints of plan, arrangement, sound and singing
+    + Listen again to the suspicious stretches as short clips
+    + Compare a fault found by listening with the numbers, the pictures, the genre material and the like before fixing it
 - Check the start and the end of the song separately
     + See that the overview waveform tapers at the end and that there is no `ending_drop_db` finding
 - Balances that must hold
