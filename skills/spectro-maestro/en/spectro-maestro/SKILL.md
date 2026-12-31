@@ -35,7 +35,9 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - A production environment in which one song is written as a YAML song file and rendered with a command-line tool
     + The composer writes the song file
     + The tool handles synthesis, mixing, mastering and the review material
-    + Every judgement is backed by numbers and pictures, so a model without audio input can also complete the review
+- It is designed on the premise that the model cannot hear
+    + Without audio input, complete every step from planning to delivery on the basis of the numbers and pictures
+    + Direct listening is a supporting check added when audio input is supported
 - The result is a song that is complete from start to finish
     + Pop and vocal songs 3-4 minutes, club genres 5-8 minutes, uplifting trance 7-15 minutes
     + A structure with an introduction, development, a peak and an ending
@@ -127,7 +129,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Do not use the `song` starter of a genre file as a ground for planning (it is the starting point for the syntax of step 2)
 - Respect lyrics, melodies and references the user provides as they are
     + When something looks wrong, show where and offer alternatives, and let the user choose
-    + When the user gives the audio of a reference song or an existing song and audio input is supported, listen to it directly before the plan summary (`references/planning.md`)
+    + When the user gives the audio of a reference song or an existing song, identify its traits before the plan summary (`references/planning.md`)
     + Review lyrics against what the chosen voice can sing too (`references/vocals.md`)
     + Do not proceed with changes made on your own
 - When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it

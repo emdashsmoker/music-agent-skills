@@ -20,7 +20,8 @@ What to expect from the result: a complete, structured, genre-correct track buil
 
 ## Principles
 
-- Every judgement about sound must rest on a measurement or a figure you actually looked at. When audio input is supported, add direct listening as a supporting check (Direct listening in `references/visual-qa.md`). Never describe how something sounds from the script alone.
+- This skill is designed on the premise that the model cannot hear. Without audio input, complete every stage from planning to delivery on the basis of the measurements and figures. Direct listening is a supporting check added when audio input is supported (Direct listening in `references/visual-qa.md`).
+- Every judgement about sound must rest on a measurement or a figure you actually looked at. Never describe how something sounds from the script alone.
 - Findings are compile errors, taste is the user's. `ERROR` and `WARN` findings get fixed, or get reported to the user as a deliberate choice. When the user insists on something a check dislikes (a buried vocal, a distorted master, an "ugly" chord), warn once with the concrete consequence, then do it their way and record it in the delivery notes.
 - Same input, same output. Every random choice takes a fixed seed, and `produce` proves repeatability by rendering twice. Keep the song script: it is the source, and all later changes go through it.
 - The numbers in this skill (levels, ranges, thresholds) are conventions and measured starting points. Adapt them to the song and the user. When a reference page and the situation disagree, reason from what the rule is for.
@@ -94,7 +95,7 @@ Collect the plan in one round of questions. Skip what the user already stated, a
 
 When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it. When the purpose or the part is missing from the request, look at the file first, state the assumed purpose and have it confirmed.
 
-When the user gives the audio of a reference song or an existing song and audio input is supported, listen to it directly from start to finish before writing the plan back. Follow Direct listening in `references/visual-qa.md` for finding out whether it is supported and for the method. Identify traits such as rhythm, bass, timbre, development and mood; for tempo, key and length, measurements take precedence. Compare the traits with the genre material below, write them into the plan and have the user confirm them.
+When the user gives the audio of a reference song or an existing song, identify its traits before writing the plan back. Identify tempo, key, length, rhythm, bass, timbre, development, mood and the like from measurements and figures, and ask the user about what is missing. When audio input is supported, also listen to it directly from start to finish. How to find out and how to listen are in Direct listening in `references/visual-qa.md`. When listening and measurements differ, measurements take precedence for tempo, key and length. Compare the traits with the genre material below, write them into the plan and have the user confirm them.
 
 `python scripts/lmms_tool.py genres <name>` prints the profile for a style, and `references/genres.md` describes the idiom. For a style without a profile, plan from your own knowledge of the genre and state your assumptions.
 
