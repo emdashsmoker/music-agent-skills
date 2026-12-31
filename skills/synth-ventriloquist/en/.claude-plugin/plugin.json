@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "synth-ventriloquist",
+  "description": "Writes an LMMS project and renders every sound through LMMS running without its window. It also analyzes and edits existing LMMS projects (.mmp, .mmpz).",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/music-agent-skills/tree/main/skills/synth-ventriloquist",
+  "repository": "https://github.com/emdashsmoker/music-agent-skills",
+  "license": "AGPL-3.0-or-later"
+}

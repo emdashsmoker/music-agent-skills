@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "synth-ventriloquist",
+  "description": "LMMS 프로젝트를 작성하고 창 없이 실행한 LMMS로 모든 소리를 렌더링합니다. 기존 LMMS 프로젝트(.mmp, .mmpz)의 분석과 편집도 지원합니다.",
+  "author": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "homepage": "https://github.com/emdashsmoker/music-agent-skills/tree/main/skills/synth-ventriloquist",
+  "repository": "https://github.com/emdashsmoker/music-agent-skills",
+  "license": "AGPL-3.0-or-later"
+}
