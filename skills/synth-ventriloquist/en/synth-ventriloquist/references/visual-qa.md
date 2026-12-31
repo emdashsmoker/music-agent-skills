@@ -131,7 +131,7 @@ The line figure shows the harmonics and the pitch of a whole line. Check the lev
 
 ## Direct listening
 
-Direct listening is a supporting check through the audio input of the model doing the work. Do it after the numbers and figures, when both the model and the environment support audio input. Find out whether it is supported by actually passing a short clip. Treat it as unsupported when only a transcript or another tool's description arrives. When it is unsupported or the audio cannot be passed, complete the review from the numbers and figures alone.
+Direct listening is a supporting check through the audio input of the model doing the work. Do it after the numbers and figures, when both the model and the environment support audio input. Find out whether it is supported by actually passing a short clip. Treat it as unsupported when only a transcript, another tool's description or the like arrives. When it is unsupported or the audio cannot be passed, complete the review from the numbers and figures alone.
 
 Order of listening:
 
@@ -140,7 +140,7 @@ Order of listening:
 
 Viewpoints of the full listen:
 
-- Plan: check whether it fits the agreed mood and the conventions of the genre. Compare drums, bass, timbre and development as described under Checking the genre's conventions in `genres.md`.
+- Plan: check whether it fits the agreed mood and the conventions of the genre. Compare drums, bass, timbre, development and the like as described under Checking the genre's conventions in `genres.md`.
 - Arrangement: check how well the hook sticks, tedium of repetition, contrast and changes between sections, effect of the peak and the like.
 - Sound: check balance, masking, noise, sense of space, unexpected sounds and the like.
 - Singing (vocal songs): check clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like.
@@ -149,14 +149,14 @@ For each viewpoint write down the time in the song, what was heard and the actio
 
 Method:
 
-- Fit the format, length and size of the audio to the limits of the environment. Where audio passed earlier also counts, go by the running total. When a limit is exceeded, split the whole song into consecutive stretches and listen to them in order.
+- Fit the format, length, size and the like of the audio to the limits of the environment. Where audio passed earlier also counts, go by the running total. When a limit is exceeded, split the whole song into consecutive stretches and listen to them in order.
 - Listen to the vocal both as the dry stem and in the mix.
 - When comparing candidates, or before and after a fix, use clips of the same stretch matched in loudness.
-- Write down what was heard with its time in the song first, then compare it with the script, the numbers and the figures. Notes written first separate what was heard from what was already known.
+- Write down what was heard with its time in the song first, then compare it with the script, the numbers, the figures and the like. Notes written first separate what was heard from what was already known.
 
 Using the results:
 
-- For pitch, level, timing and left-right position, the numbers and figures take precedence. A model's listening can be less accurate on these, and some models merge stereo to mono.
+- For pitch, level, timing, left-right position and the like, the numbers and figures take precedence. A model's listening can be less accurate on these, and some models merge stereo to mono.
 - Confirm faults in sound and singing with the numbers and figures of the same stretch before fixing them. Put unconfirmed ones on the user's listening list.
 - Compare opinions on plan and arrangement with the genre's conventions and the script, and apply them within the agreed plan. Propose changes beyond the plan to the user.
 - State in the delivery note the files and stretches listened to, what was heard and how it compared.

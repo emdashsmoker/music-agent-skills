@@ -88,7 +88,7 @@ Deliverables : ogg, mp3, MIDI, song file, project JSON, ...
 - When the user gives the audio of a reference song or an existing song, identify its traits before the plan summary
     + Identify tempo, key, length, rhythm, bass, timbre, development, mood and the like from measurements and pictures, and ask the user about what is missing
     + When audio input is supported, also listen to it directly from start to finish (how to find out and how to listen are in 'Direct listening' in `mixing-qa.md`)
-    + When listening and measurements differ, measurements take precedence for tempo, key and length
+    + When listening and measurements differ, measurements take precedence for tempo, key, length and the like
     + Compare the traits with the genre's conventions ('Checking the genre's conventions' in `genres.md`), write them into the plan summary and have the user confirm them
 - Given a MIDI file, make a song file draft with `import-midi`, then assign instruments and roles
 

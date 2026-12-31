@@ -34,13 +34,14 @@
 | Orchestral support | cinematic (110) |
 
 ## Checking the genre's conventions
-- Check the conventions of a genre by using the following together
+- Check the conventions of a genre by using the following sources together
     + The skill : the description of the conventions from `genres <id>`
     + The model : its own knowledge of the genre (drums, bass, harmony, timbre, development and the like)
-    + Web search : when the model's knowledge is lacking or differs from the skill's description and the user allows web search, collect tempo, rhythm, signature timbres, structure and the like in addition
-- When something is lacking and the request does not say whether web search is allowed, ask about it in the planning questions
-- When something is lacking and web search cannot be used, ask the user for a reference song or for the traits
-- When these differ from each other, the user's instructions and references take precedence. Write the remaining differences into the plan summary and have the user confirm them
+    + External material : material the user provides, material collected with the user's permission and the like
+- When the model's knowledge is lacking or differs from the skill's description, fill it in with external material
+    + When the request does not say whether external material may be collected, ask about it in the planning questions
+    + When no external material can be obtained, ask the user for a reference song, the traits of the genre and the like
+- When the sources differ from each other, the user's instructions and the material the user provides take precedence. Write the remaining differences into the plan summary and have the user confirm them
 
 ## Genres not in the list
 - Start from the closest genre
