@@ -140,7 +140,7 @@ Order of listening:
 
 Viewpoints of the full listen:
 
-- Plan: check whether it fits the agreed mood and the conventions of the genre. Compare drums, bass, timbre and development with the profile from `genres <name>` and with `genres.md`.
+- Plan: check whether it fits the agreed mood and the conventions of the genre. Compare drums, bass, timbre and development as described under Checking the genre's conventions in `genres.md`.
 - Arrangement: check how well the hook sticks, tedium of repetition, contrast and changes between sections, effect of the peak and the like.
 - Sound: check balance, masking, noise, sense of space, unexpected sounds and the like.
 - Singing (vocal songs): check clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like.
@@ -158,7 +158,7 @@ Using the results:
 
 - For pitch, level, timing and left-right position, the numbers and figures take precedence. A model's listening can be less accurate on these, and some models merge stereo to mono.
 - Confirm faults in sound and singing with the numbers and figures of the same stretch before fixing them. Put unconfirmed ones on the user's listening list.
-- Compare opinions on plan and arrangement with the genre material and the script, and apply them within the agreed plan. Propose changes beyond the plan to the user.
+- Compare opinions on plan and arrangement with the genre's conventions and the script, and apply them within the agreed plan. Propose changes beyond the plan to the user.
 - State in the delivery note the files and stretches listened to, what was heard and how it compared.
 
 ## When pictures and numbers disagree

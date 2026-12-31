@@ -186,7 +186,7 @@
     + Full listen : hear the first full render and the final render once each from start to finish, and sort what was heard by the viewpoints below
     + Close listen : hear, as short clips, the suspicious stretches found in the numbers, the pictures and the full listen, the key words of the vocal, the stretches that were fixed and the like (short clips make quiet sounds and exact times easier to read)
 - Viewpoints of the full listen
-    + Plan : whether it fits the agreed mood and the conventions of the genre (compare drums, bass, timbre and development with `genres <id>` and `genres.md`)
+    + Plan : whether it fits the agreed mood and the conventions of the genre (compare drums, bass, timbre and development as described under 'Checking the genre's conventions' in `genres.md`)
     + Arrangement : how well the hook sticks, tedium of repetition, contrast and changes between sections, effect of the peak and the like
     + Sound : balance, masking, noise, sense of space, unexpected sounds and the like
     + Singing : clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like (vocal songs)
@@ -200,7 +200,7 @@
 - Using the results
     + Pitch, level, timing and left-right position : the numbers and pictures take precedence (a model's listening can be less accurate on these, and some models merge stereo to mono)
     + Faults in sound and singing : confirm them with the numbers and pictures of the same stretch before fixing them, and put unconfirmed ones on the user's listening list
-    + Opinions on plan and arrangement : compare them with the genre material and the song file, apply them within the agreed plan, and propose changes beyond the plan to the user
+    + Opinions on plan and arrangement : compare them with the genre's conventions and the song file, apply them within the agreed plan, and propose changes beyond the plan to the user
     + State in the report the files and stretches listened to, what was heard and how it compared
 
 ## Common problems and remedies
