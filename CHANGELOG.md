@@ -39,6 +39,10 @@ Changelog rules
 - Added criteria for checking the genre's conventions (the skill's description, the model's own knowledge, external material) (#103)
 - Added a comparison of the genre's conventions with the model's own knowledge to planning (#103)
 - Added whether external material may be collected to the planning questions, for when the model's knowledge needs filling in (#103)
+- Added a listening test at the start of the work that finds out with a random sample whether the model can listen (#104)
+- Added a report of the test result and its grounds to the user before the next step (#104)
+- Changed direct listening to a required part of the review once the listening test is passed (#104)
+- Added the reason for any skipped listening to the final report (#104)
 
 * 오디오 입력 지원 모델의 보조 검수로 직접 청취 추가 (첫 전체 렌더와 최종 렌더의 전체 청취, 짧은 클립의 구간 청취) (#102)
 * 전체 청취에 기획, 편곡, 사운드, 가창의 확인 관점 추가 (#102)
@@ -49,6 +53,10 @@ Changelog rules
 * 장르 관습의 확인 기준 추가 (스킬의 서술, 모델 자체 지식, 외부 자료) (#103)
 * 기획 단계에 장르 관습과 모델 자체 지식의 대조 절차 추가 (#103)
 * 모델 지식의 보완이 필요한 경우의 기획 질의에 외부 자료의 수집 허용 여부 추가 (#103)
+* 작업 시작 단계에 청취 시험 추가 (무작위 샘플을 이용한 모델의 청취 가능 여부 확인) (#104)
+* 다음 단계 전의 사용자 보고에 청취 시험의 판정 결과와 근거 추가 (#104)
+* 청취 시험 통과 후의 직접 청취를 검수의 필수 절차로 변경 (#104)
+* 최종 보고 항목에 청취 생략의 사유 추가 (#104)
 
 ### spectro-maestro
 - Changed the way to fill in unknown genre conventions from web search to external material in general (provided by the user, collected with the user's permission) (#103)
