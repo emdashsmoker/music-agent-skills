@@ -22,7 +22,7 @@ Read this before adding any vocal. It covers the choice of voice, the melody not
 
 ## Attitude
 
-- The recognition score is a detector. It points at lines worth listening to. The user's ears decide whether a line is clear.
+- The recognition score is a detector. It points at lines worth listening to. The user's ears decide whether a line is clear. 'By ear' and similar wording on this page means the user's ear. Direct listening by the model is a supporting check that picks further suspected words (Direct listening in `visual-qa.md`).
 - Lyrics the user has approved stay as they are. A warning alone is never a reason to change them. Report the warning, offer alternatives, and let the user choose.
 - Every number on this page was measured on particular voices. A new voice, language or engine behaves differently, so measure again with the tools here before relying on a rule. `compare` settles questions that rules cannot.
 - When a rule and a measurement disagree, the measurement wins. When the measurement and the user's ear disagree, the ear wins.

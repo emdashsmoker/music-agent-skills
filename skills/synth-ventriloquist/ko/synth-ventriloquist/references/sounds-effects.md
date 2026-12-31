@@ -21,7 +21,7 @@ python scripts/lmms_tool.py sounds                       # 역할별 이름
 python scripts/lmms_tool.py sounds moog_bass acid_bass reese_bass --out work/audition
 ```
 
-두 번째 형태는 지정한 패치를 하나씩 따로 렌더하고, 표(음량, 길이, 밝기, 주 주파수)를 출력하고, 작은 스펙트로그램을 모은 `sounds.png`를 쓴다. 후보 중에서 고를 때와 패치를 바꾼 뒤에 쓴다. 숫자와 그림으로 소리를 "듣는" 방법이다. `sounds all`은 라이브러리 전체를 측정한다.
+두 번째 형태는 지정한 패치를 하나씩 따로 렌더하고, 표(음량, 길이, 밝기, 주 주파수)를 출력하고, 작은 스펙트로그램을 모은 `sounds.png`를 쓴다. 후보 중에서 고를 때와 패치를 바꾼 뒤에 쓴다. 숫자와 그림으로 소리를 확인하는 방법이며, 오디오 입력이 지원되면 같은 폴더에 저장된 `audition.wav`를 직접 청취한다(`visual-qa.md`의 직접 청취). `sounds all`은 라이브러리 전체를 측정한다.
 
 ## 라이브러리의 드럼머신
 

@@ -4,7 +4,7 @@
 - 이름 목록 : `python scripts/studio.py instruments`
 - 단독 시청 : `python scripts/studio.py audition bass_303 --notes A1,A2,C2 --beats 1`
     + 파형과 스펙트럼 그림(`audition/<이름>.png`)과 수치(중심 주파수, 최대 성분 주파수, 지속 시간)를 출력
-    + 소리를 들을 수 없으므로 그림과 수치로 음색을 확인
+    + 그림과 수치로 음색을 확인하고 오디오 입력이 지원되면 함께 저장된 `audition/<이름>.wav`를 직접 청취 (`mixing-qa.md`의 '직접 청취')
 - 패치 수정 시청 : `--patch '{filter: {cutoff: 900, res: 0.6}}'`
 
 ## 드럼 악기

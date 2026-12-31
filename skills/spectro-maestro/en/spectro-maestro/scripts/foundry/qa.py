@@ -3,8 +3,8 @@
 # Part of Spectro Maestro. See LICENSE and THIRD-PARTY-NOTICES.md at the root of the skill.
 """Measurements of a rendered song, and the findings drawn from them.
 
-The model cannot hear the mix, so every judgement a mix engineer makes by ear is restated here as
-a number with a plain-language finding. Thresholds are starting points from common practice;
+Every judgement a mix engineer makes by ear is restated here as a number with a plain-language
+finding, so a model without audio input can review the mix. Thresholds are starting points from common practice;
 a finding is a prompt to look at the plots and decide, not an automatic verdict."""
 from __future__ import annotations
 

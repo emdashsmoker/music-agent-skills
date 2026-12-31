@@ -35,7 +35,9 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - A production environment in which one song is written as a YAML song file and rendered with a command-line tool
     + The composer writes the song file
     + The tool handles synthesis, mixing, mastering and the review material
-    + It is designed for a worker who cannot hear: every judgement is backed by numbers and pictures
+- It is designed on the premise that the model cannot hear
+    + Without audio input, complete every step from planning to delivery on the basis of the numbers and pictures
+    + Direct listening is a supporting check added when audio input is supported
 - The result is a song that is complete from start to finish
     + Pop and vocal songs 3-4 minutes, club genres 5-8 minutes, uplifting trance 7-15 minutes
     + A structure with an introduction, development, a peak and an ending
@@ -127,6 +129,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Do not use the `song` starter of a genre file as a ground for planning (it is the starting point for the syntax of step 2)
 - Respect lyrics, melodies and references the user provides as they are
     + When something looks wrong, show where and offer alternatives, and let the user choose
+    + When the user gives the audio of a reference song or an existing song, identify its traits before the plan summary (`references/planning.md`)
     + Review lyrics against what the chosen voice can sing too (`references/vocals.md`)
     + Do not proceed with changes made on your own
 - When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it
@@ -179,6 +182,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + For weak lines and marked lines, look at the picture and the solo clip
     + For key words (the title phrase, repeated lines, words whose loss changes the meaning and the like), risky words (a recognition mismatch, `ROUGH`, `CROWDED`, `HISS`, a lyric warning, a word that is easily lost, a stress that is too strong or too weak and the like) and any other word that seems wrong, check a close-up of the waveform and spectrogram of the word ('Word close-ups' in `references/vocals.md`)
     + `studio vocal-try song.yaml --line N --text "candidate"` : compare candidates with the same number of syllables (to keep the words and compare readings only, `--reading "{speed: 1.0}"`)
+    + When audio input is supported, also listen directly to the solo vocal ('Direct listening' in `references/mixing-qa.md`)
     + When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the solo vocal and the list of suspected words before mixing and ask for their listening comments
 - The match score is a detector that picks lines to listen to
     + Whether a line passes is decided by a person listening
@@ -204,6 +208,10 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Open overview, spectrogram, spectrum, arrangement, pianoroll and stereo yourself
     + Faults that no threshold catches show up in the pictures (an empty band, a constant stripe, a lopsided image, unexpected silence)
     + When you see something no rule covers, trace the cause with extra pictures and single-track renders
+- When audio input is supported, add direct listening as a supporting check ('Direct listening' in `references/mixing-qa.md`)
+    + Listen to the first full render and the final render from start to finish and check them from the viewpoints of plan, arrangement, sound and singing
+    + Listen again to the suspicious stretches as short clips
+    + Compare a fault found by listening with the numbers, the pictures, the genre material and the like before fixing it
 - Check the start and the end of the song separately
     + See that the overview waveform tapers at the end and that there is no `ending_drop_db` finding
 - Balances that must hold
@@ -229,6 +237,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The planning summary and what changed along the way
     + Final numbers (loudness, true peak, the main balance figures) and remaining findings
     + What was seen in the pictures
+    + Whether direct listening was done and what it showed
     + For a vocal song, a summary of match scores per line, weak lines and what was done about them, the decision on every marked syllable (changed, kept, left to the user) with its reason, and the listening list (key words first, then lines that keep a function-word note and words with a suspected fault in a close-up)
     + What was not checked and known limits
     + If a voice, sample or plug-in with usage terms was used, the terms such as required credit
@@ -239,10 +248,10 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - Rules and thresholds are starting points
     + Genre and intent may justify leaving them
     + When you do, leave the reason on record
-- Numbers are detectors, pictures are instruments of observation
-    + Even when both pass, the user's listening comment takes precedence
+- Numbers are detectors, pictures are instruments of observation, direct listening is a supporting check
+    + Even when all of them pass, the user's listening comment takes precedence
 - Do not report as checked what was not checked
-    + Keep in the report the premise that you did not hear the sound
+    + Base every statement about the sound on measurements, pictures you opened and stretches you actually listened to
 - Keep results reproducible
     + The same song file and `seed` give the same sound
     + When the result should differ, change the `seed`

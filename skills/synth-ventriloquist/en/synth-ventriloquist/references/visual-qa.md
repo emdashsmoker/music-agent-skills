@@ -1,6 +1,6 @@
 # Visual review: checking sound with pictures
 
-An agent that can read images but cannot listen reviews a song the way an engineer reads meters and a spectrum analyser. The figures make audible properties visible, and each one answers specific questions. Look at every figure `produce` or `check` writes before telling the user a song is finished. Opening the images is part of the job. The numbers in `report.txt` say that something is off, and the figures show where and why.
+An agent reviews a song through figures, the way an engineer reads meters and a spectrum analyser. The figures make audible properties visible, and each one answers specific questions. Look at every figure `produce` or `check` writes before telling the user a song is finished. Opening the images is part of the job. The numbers in `report.txt` say that something is off, and the figures show where and why.
 
 ## Contents
 
@@ -11,6 +11,7 @@ An agent that can read images but cannot listen reviews a song the way an engine
 - Figure 4: stem spectra
 - Close-ups on demand
 - Reading spectrograms
+- Direct listening
 - When pictures and numbers disagree
 - Showing figures to the user
 
@@ -24,7 +25,8 @@ After `produce`, in this order:
 4. Open `fig_arrangement.png`. Does every part enter and leave where the script intended?
 5. Open `fig_stems.png` when a band is off or two parts fight: who owns each region?
 6. For each remaining suspicion, make a close-up (below) of the exact bars or the exact vocal line. For a vocal song, also make close-ups of the key words, the risky words and any other suspicious word (Vocal word close-ups, below).
-7. Decide: fix and run again, or accept and explain. Write down what was seen and what was changed.
+7. When audio input is supported, do the direct listening (below).
+8. Decide: fix and run again, or accept and explain. Write down what was seen and what was changed.
 
 State in the report to the user which figures were examined and what they showed. "The overview shows the kick stripe disappearing in both breakdowns as planned and the full spectrum returning at bar 177" is a review. "Looks good" is not.
 
@@ -126,6 +128,38 @@ The line figure shows the harmonics and the pitch of a whole line. Check the lev
 - Stripes that bend upward or downward are pitch slides: a 303 slide, a vocal scoop, a pitch-dropping kick (a short downward hook at the bottom).
 - A regular dimming of everything except the kick, once per beat, is sidechain pumping.
 - Repeating fading copies to the right of a sound are delay echoes. A slowly fading haze is reverb.
+
+## Direct listening
+
+Direct listening is a supporting check through the audio input of the model doing the work. Do it after the numbers and figures, when both the model and the environment support audio input. Find out whether it is supported by actually passing a short clip. Treat it as unsupported when only a transcript or another tool's description arrives. When it is unsupported or the audio cannot be passed, complete the review from the numbers and figures alone.
+
+Order of listening:
+
+1. Full listen: hear the first finished render and the final render once each from start to finish, and sort what was heard by the viewpoints below.
+2. Close listen: hear, as short clips, the suspicious stretches found in the numbers, the figures and the full listen, the key words of the vocal, the stretches that were fixed and the like. Short clips make quiet sounds and exact times easier to read.
+
+Viewpoints of the full listen:
+
+- Plan: check whether it fits the agreed mood and the conventions of the genre. Compare drums, bass, timbre and development with the profile from `genres <name>` and with `genres.md`.
+- Arrangement: check how well the hook sticks, tedium of repetition, contrast and changes between sections, effect of the peak and the like.
+- Sound: check balance, masking, noise, sense of space, unexpected sounds and the like.
+- Singing (vocal songs): check clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like.
+
+For each viewpoint write down the time in the song, what was heard and the action, and write none when no fault was found.
+
+Method:
+
+- Fit the format, length and size of the audio to the limits of the environment. Where audio passed earlier also counts, go by the running total. When a limit is exceeded, split the whole song into consecutive stretches and listen to them in order.
+- Listen to the vocal both as the dry stem and in the mix.
+- When comparing candidates, or before and after a fix, use clips of the same stretch matched in loudness.
+- Write down what was heard with its time in the song first, then compare it with the script, the numbers and the figures. Notes written first separate what was heard from what was already known.
+
+Using the results:
+
+- For pitch, level, timing and left-right position, the numbers and figures take precedence. A model's listening can be less accurate on these, and some models merge stereo to mono.
+- Confirm faults in sound and singing with the numbers and figures of the same stretch before fixing them. Put unconfirmed ones on the user's listening list.
+- Compare opinions on plan and arrangement with the genre material and the script, and apply them within the agreed plan. Propose changes beyond the plan to the user.
+- State in the delivery note the files and stretches listened to, what was heard and how it compared.
 
 ## When pictures and numbers disagree
 
