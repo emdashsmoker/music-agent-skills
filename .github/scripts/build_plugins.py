@@ -39,7 +39,7 @@ ADDON_INFIX = "-addon-"
 EDITION_LABELS = {
     "": {"ko": "", "en": ""},
     "-lite": {"ko": "(경량판)", "en": " (lite edition)"},
-    "-all": {"ko": "(본판과 경량판)", "en": " (full and lite editions)"},
+    "-all": {"ko": "(일반판 및 경량판 통합)", "en": " (standard and lite editions combined)"},
 }
 
 # A fixed timestamp keeps the bytes of unchanged files equal between builds,
@@ -87,13 +87,13 @@ def split_editions(skills):
     if not replaced:
         return {"": skills}
     lite_names = {name + LITE_SUFFIX for name in replaced}
-    # An add-on extends the full skill that it is named after.
-    full_only = replaced | {
+    # An add-on extends the standard skill that it is named after.
+    standard_only = replaced | {
         name for name in skills if name.split(ADDON_INFIX)[0] in replaced and ADDON_INFIX in name
     }
     return {
         "": [name for name in skills if name not in lite_names],
-        "-lite": [name for name in skills if name not in full_only],
+        "-lite": [name for name in skills if name not in standard_only],
         "-all": skills,
     }
 
