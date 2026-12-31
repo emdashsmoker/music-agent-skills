@@ -21,7 +21,7 @@ python scripts/lmms_tool.py sounds                       # names by role
 python scripts/lmms_tool.py sounds moog_bass acid_bass reese_bass --out work/audition
 ```
 
-The second form renders each named patch alone, prints a table (loudness, length, brightness, main frequency), and writes `sounds.png`, a sheet of small spectrograms. Use it when choosing between candidates and after changing a patch: it is the way to "hear" a sound through numbers and a picture. `sounds all` profiles the whole library.
+The second form renders each named patch alone, prints a table (loudness, length, brightness, main frequency), and writes `sounds.png`, a sheet of small spectrograms. Use it when choosing between candidates and after changing a patch: it is the way to check a sound through numbers and a picture. When audio input is supported, also listen directly to `audition.wav` saved in the same folder (Direct listening in `visual-qa.md`). `sounds all` profiles the whole library.
 
 ## Drum machines in the library
 

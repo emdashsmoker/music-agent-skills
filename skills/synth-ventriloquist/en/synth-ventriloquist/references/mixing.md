@@ -1,6 +1,6 @@
 # Mixing and mastering by measurement
 
-An agent cannot hear the mix, so every mix decision here rests on a measurement of rendered audio. The tools set levels and loudness from those measurements and then report what still looks wrong. The numbers are conventions taken from well-mixed electronic music. They locate problems. They do not define taste: when the user wants a buried vocal or a blown-out kick, keep it and note in the report that it was a choice.
+Every mix decision here rests on a measurement of rendered audio. The tools set levels and loudness from those measurements and then report what still looks wrong. The numbers are conventions taken from well-mixed electronic music. They locate problems. They do not define taste: when the user wants a buried vocal or a blown-out kick, keep it and note in the report that it was a choice.
 
 ## Contents
 

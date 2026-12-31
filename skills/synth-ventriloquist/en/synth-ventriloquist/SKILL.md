@@ -20,7 +20,7 @@ What to expect from the result: a complete, structured, genre-correct track buil
 
 ## Principles
 
-- You cannot hear. Every judgement about sound must rest on a measurement or a figure you actually looked at. Never describe how something sounds from the script alone.
+- Every judgement about sound must rest on a measurement or a figure you actually looked at. When audio input is supported, add direct listening as a supporting check (Direct listening in `references/visual-qa.md`). Never describe how something sounds from the script alone.
 - Findings are compile errors, taste is the user's. `ERROR` and `WARN` findings get fixed, or get reported to the user as a deliberate choice. When the user insists on something a check dislikes (a buried vocal, a distorted master, an "ugly" chord), warn once with the concrete consequence, then do it their way and record it in the delivery notes.
 - Same input, same output. Every random choice takes a fixed seed, and `produce` proves repeatability by rendering twice. Keep the song script: it is the source, and all later changes go through it.
 - The numbers in this skill (levels, ranges, thresholds) are conventions and measured starting points. Adapt them to the song and the user. When a reference page and the situation disagree, reason from what the rule is for.
@@ -122,7 +122,7 @@ Check: every part is audible in the excerpt's measurements, and no patch is sile
 
 ### Stage 4: Vocals (only when the song has them)
 
-Read `references/vocals.md` first. In short: first settle the words and sentence structure the chosen voice sings well, write lines as whole sentences with one melody token per syllable, check each line with `lyric-lint` as you write it, sing the lines alone before the mix, and run the word-choice procedure on weak lines and on key words that are misheard. When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the dry vocal and the list of suspected words before the mix and ask for their listening comments. Settle a line's `lyric-lint` warnings before it goes into the script: saving the script sings the lines, so a fault caught earlier costs nothing. `lint` repeats the lyric checks on every lead line once the project exists.
+Read `references/vocals.md` first. In short: first settle the words and sentence structure the chosen voice sings well, write lines as whole sentences with one melody token per syllable, check each line with `lyric-lint` as you write it, sing the lines alone before the mix, and run the word-choice procedure on weak lines and on key words that are misheard. When audio input is supported, also listen directly to the dry vocal (Direct listening in `references/visual-qa.md`). When a syllable of a key word is marked, or one syllable carries several kinds of evidence, hand the user the dry vocal and the list of suspected words before the mix and ask for their listening comments. Settle a line's `lyric-lint` warnings before it goes into the script: saving the script sings the lines, so a fault caught earlier costs nothing. `lint` repeats the lyric checks on every lead line once the project exists.
 
 With a singer voicebank, read its terms with the user before the first render and credit it as required. Of the lyric rules, only the singing craft and the model-voice habits apply to the bank.
 
@@ -140,7 +140,7 @@ Check: `produce` finished and `out/report.txt` exists.
 
 ### Stage 6: Review
 
-Read `references/visual-qa.md` and do the review pass: `report.txt`, then every figure. Look at the images. Compare what they show with the plan. For each problem, find the cause in `references/mixing.md`, change the script (arrangement and levels before EQ), and run Stage 5 again.
+Read `references/visual-qa.md` and do the review pass: `report.txt`, then every figure. Look at the images. Compare what they show with the plan. When audio input is supported, listen directly to the first finished render and the final render from start to finish, and listen again to the suspicious stretches as short clips. For each problem, find the cause in `references/mixing.md`, change the script (arrangement and levels before EQ), and run Stage 5 again.
 
 Stop iterating when the report is clean or when the remaining findings are intended. If the same three or more warnings survive two rounds, stop and show them to the user with the figures.
 
@@ -161,6 +161,7 @@ The note states:
 - Title, genre, tempo, key, length, loudness and the render mode used
 - The mix style and its adherence (with the parts moved from the style and by how much, when flexible or flexible-HITL, and the planned style and the reason, when the style was changed)
 - What was checked and what the figures showed
+- Whether direct listening was done and what it showed
 - Remaining warnings and why they were kept
 - For a vocal song, the decision on every marked syllable with its reason, and the listening list with the key words first
 - Assumptions made
