@@ -72,9 +72,9 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - Do a listening test once when starting the work (guessing whether audio input is supported easily leads to skipping listening that was possible or describing sound that was not heard)
     + Where : an environment with a way to pass audio to the model (opening a file, attaching it and the like); when it is unclear whether there is one, find out by actually trying
     + Sample : write a few seconds of audio in which code picks the number and order of low tones, high tones, noise and the like at random, and save the answer to a file without printing it
-    + Listening : pass the sample to the model and write down what was heard first (without the results of other tools such as waveform analysis or a transcript)
-    + Check : compare the notes with the answer file, record a pass when they match, and test once more with a new sample when they do not
-    + When there is no way to pass audio or the test is not passed, record audio input as unsupported and do every step from the numbers and pictures
+    + Listening : pass the sample to the model and judge what was heard before opening the answer file (without the results of other tools such as waveform analysis or a transcript)
+    + Check : compare the judgement with the answer file, judge the test passed when they match, and test once more with a new sample when they do not
+    + When there is no way to pass audio or the test is not passed, judge audio input unsupported and do every step from the numbers and pictures
     + 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that step is then done without skipping it
 - Decide first what kind of environment this is
     + Disposable environment (container, sandbox, CI) : install right away without asking
@@ -245,7 +245,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The planning summary and what changed along the way
     + Final numbers (loudness, true peak, the main balance figures) and remaining findings
     + What was seen in the pictures
-    + The result of the listening test and the notes of direct listening (with the reason for any listening that was skipped)
+    + The results of the listening test and of direct listening (with the reason for any listening that was skipped)
     + For a vocal song, a summary of match scores per line, weak lines and what was done about them, the decision on every marked syllable (changed, kept, left to the user) with its reason, and the listening list (key words first, then lines that keep a function-word note and words with a suspected fault in a close-up)
     + What was not checked and known limits
     + If a voice, sample or plug-in with usage terms was used, the terms such as required credit

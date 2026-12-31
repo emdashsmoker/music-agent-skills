@@ -43,10 +43,10 @@ Run `python scripts/lmms_tool.py doctor`. It changes nothing and reports what th
 Do this once when starting the work. Guessing whether audio input is supported easily leads to skipping listening that was possible or describing sound that was not heard. It applies to an environment with a way to pass audio to the model (opening a file, attaching it and the like). When it is unclear whether there is one, find out by actually trying.
 
 1. Write a few seconds of audio in which code picks the number and order of low tones, high tones, noise and the like at random, and save the answer to a file without printing it.
-2. Pass the sample to the model and write down what was heard first, without the results of other tools such as waveform analysis or a transcript.
-3. Compare the notes with the answer file and record a pass when they match. When they do not, test once more with a new sample.
+2. Pass the sample to the model and judge what was heard before opening the answer file, without the results of other tools such as waveform analysis or a transcript.
+3. Compare the judgement with the answer file and judge the test passed when they match. When they do not, test once more with a new sample.
 
-When there is no way to pass audio or the test is not passed, record audio input as unsupported and do every stage from the measurements and figures. 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that stage is then done without skipping it.
+When there is no way to pass audio or the test is not passed, judge audio input unsupported and do every stage from the measurements and figures. 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that stage is then done without skipping it.
 
 ## Making a new song
 
@@ -157,7 +157,7 @@ Read `references/visual-qa.md` and do the review pass: `report.txt`, then every 
 
 Stop iterating when the report is clean or when the remaining findings are intended. If the same three or more warnings survive two rounds, stop and show them to the user with the figures.
 
-Check: every figure was opened, and each remaining `WARN` has a stated reason. When audio input is supported, the notes of direct listening are written for each viewpoint as well.
+Check: every figure was opened, and each remaining `WARN` has a stated reason. When audio input is supported, direct listening was judged from each viewpoint as well.
 
 ### Stage 7: Deliver
 
@@ -174,7 +174,7 @@ The note states:
 - Title, genre, tempo, key, length, loudness and the render mode used
 - The mix style and its adherence (with the parts moved from the style and by how much, when flexible or flexible-HITL, and the planned style and the reason, when the style was changed)
 - What was checked and what the figures showed
-- The result of the listening test and the notes of direct listening (with the reason for any listening that was skipped)
+- The results of the listening test and of direct listening (with the reason for any listening that was skipped)
 - Remaining warnings and why they were kept
 - For a vocal song, the decision on every marked syllable with its reason, and the listening list with the key words first
 - Assumptions made

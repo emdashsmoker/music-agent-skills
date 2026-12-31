@@ -145,14 +145,14 @@ Viewpoints of the full listen:
 - Sound: check balance, masking, noise, sense of space, unexpected sounds and the like.
 - Singing (vocal songs): check clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like.
 
-For each viewpoint write down the time in the song, what was heard and the action, and write none when no fault was found.
+For each viewpoint judge the time in the song, what was heard and the action, and judge it free of faults when none was found.
 
 Method:
 
 - Fit the format, length, size and the like of the audio to the limits of the environment. Where audio passed earlier also counts, go by the running total. When a limit is exceeded, split the whole song into consecutive stretches and listen to them in order.
 - Listen to the vocal both as the dry stem and in the mix.
 - When comparing candidates, or before and after a fix, use clips of the same stretch matched in loudness.
-- Write down what was heard with its time in the song first, then compare it with the script, the numbers, the figures and the like. Notes written first separate what was heard from what was already known.
+- Judge what was heard and its time in the song first, then compare it with the script, the numbers, the figures and the like. A judgement made before the comparison separates what was heard from what was already known.
 
 Using the results:
 
