@@ -56,7 +56,6 @@ skills/<skill-name>/
 - A `-plugin.zip` file installs the skill in agents that support plugins. It works in agents that follow the [Agent Plugins](https://agent-plugins.org/specification) standard and in Claude.
 - The `.skill` file and the `-plugin.zip` file hold the same skill, so install only one of them.
 - For an agent that reads skills from a folder on your computer, download this repository and copy `en/skills/<skill-name>/` into that folder. For the Korean edition, copy `ko/skills/<skill-name>/`.
-- For an agent that installs plugins from a repository address, enter the folder `skills/<skill-name>/en` (`skills/<skill-name>/ko` for the Korean edition).
 - The Korean and English editions of a skill share one skill name. Install one of the two.
 - On claude.ai with access to outside addresses such as GitHub and Hugging Face blocked, or on a closed network, the skills cannot install their dependencies at run time. In that case, use [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder) in an environment with network access to build a dependency skill that holds the required files. Then load the dependency skill together with the original skill. Large dependencies such as LMMS and the vocal models exceed the skill upload limit and are hard to fit in a dependency skill.
 
@@ -138,7 +137,6 @@ skills/스킬명/
 - `-plugin.zip` 파일은 플러그인을 지원하는 에이전트에 스킬을 설치할 때 사용합니다. [Agent Plugins](https://agent-plugins.org/specification) 표준을 따르는 에이전트와 Claude에서 사용할 수 있습니다.
 - `.skill` 파일과 `-plugin.zip` 파일에는 같은 스킬이 들어 있으므로 하나만 설치합니다.
 - 컴퓨터의 폴더에서 스킬을 읽는 에이전트를 사용한다면 이 저장소를 내려받아 `ko/skills/스킬명/` 폴더를 에이전트의 스킬 폴더에 복사합니다. 영어판은 `en/skills/스킬명/` 폴더를 복사합니다.
-- 저장소 주소로 플러그인을 설치하는 에이전트를 사용한다면 `skills/스킬명/ko` 폴더를 지정합니다. 영어판은 `skills/스킬명/en` 폴더를 지정합니다.
 - 한국어판과 영어판은 같은 스킬 이름을 사용합니다. 둘 중 하나만 설치합니다.
 - claude.ai처럼 GitHub, Hugging Face 등 외부 주소의 접근이 차단된 환경이나 폐쇄망에서는 스킬이 실행 중에 의존성을 설치할 수 없습니다. 이 경우 네트워크를 사용할 수 있는 환경에서 [`offline-deps-builder`](https://github.com/emdashsmoker/biz-agent-skills/tree/main/skills/offline-deps-builder)로 필요한 파일을 포함한 의존성 스킬을 사전에 생성합니다. 생성한 의존성 스킬은 원래 스킬과 함께 로드합니다. 다만 LMMS, 보컬 모델처럼 용량이 큰 의존성은 스킬 업로드 한도를 넘어서 의존성 스킬에 포함하기 어렵습니다.
 
