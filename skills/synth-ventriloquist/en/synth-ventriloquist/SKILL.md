@@ -20,7 +20,7 @@ What to expect from the result: a complete, structured, genre-correct track buil
 
 ## Principles
 
-- This skill is designed on the premise that the model cannot hear. Without audio input, complete every stage from planning to delivery on the basis of the measurements and figures. Direct listening is a supporting check added when audio input is supported (Direct listening in `references/visual-qa.md`).
+- This skill is designed on the premise that the model cannot hear. Without audio input, complete every stage from planning to delivery on the basis of the measurements and figures. When audio input is supported, also listen directly and use the result as supporting evidence (Direct listening in `references/visual-qa.md`).
 - Every judgement about sound must rest on a measurement or a figure you actually looked at. Never describe how something sounds from the script alone.
 - Findings are compile errors, taste is the user's. `ERROR` and `WARN` findings get fixed, or get reported to the user as a deliberate choice. When the user insists on something a check dislikes (a buried vocal, a distorted master, an "ugly" chord), warn once with the concrete consequence, then do it their way and record it in the delivery notes.
 - Same input, same output. Every random choice takes a fixed seed, and `produce` proves repeatability by rendering twice. Keep the song script: it is the source, and all later changes go through it.
@@ -37,6 +37,16 @@ Run `python scripts/lmms_tool.py doctor`. It changes nothing and reports what th
 - On any machine, use the LMMS, ffmpeg and Python packages that `doctor` reports as present as they are. In an environment that persists after the session (a personal desktop, a container environment that stays in use while a service is maintained, and so on), leave an existing install that does not meet the requirements as it is and install the required version separately in an isolated environment or a per-user path. Replacing the existing version can break other work that depends on it.
 
 `python scripts/lmms_tool.py selftest` proves the installation in under a minute. The first run also makes the drum kit on this machine (a few seconds, needs LMMS). Settings (an LMMS in an unusual place, a cache folder, fewer parallel renders) are environment variables or `lmms_tool.py configure`.
+
+## Listening test
+
+Do this once when starting the work. Guessing whether audio input is supported easily leads to skipping listening that was possible or describing sound that was not heard. It applies to an environment with a way to pass audio to the model (opening a file, attaching it and the like). When it is unclear whether there is one, find out by actually trying.
+
+1. Write a few seconds of audio in which code picks the number and order of low tones, high tones, noise and the like at random, and save the answer to a file without printing it.
+2. Pass the sample to the model and write down what was heard first, without the results of other tools such as waveform analysis or a transcript.
+3. Compare the notes with the answer file and record a pass when they match. When they do not, test once more with a new sample.
+
+When there is no way to pass audio or the test is not passed, record audio input as unsupported and do every stage from the measurements and figures. 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that stage is then done without skipping it.
 
 ## Making a new song
 
@@ -95,7 +105,7 @@ Collect the plan in one round of questions. Skip what the user already stated, a
 
 When the user gives a file or path of a sample, SoundFont or plug-in, read `references/user-sounds.md` and follow it. When the purpose or the part is missing from the request, look at the file first, state the assumed purpose and have it confirmed.
 
-When the user gives the audio of a reference song or an existing song, identify its traits before writing the plan back. Identify tempo, key, length, rhythm, bass, timbre, development, mood and the like from measurements and figures, and ask the user about what is missing. When audio input is supported, also listen to it directly from start to finish. How to find out and how to listen are in Direct listening in `references/visual-qa.md`. When listening and measurements differ, measurements take precedence for tempo, key, length and the like. Compare the traits with the genre's conventions (Checking the genre's conventions in `references/genres.md`), write them into the plan and have the user confirm them.
+When the user gives the audio of a reference song or an existing song, identify its traits before writing the plan back. Identify tempo, key, length, rhythm, bass, timbre, development, mood and the like from measurements and figures, and ask the user about what is missing. When audio input is supported, also listen to it directly from start to finish. The method is in Direct listening in `references/visual-qa.md`. When listening and measurements differ, measurements take precedence for tempo, key, length and the like. Compare the traits with the genre's conventions (Checking the genre's conventions in `references/genres.md`), write them into the plan and have the user confirm them.
 
 `python scripts/lmms_tool.py genres <name>` prints the profile for a style, and `references/genres.md` describes the idiom. Compare both with the model's own knowledge, and fill in what is lacking as described under Checking the genre's conventions on the same page. For a style without a profile, plan from your own knowledge of the genre and state your assumptions.
 
@@ -147,7 +157,7 @@ Read `references/visual-qa.md` and do the review pass: `report.txt`, then every 
 
 Stop iterating when the report is clean or when the remaining findings are intended. If the same three or more warnings survive two rounds, stop and show them to the user with the figures.
 
-Check: every figure was opened, and each remaining `WARN` has a stated reason.
+Check: every figure was opened, and each remaining `WARN` has a stated reason. When audio input is supported, the notes of direct listening are written for each viewpoint as well.
 
 ### Stage 7: Deliver
 
@@ -164,7 +174,7 @@ The note states:
 - Title, genre, tempo, key, length, loudness and the render mode used
 - The mix style and its adherence (with the parts moved from the style and by how much, when flexible or flexible-HITL, and the planned style and the reason, when the style was changed)
 - What was checked and what the figures showed
-- Whether direct listening was done and what it showed
+- The result of the listening test and the notes of direct listening (with the reason for any listening that was skipped)
 - Remaining warnings and why they were kept
 - For a vocal song, the decision on every marked syllable with its reason, and the listening list with the key words first
 - Assumptions made

@@ -177,10 +177,9 @@
     + The low end must stay in the centre
 
 ## Direct listening
-- Direct listening is a supporting check through the audio input of the model doing the work
-    + Do it after the numbers and pictures, when both the model and the environment support audio input
-    + Find out whether it is supported by actually passing a short clip
-    + Treat it as unsupported when only a transcript, another tool's description or the like arrives
+- Direct listening is a check through the audio input of the model doing the work, and its result is supporting evidence
+    + Whether it is supported follows from the listening test under 'Before starting' in `SKILL.md`; when there is no result yet, do the test first
+    + When audio input is supported, do the listening below after the numbers and pictures without skipping it
     + When it is unsupported or the audio cannot be passed, complete the review from the numbers and pictures alone
 - Order of listening
     + Full listen : hear the first full render and the final render once each from start to finish, and sort what was heard by the viewpoints below

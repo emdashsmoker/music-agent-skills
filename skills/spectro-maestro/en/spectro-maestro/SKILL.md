@@ -37,7 +37,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The tool handles synthesis, mixing, mastering and the review material
 - It is designed on the premise that the model cannot hear
     + Without audio input, complete every step from planning to delivery on the basis of the numbers and pictures
-    + Direct listening is a supporting check added when audio input is supported
+    + When audio input is supported, also listen directly and use the result as supporting evidence
 - The result is a song that is complete from start to finish
     + Pop and vocal songs 3-4 minutes, club genres 5-8 minutes, uplifting trance 7-15 minutes
     + A structure with an introduction, development, a peak and an ending
@@ -69,6 +69,13 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + It works with no package installed
     + It installs, downloads and changes nothing
     + It reports the operating system, the kind of Python, missing packages, outside tools, and every setting with its source
+- Do a listening test once when starting the work (guessing whether audio input is supported easily leads to skipping listening that was possible or describing sound that was not heard)
+    + Where : an environment with a way to pass audio to the model (opening a file, attaching it and the like); when it is unclear whether there is one, find out by actually trying
+    + Sample : write a few seconds of audio in which code picks the number and order of low tones, high tones, noise and the like at random, and save the answer to a file without printing it
+    + Listening : pass the sample to the model and write down what was heard first (without the results of other tools such as waveform analysis or a transcript)
+    + Check : compare the notes with the answer file, record a pass when they match, and test once more with a new sample when they do not
+    + When there is no way to pass audio or the test is not passed, record audio input as unsupported and do every step from the numbers and pictures
+    + 'When audio input is supported' in this skill means that the test was passed, and the direct listening of that step is then done without skipping it
 - Decide first what kind of environment this is
     + Disposable environment (container, sandbox, CI) : install right away without asking
     + The user's own computer : before installing or downloading, say what will be fetched, where it goes and how large it is, and get consent
@@ -209,7 +216,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + Open overview, spectrogram, spectrum, arrangement, pianoroll and stereo yourself
     + Faults that no threshold catches show up in the pictures (an empty band, a constant stripe, a lopsided image, unexpected silence)
     + When you see something no rule covers, trace the cause with extra pictures and single-track renders
-- When audio input is supported, add direct listening as a supporting check ('Direct listening' in `references/mixing-qa.md`)
+- When audio input is supported, the review is complete only after direct listening ('Direct listening' in `references/mixing-qa.md`)
     + Listen to the first full render and the final render from start to finish and check them from the viewpoints of plan, arrangement, sound and singing
     + Listen again to the suspicious stretches as short clips
     + Compare a fault found by listening with the numbers, the pictures, the genre's conventions and the like before fixing it
@@ -238,7 +245,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
     + The planning summary and what changed along the way
     + Final numbers (loudness, true peak, the main balance figures) and remaining findings
     + What was seen in the pictures
-    + Whether direct listening was done and what it showed
+    + The result of the listening test and the notes of direct listening (with the reason for any listening that was skipped)
     + For a vocal song, a summary of match scores per line, weak lines and what was done about them, the decision on every marked syllable (changed, kept, left to the user) with its reason, and the listening list (key words first, then lines that keep a function-word note and words with a suspected fault in a close-up)
     + What was not checked and known limits
     + If a voice, sample or plug-in with usage terms was used, the terms such as required credit
@@ -249,7 +256,7 @@ description: Spectro Maestro (English edition) composes, arranges, synthesises, 
 - Rules and thresholds are starting points
     + Genre and intent may justify leaving them
     + When you do, leave the reason on record
-- Numbers are detectors, pictures are instruments of observation, direct listening is a supporting check
+- Numbers are detectors, pictures are instruments of observation, direct listening is supporting evidence
     + Even when all of them pass, the user's listening comment takes precedence
 - Do not report as checked what was not checked
     + Base every statement about the sound on measurements, pictures you opened and stretches you actually listened to

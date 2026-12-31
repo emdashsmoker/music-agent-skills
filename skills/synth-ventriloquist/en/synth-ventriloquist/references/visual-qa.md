@@ -131,7 +131,7 @@ The line figure shows the harmonics and the pitch of a whole line. Check the lev
 
 ## Direct listening
 
-Direct listening is a supporting check through the audio input of the model doing the work. Do it after the numbers and figures, when both the model and the environment support audio input. Find out whether it is supported by actually passing a short clip. Treat it as unsupported when only a transcript, another tool's description or the like arrives. When it is unsupported or the audio cannot be passed, complete the review from the numbers and figures alone.
+Direct listening is a check through the audio input of the model doing the work, and its result is supporting evidence. Whether it is supported follows from the listening test in `SKILL.md`; when there is no result yet, do the test first. When audio input is supported, do the listening below after the numbers and figures without skipping it. When it is unsupported or the audio cannot be passed, complete the review from the numbers and figures alone.
 
 Order of listening:
 
