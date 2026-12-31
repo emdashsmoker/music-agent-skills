@@ -177,10 +177,9 @@
     + The low end must stay in the centre
 
 ## Direct listening
-- Direct listening is a supporting check through the audio input of the model doing the work
-    + Do it after the numbers and pictures, when both the model and the environment support audio input
-    + Find out whether it is supported by actually passing a short clip
-    + Treat it as unsupported when only a transcript, another tool's description or the like arrives
+- Direct listening is a check through the audio input of the model doing the work, and its result is supporting evidence
+    + Whether it is supported follows from the listening test under 'Before starting' in `SKILL.md`; when there is no result yet, do the test first
+    + When audio input is supported, do the listening below after the numbers and pictures without skipping it
     + When it is unsupported or the audio cannot be passed, complete the review from the numbers and pictures alone
 - Order of listening
     + Full listen : hear the first full render and the final render once each from start to finish, and sort what was heard by the viewpoints below
@@ -190,13 +189,13 @@
     + Arrangement : how well the hook sticks, tedium of repetition, contrast and changes between sections, effect of the peak and the like
     + Sound : balance, masking, noise, sense of space, unexpected sounds and the like
     + Singing : clarity of the words, pronunciation, places to breathe, whether the expression matches the lyrics and the like (vocal songs)
-    + For each viewpoint write down the time in the song, what was heard and the action, and write none when no fault was found
+    + For each viewpoint judge the time in the song, what was heard and the action, and judge it free of faults when none was found
 - Method
     + Fit the format, length, size and the like of the audio to the limits of the environment (where audio passed earlier also counts, go by the running total)
     + When a limit is exceeded, split the whole song into consecutive stretches and listen to them in order
     + Listen to the vocal both alone and in the mix
     + When comparing candidates, or before and after a fix, use clips of the same stretch matched in loudness
-    + Write down what was heard with its time in the song first, then compare it with the song file, the numbers, the pictures and the like (notes written first separate what was heard from what was already known)
+    + Judge what was heard and its time in the song first, then compare it with the song file, the numbers, the pictures and the like (a judgement made before the comparison separates what was heard from what was already known)
 - Using the results
     + Pitch, level, timing, left-right position and the like : the numbers and pictures take precedence (a model's listening can be less accurate on these, and some models merge stereo to mono)
     + Faults in sound and singing : confirm them with the numbers and pictures of the same stretch before fixing them, and put unconfirmed ones on the user's listening list

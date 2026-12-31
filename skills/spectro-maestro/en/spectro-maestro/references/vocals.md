@@ -6,7 +6,7 @@
 - The speech recognition match score is a detector
     + Its job is to pick out lines to listen to
     + Whether a line finally passes is decided by the user listening ('by ear' and similar wording in this file means the user's ear)
-    + Direct listening by the model is a supporting check that picks further suspected words ('Direct listening' in `mixing-qa.md`)
+    + The result of the model's direct listening is used to pick further suspected words ('Direct listening' in `mixing-qa.md`)
 - Lyrics and melodies the user wrote or approved are not changed because of a warning alone
     + When a weak line is found, present solo vocal clips of the original and of the candidates together
     + Leave the choice to the user
