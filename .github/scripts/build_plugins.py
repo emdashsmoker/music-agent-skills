@@ -2,13 +2,13 @@
 """Build the category plugins and the plugin marketplaces from skills/ and README.md.
 
 The category plugins go to plugins/. The marketplace files list every skill as
-one plugin per language edition. Claude Code and Codex read
-.claude-plugin/marketplace.json, and GitHub Copilot reads
-.github/plugin/marketplace.json.
+one plugin per language edition. Claude Code reads
+.claude-plugin/marketplace.json, Codex reads .agents/plugins/marketplace.json,
+and GitHub Copilot reads .github/plugin/marketplace.json.
 
 GitHub Actions runs this script when a change reaches main. To update the files
-by hand, run it from any folder of the repository, then commit plugins/ and both
-marketplace files:
+by hand, run it from any folder of the repository, then commit plugins/ and the
+three marketplace files:
 
     python3 .github/scripts/build_plugins.py
 
@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
 PLUGINS = ROOT / "plugins"
 MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
+CODEX_MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 COPILOT_MARKETPLACE = ROOT / ".github" / "plugin" / "marketplace.json"
 CHECKSUMS = "SHA256SUMS.txt"
 
@@ -53,6 +54,12 @@ EDITION_LABELS = {
 # Fields that a marketplace entry copies from plugin.json. The version is left
 # out so that updates follow the commits of the repository.
 MARKETPLACE_FIELDS = ("description", "author", "homepage", "repository", "license")
+
+# Codex requires a policy and a category in each entry. The category is one of
+# the titles that the OpenAI documentation lists for plugins.
+CODEX_POLICY = {"installation": "AVAILABLE", "authentication": "ON_INSTALL"}
+CODEX_CATEGORIES = {"art-agent-skills": "Creativity", "music-agent-skills": "Creativity"}
+CODEX_DEFAULT_CATEGORY = "Productivity"
 
 # A fixed timestamp keeps the bytes of unchanged files equal between builds,
 # which lets Git store only the changed part of a large archive.
@@ -216,20 +223,30 @@ def locate_skill(path, name, language):
     return {"source": source, "strict": False, "skills": [f"./{name}"]}
 
 
-def build_marketplace_entry(path, name, language):
+def build_marketplace_entry(path, repository, name, language):
     """Return the marketplace entry of one language edition of a skill."""
     manifest = read_manifest(name, language)
-    return {
+    entry = {
         "name": f"{name}-{language}",
         **locate_skill(path, name, language),
         **{field: manifest[field] for field in MARKETPLACE_FIELDS},
     }
+    if path == CODEX_MARKETPLACE:
+        entry["policy"] = CODEX_POLICY
+        entry["category"] = CODEX_CATEGORIES.get(repository, CODEX_DEFAULT_CATEGORY)
+    return entry
 
 
 def write_marketplace(path, repository, owner, skills):
     """Write a marketplace file. Skip it when the content is unchanged."""
-    entries = [build_marketplace_entry(path, name, language) for name in skills for language in SKILL_LIST_HEADINGS]
-    marketplace = {"name": repository, "owner": owner, "plugins": entries}
+    entries = [
+        build_marketplace_entry(path, repository, name, language)
+        for name in skills
+        for language in SKILL_LIST_HEADINGS
+    ]
+    # Codex shows the display name as the title of the marketplace.
+    header = {"interface": {"displayName": repository}} if path == CODEX_MARKETPLACE else {"owner": owner}
+    marketplace = {"name": repository, **header, "plugins": entries}
     content = (json.dumps(marketplace, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     if path.is_file() and path.read_bytes() == content:
         return
@@ -279,7 +296,7 @@ def main():
     for folder, paths in archives.items():
         write_checksums(folder, paths)
     remove_outdated({path for paths in archives.values() for path in paths} | {f / CHECKSUMS for f in archives})
-    for path in (MARKETPLACE, COPILOT_MARKETPLACE):
+    for path in (MARKETPLACE, CODEX_MARKETPLACE, COPILOT_MARKETPLACE):
         write_marketplace(path, repository, shared["author"], all_skills)
 
 

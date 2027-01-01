@@ -1,7 +1,7 @@
 # Keeps plugins/ and the marketplace files in step with skills/ on main.
 # If this workflow is unavailable, run .github/scripts/build_plugins.py by hand
-# and commit plugins/, .claude-plugin/marketplace.json and
-# .github/plugin/marketplace.json.
+# and commit plugins/, .claude-plugin/marketplace.json,
+# .agents/plugins/marketplace.json and .github/plugin/marketplace.json.
 name: Build category plugins
 
 on:
@@ -31,7 +31,7 @@ jobs:
         run: python3 .github/scripts/build_plugins.py
       - name: Commit
         run: |
-          git add plugins .claude-plugin/marketplace.json .github/plugin/marketplace.json
+          git add plugins .claude-plugin/marketplace.json .agents/plugins/marketplace.json .github/plugin/marketplace.json
           if git diff --cached --quiet; then
             echo "The plugins and the marketplaces are up to date."
             exit 0
