@@ -1,0 +1,73 @@
+{
+  "name": "music-agent-skills",
+  "owner": {
+    "name": "Em Dash Smoker",
+    "url": "https://github.com/emdashsmoker"
+  },
+  "plugins": [
+    {
+      "name": "synth-ventriloquist-ko",
+      "source": "./skills/synth-ventriloquist/ko/skills",
+      "strict": false,
+      "skills": [
+        "./synth-ventriloquist"
+      ],
+      "description": "LMMS 프로젝트를 작성하고 창 없이 실행한 LMMS로 모든 소리를 렌더링합니다. 기존 LMMS 프로젝트(.mmp, .mmpz)의 분석과 편집도 지원합니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/music-agent-skills/tree/main/skills/synth-ventriloquist",
+      "repository": "https://github.com/emdashsmoker/music-agent-skills",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
+      "name": "synth-ventriloquist-en",
+      "source": "./skills/synth-ventriloquist/en/skills",
+      "strict": false,
+      "skills": [
+        "./synth-ventriloquist"
+      ],
+      "description": "Writes an LMMS project and renders every sound through LMMS running without its window. It also analyzes and edits existing LMMS projects (.mmp, .mmpz).",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/music-agent-skills/tree/main/skills/synth-ventriloquist",
+      "repository": "https://github.com/emdashsmoker/music-agent-skills",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
+      "name": "spectro-maestro-ko",
+      "source": "./skills/spectro-maestro/ko/skills",
+      "strict": false,
+      "skills": [
+        "./spectro-maestro"
+      ],
+      "description": "YAML 곡 파일을 자체 파이썬 신시사이저, 믹서, 마스터링 체인으로 렌더링해 DAW 없이 완성곡을 만듭니다. 완성곡은 오디오, MIDI, 프로젝트 JSON, LMMS, DAWproject 파일로 내보낼 수 있습니다.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/music-agent-skills/tree/main/skills/spectro-maestro",
+      "repository": "https://github.com/emdashsmoker/music-agent-skills",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
+      "name": "spectro-maestro-en",
+      "source": "./skills/spectro-maestro/en/skills",
+      "strict": false,
+      "skills": [
+        "./spectro-maestro"
+      ],
+      "description": "Renders a YAML song file with its own Python synthesizer, mixer and mastering chain, so a finished song needs no DAW. It can export the result as audio, MIDI, project JSON, LMMS and DAWproject files.",
+      "author": {
+        "name": "Em Dash Smoker",
+        "url": "https://github.com/emdashsmoker"
+      },
+      "homepage": "https://github.com/emdashsmoker/music-agent-skills/tree/main/skills/spectro-maestro",
+      "repository": "https://github.com/emdashsmoker/music-agent-skills",
+      "license": "AGPL-3.0-or-later"
+    }
+  ]
+}

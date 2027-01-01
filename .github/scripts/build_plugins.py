@@ -1,14 +1,20 @@
 #!/usr/bin/env python3
-"""Build the category plugins in plugins/ from skills/ and README.md.
+"""Build the category plugins and the plugin marketplaces from skills/ and README.md.
 
-GitHub Actions runs this script when a change reaches main. To update the
-plugins by hand, run it from any folder of the repository and commit plugins/:
+The category plugins go to plugins/. The marketplace files list every skill as
+one plugin per language edition. Claude Code and Codex read
+.claude-plugin/marketplace.json, and GitHub Copilot reads
+.github/plugin/marketplace.json.
+
+GitHub Actions runs this script when a change reaches main. To update the files
+by hand, run it from any folder of the repository, then commit plugins/ and both
+marketplace files:
 
     python3 .github/scripts/build_plugins.py
 
-The skill lists in README.md decide the categories, so a new skill, a moved
-skill or a renamed category needs no change here. Plugins whose content is
-unchanged keep their files byte for byte.
+The skill lists in README.md decide the categories and the marketplace order,
+so a new skill, a moved skill or a renamed category needs no change here. Files
+whose content is unchanged stay the same byte for byte.
 """
 
 import functools
@@ -23,6 +29,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SKILLS = ROOT / "skills"
 PLUGINS = ROOT / "plugins"
+MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
+COPILOT_MARKETPLACE = ROOT / ".github" / "plugin" / "marketplace.json"
 CHECKSUMS = "SHA256SUMS.txt"
 
 # Each category of these repositories holds one skill, so category plugins
@@ -41,6 +49,10 @@ EDITION_LABELS = {
     "-lite": {"ko": "(경량판)", "en": " (lite edition)"},
     "-all": {"ko": "(일반판 및 경량판 통합)", "en": " (standard and lite editions combined)"},
 }
+
+# Fields that a marketplace entry copies from plugin.json. The version is left
+# out so that updates follow the commits of the repository.
+MARKETPLACE_FIELDS = ("description", "author", "homepage", "repository", "license")
 
 # A fixed timestamp keeps the bytes of unchanged files equal between builds,
 # which lets Git store only the changed part of a large archive.
@@ -110,12 +122,16 @@ def read_skill(name, language):
     return {path: (folder / path).read_bytes() for path in sorted(paths)}
 
 
+def read_manifest(name, language):
+    """Return the plugin.json content of one language edition of a skill."""
+    return json.loads((SKILLS / name / language / "plugin.json").read_text(encoding="utf-8"))
+
+
 def read_shared_manifest(skills, language):
     """Return the manifest fields that every skill in the plugin has in common."""
     shared = []
     for name in skills:
-        text = (SKILLS / name / language / "plugin.json").read_text(encoding="utf-8")
-        manifest = json.loads(text)
+        manifest = read_manifest(name, language)
         for field in ("name", "description", "homepage"):
             manifest.pop(field, None)
         if manifest not in shared:
@@ -185,6 +201,43 @@ def write_checksums(folder, archives):
     (folder / CHECKSUMS).write_text("".join(lines), encoding="utf-8", newline="\n")
 
 
+def locate_skill(path, name, language):
+    """Return the entry fields that lead a harness to the skill.
+
+    Both editions have the same name in plugin.json, while a marketplace needs a
+    different name for each entry. The source is therefore a folder below
+    plugin.json, and "strict": false lets the entry define the plugin by itself.
+    """
+    source = f"./{SKILLS.name}/{name}/{language}/skills"
+    if path == COPILOT_MARKETPLACE:
+        # Copilot finds a skill in the source folder itself and ignores "skills".
+        return {"source": f"{source}/{name}", "strict": False}
+    # Codex finds a skill only through "skills", which must name a subfolder.
+    return {"source": source, "strict": False, "skills": [f"./{name}"]}
+
+
+def build_marketplace_entry(path, name, language):
+    """Return the marketplace entry of one language edition of a skill."""
+    manifest = read_manifest(name, language)
+    return {
+        "name": f"{name}-{language}",
+        **locate_skill(path, name, language),
+        **{field: manifest[field] for field in MARKETPLACE_FIELDS},
+    }
+
+
+def write_marketplace(path, repository, owner, skills):
+    """Write a marketplace file. Skip it when the content is unchanged."""
+    entries = [build_marketplace_entry(path, name, language) for name in skills for language in SKILL_LIST_HEADINGS]
+    marketplace = {"name": repository, "owner": owner, "plugins": entries}
+    content = (json.dumps(marketplace, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if path.is_file() and path.read_bytes() == content:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+    print(f"built {path.relative_to(ROOT)}")
+
+
 def remove_outdated(expected):
     """Delete generated files of categories and editions that no longer exist."""
     for path in [*PLUGINS.rglob("*-plugin.zip"), *PLUGINS.rglob(CHECKSUMS)]:
@@ -202,7 +255,8 @@ def main():
     check_categories(categories)
 
     all_skills = [name for _, skills in categories["en"] for name in skills]
-    repository_url = read_shared_manifest(all_skills, "en")["repository"]
+    shared = read_shared_manifest(all_skills, "en")
+    repository_url = shared["repository"]
     repository = repository_url.rsplit("/", 1)[-1]
     if repository in SINGLE_PLUGIN_REPOSITORIES:
         categories = {language: [("", all_skills)] for language in categories}
@@ -225,6 +279,8 @@ def main():
     for folder, paths in archives.items():
         write_checksums(folder, paths)
     remove_outdated({path for paths in archives.values() for path in paths} | {f / CHECKSUMS for f in archives})
+    for path in (MARKETPLACE, COPILOT_MARKETPLACE):
+        write_marketplace(path, repository, shared["author"], all_skills)
 
 
 if __name__ == "__main__":

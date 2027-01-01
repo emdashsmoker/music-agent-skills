@@ -1,6 +1,7 @@
-# Keeps plugins/ in step with skills/ on main.
+# Keeps plugins/ and the marketplace files in step with skills/ on main.
 # If this workflow is unavailable, run .github/scripts/build_plugins.py by hand
-# and commit plugins/.
+# and commit plugins/, .claude-plugin/marketplace.json and
+# .github/plugin/marketplace.json.
 name: Build category plugins
 
 on:
@@ -30,14 +31,14 @@ jobs:
         run: python3 .github/scripts/build_plugins.py
       - name: Commit
         run: |
-          git add plugins
+          git add plugins .claude-plugin/marketplace.json .github/plugin/marketplace.json
           if git diff --cached --quiet; then
-            echo "The plugins are up to date."
+            echo "The plugins and the marketplaces are up to date."
             exit 0
           fi
           source_commit=$(git rev-parse HEAD)
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Rebuild category plugins" -m "Built from ${source_commit}."
+          git commit -m "Rebuild category plugins and marketplaces" -m "Built from ${source_commit}."
           git pull --rebase origin main
           git push origin HEAD:main
