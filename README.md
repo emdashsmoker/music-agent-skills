@@ -63,6 +63,8 @@ skills/<skill-name>/
 
 The plugin marketplace of this repository lists every skill. The plugin name is `<skill-name>-en` for the English edition and `<skill-name>-ko` for the Korean edition. The commands below install the English edition of `spectro-maestro`. Change the skill name in the commands to install another skill.
 
+Sync the marketplace with the `main` branch, which holds the final merged changes. Other branches can contain work in progress.
+
 - Claude Code
 
   ```bash
@@ -185,6 +187,8 @@ skills/스킬명/
 ### 설치 명령어
 
 이 저장소의 플러그인 마켓플레이스에는 모든 스킬이 등록되어 있습니다. 플러그인 이름은 한국어판이 `스킬명-ko`, 영어판이 `스킬명-en`입니다. 아래 명령어는 `spectro-maestro` 한국어판을 설치합니다. 명령어의 스킬명을 변경하면 다른 스킬을 설치할 수 있습니다.
+
+마켓플레이스는 최종 병합된 `main` 브랜치를 기준으로 동기화하는 것을 권장합니다. 다른 브랜치에는 작업 중인 내용이 포함될 수 있습니다.
 
 - Claude Code
 
